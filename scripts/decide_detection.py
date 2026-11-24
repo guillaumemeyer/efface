@@ -95,7 +95,7 @@ def run(args: argparse.Namespace) -> int:
             "minimum_calibration": 200,
         },
         "consequence": (
-            "Month 3 attack sweeps may start for every row that passed."
+            "Week 3 attack sweeps may start for every row that passed."
             if passed
             else "An attack sweep on a failing row draws no robustness conclusion."
         ),

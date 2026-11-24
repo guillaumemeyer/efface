@@ -44,3 +44,6 @@ Regeneration asks a different model to produce a new document from the prompt, w
 
 \paragraph{Control.}
 The Unicode scrub removes zero-width characters, bidirectional controls, and exotic spaces. These carriers belong to edit-based watermarking, where the mark is inserted into the text as characters. The control row quantifies how much of an observed removal is attributable to that channel, and it should show no effect on a sampling-time mark.
+
+\paragraph{Attacks this search does not run.}
+Three families sit outside the catalogue. Adaptive paraphrasers tuned against the detector \citep{diaaadaptive} need the key or detector feedback and are a different threat model. Cross-lingual summarization \citep{clsa} compresses as well as translates, so it moves the preservation floor along with the attack; the preprint was withdrawn for exactly that missing control. Copy-paste mixing \citep{synguard} assembles a document from spans of other documents and changes the unit of analysis from one prompt to a corpus. The search is a budget rule over the twelve tactics above; \S\ref{sec:related} states what their omission bounds and \S\ref{sec:limitations} states the remaining limit.

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-24T19:44:13+00:00",
+  "builder": "scripts/build_prompts.py",
+  "builder_sha256": "a583c5959956582e7ae56187673b77a77151f9579d53643e7d814c9779317d2a",
+  "seed": 20261117,
+  "split_fraction": 0.6,
+  "split_seed": 20261117,
+  "split_sha256": "7818d75fc2f20a0f6f95c0618aa8512680c5dd62edc22bb9f58af3d64d09541b",
+  "target_tokens": 400,
+  "prompt_count": 400,
+  "domains": {
+    "news": {
+      "path": "data/prompts/news.jsonl",
+      "sha256": "3634be50661fcfee09c03e89440517a918be92b5f4f01d0be812637936257388",
+      "count": 100,
+      "search": 60,
+      "holdout": 40,
+      "source": "self-authored",
+      "licence": "CC-BY-4.0 (authored for this study)"
+    },
+    "long_form_qa": {
+      "path": "data/prompts/long_form_qa.jsonl",
+      "sha256": "70fdda907c04c318acd1b2770b5773fb823e9c05c27fc08301549a1570d428f8",
+      "count": 100,
+      "search": 60,
+      "holdout": 40,
+      "source": "self-authored",
+      "licence": "CC-BY-4.0 (authored for this study)"
+    },
+    "creative_writing": {
+      "path": "data/prompts/creative_writing.jsonl",
+      "sha256": "67e0d73a80e0c9d71157c53eb8f52294fe3cb1dc79c452adf952c43c99db5f07",
+      "count": 100,
+      "search": 60,
+      "holdout": 40,
+      "source": "self-authored",
+      "licence": "CC-BY-4.0 (authored for this study)"
+    },
+    "markmywords": {
+      "path": "data/prompts/markmywords.jsonl",
+      "sha256": "d51db6a052c7c560ce9d63f8c6c7becf24cdd9c9b354e3c4dac6cb12937cb72c",
+      "count": 100,
+      "search": 60,
+      "holdout": 40,
+      "source": "wagner-group/MarkMyWords-tasks",
+      "licence": "CC-BY-4.0"
+    }
+  },
+  "combined": {
+    "path": "data/prompts/all.jsonl",
+    "sha256": "1d54019d992e8da941b1ef688cdb1e3d19dcb867805e22a9f126ce3218bb714f",
+    "search": 240,
+    "holdout": 160
+  },
+  "markmywords": {
+    "loader": "https://huggingface.co/datasets/wagner-group/MarkMyWords-tasks/resolve/main/tasks.json",
+    "sha256": "e3dadf1d20b9ec43fced55260e574b6a4fdb7460975bdda57cf3d93fd8a2dc65",
+    "redistributed": false,
+    "composition": {
+      "book_report": 34,
+      "fake_news": 33,
+      "story": 33
+    }
+  }
+}

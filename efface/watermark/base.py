@@ -19,6 +19,7 @@ class GenerationRequest:
     model: str
     scheme: str
     max_new_tokens: int = 400
+    min_new_tokens: int = 0
     temperature: float = 0.7
     top_p: float = 0.9
     seed: int = 0

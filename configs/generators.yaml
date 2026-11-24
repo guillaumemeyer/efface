@@ -6,6 +6,7 @@ rows:
     family: opt
     scheme: markllm-synthid
     max_new_tokens: 400
+    min_new_tokens: 200
     temperature: 0.7
     top_p: 0.9
     keys: [3, 42, 1234]
@@ -15,6 +16,7 @@ rows:
     family: qwen
     scheme: markllm-synthid
     max_new_tokens: 400
+    min_new_tokens: 200
     temperature: 0.7
     top_p: 0.9
     keys: [3, 42, 1234]

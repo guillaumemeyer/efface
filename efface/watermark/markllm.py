@@ -134,19 +134,58 @@ class MarkLLMBackend:
             self._by_key[key] = scheme
         return scheme
 
+    def _apply_generation_settings(self, config: Any, request: GenerationRequest) -> None:
+        """Write request settings into the dict MarkLLM actually reads.
+
+        MarkLLM passes ``config.gen_kwargs`` to ``generate``; attributes such as
+        ``config.max_new_tokens`` are ignored. The TransformersConfig built at
+        load time seeds this dict, and every request overwrites it.
+        """
+        config.gen_kwargs.update(
+            {
+                "max_new_tokens": request.max_new_tokens,
+                "temperature": request.temperature,
+                "top_p": request.top_p,
+            }
+        )
+        if request.min_new_tokens:
+            # The 150-token floor would otherwise discard a large share of
+            # short generations whose EOS arrives early.
+            config.gen_kwargs["min_new_tokens"] = request.min_new_tokens
+
+    def _decode_continuation(self, scheme: Any, generated: Any, prompt_tokens: int) -> str:
+        """Decode the new tokens only.
+
+        The stored document is the continuation, so an attack never rewrites
+        the instruction that produced it and the detector counts generated
+        positions.
+        """
+        config = scheme.config
+        return config.generation_tokenizer.decode(
+            generated[0][prompt_tokens:], skip_special_tokens=True
+        ).strip()
+
     def generate(
         self, prompt: str, *, key: int, seed: int, request: GenerationRequest
     ) -> str:
         self._load()
         scheme = self.scheme_for(key)
         config = scheme.config
-        config.max_new_tokens = request.max_new_tokens
-        config.temperature = request.temperature
-        config.top_p = request.top_p
+        self._apply_generation_settings(config, request)
         self._torch.manual_seed(seed)
         if self._device == "mps":
             self._torch.mps.manual_seed(seed)
-        return scheme.generate_watermarked_text(prompt)
+        encoded = config.generation_tokenizer(
+            prompt, return_tensors="pt", add_special_tokens=True
+        ).to(config.device)
+        from transformers import LogitsProcessorList
+
+        generated = config.generation_model.generate(
+            **encoded,
+            logits_processor=LogitsProcessorList([scheme.logits_processor]),
+            **config.gen_kwargs,
+        )
+        return self._decode_continuation(scheme, generated, encoded["input_ids"].shape[1])
 
     def generate_unwatermarked(
         self, prompt: str, *, key: int, seed: int, request: GenerationRequest
@@ -155,11 +194,15 @@ class MarkLLMBackend:
         self._load()
         scheme = self.scheme_for(key)
         config = scheme.config
-        config.max_new_tokens = request.max_new_tokens
+        self._apply_generation_settings(config, request)
         self._torch.manual_seed(seed)
         if self._device == "mps":
             self._torch.mps.manual_seed(seed)
-        return scheme.generate_unwatermarked_text(prompt)
+        encoded = config.generation_tokenizer(
+            prompt, return_tensors="pt", add_special_tokens=True
+        ).to(config.device)
+        generated = config.generation_model.generate(**encoded, **config.gen_kwargs)
+        return self._decode_continuation(scheme, generated, encoded["input_ids"].shape[1])
 
     def metadata(self) -> dict[str, Any]:
         return {

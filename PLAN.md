@@ -9,7 +9,7 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
-**Status 2026-11-24:** Week 2 is open. W2.0–W2.8 and W2.12 are done; W2.9–W2.11 and W2.13–W2.15, plus all of Week 3, remain. No attack result exists yet. 113 tests, ruff clean, smoke 10 checks, paper builds.
+**Status 2026-11-24:** Week 2 is open. W2.0–W2.10, W2.12, and W2.14 are done; W2.11, W2.13, and W2.15 remain, plus all of Week 3. No attack result exists yet. The prompt sets are built and the detection runs are in progress.
 
 ---
 
@@ -18,8 +18,8 @@ Plan for turning the current draft into a preprint that would clear the empirica
 As of 2026-11-24, ten of the fifteen Week 2 tasks are complete:
 
 - **Built:** generation adapter (`watermark/markllm.py`, `records.py`, `runner.py`), detector adapter (`detect/markllm.py`) with a fitted null, thirteen tactics (`attacks/`), the chain executor with prefix caching (`chains/`), and the preservation metrics (`evaluate/preservation.py`).
-- **Not built:** the three-pass search (W2.9), prompt sets and their manifest (W2.10), the pilot (W2.11), the 200-document detection curve (W2.13), and the related-work update (W2.14).
-- **Data:** one prompt has been generated in three keys and attacked end to end. Nothing else exists. No `data/`, `results/`, or prompt manifest.
+- **Not built:** the pilot (W2.11) and the 200-document detection curve (W2.13). The three-pass search (W2.9), the prompt sets and manifest (W2.10), and the related-work update (W2.14) are built.
+- **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`), 240 search and 160 held-out. The detection corpus is being generated; no attack result exists.
 - **Paper:** result tables, the frontier figure, the findings paragraph, and the affiliation are still `\ph{}` placeholders. The paper describes the protocol and reports no removal result.
 - **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` still marks G2 `provisional_until_w2_1`.
 - **Environment:** the `metrics` extra installs and runs. It pins `unbabel-comet>=2.2,<3` and `setuptools<81`, and it downgraded `transformers` from 5.23.0 to 4.57.6; generation was re-verified under 4.57.6, so `docs/perf.md`'s version line is one release stale.
@@ -38,6 +38,8 @@ These were implementation defects, not paper claims. They are recorded because e
 | I4 | COMET model id `wmt22-comet-da` does not resolve | Use `Unbabel/wmt22-comet-da` | `56bd981` |
 | I5 | COMET 2.2.7 passes `fork` with `num_workers=0`, which torch 2.x rejects on a Mac | Pass `num_workers=1` | `56bd981` |
 | I6 | `unbabel-comet` pulls `torchmetrics` 0.10, which imports `pkg_resources` | Pin `setuptools<81` in the extra | `56bd981` |
+| I7 | The adapter wrote request settings to `config.max_new_tokens` and friends, but MarkLLM generation reads `config.gen_kwargs`, so every request used the load-time defaults | Write the settings into `gen_kwargs` | W2 batch |
+| I8 | MarkLLM returns the prompt followed by the completion, so an attack rewrote the instruction and the detector counted prompt positions | Decode only the new tokens; the stored document is the continuation | W2 batch |
 
 Consequence to track: I3–I6 changed the environment. Any result produced before 2026-11-21 came from a different metric stack, so no earlier number is comparable.
 
@@ -159,17 +161,17 @@ W2.0 blocks W2.1. Attack scores computed before R1–R6 are in the preregistrati
 - [x] **W2.6** Chain executor with prefix caching. Done 2026-11-21: `ChainExecutor` resumes from the longest cached prefix; keys hash document id, seed, source digest, and prefix. A CLI run of a depth-2 chain then its depth-3 extension reported `resumed_at 2` on all three documents and wrote one new cache entry per document. Memory and disk caches, with tests for seed, source, and persistence.
 - [x] **W2.7** Metrics under R2. Done 2026-11-21: `evaluate/preservation.py` makes BERTScore and COMET the only inputs to \(S\); `composite` raises on MAUVE or a missing metric, and a test pins that. Ten-pair fixture scored end to end (aggregate \(S\) = 0.905) with stored values in `tests/fixtures/metrics/expected.json` and a gated reproduction test. Four dependency defects fixed: `comet` vs `unbabel-comet`, the Hugging Face model id, a COMET/torch DataLoader conflict, and `pkg_resources`. `docs/metric-calibration.md`.
 - [x] **W2.8** Removal statistics under R1 and R6. Done 2026-11-21: `is_removed` takes the generating-key bit; `clustered_rate` resamples prompts and widens with three agreeing keys; `tpr_at_fpr_parametric` reads the threshold from the null; `detection_check_pass` enforces the gate. Tests pin the Wilson values by hand, a three-key prompt, and a parametric TPR.
-- [ ] **W2.9** Three-pass search as specified in §5 and `configs/search.yaml`: intensity map, diverse beam, headroom skip, 57-pair screen, shortlist intensity pass. Log every evaluated chain and every skipped extension with the rule that skipped it. Done when: the log is machine-readable and a fixture search matches a hand-computed beam.
-- [ ] **W2.10** Prompt sets: source, licence, download manifest, checksums, fixed split. Done when: `data/manifest.json`; split hash in the preregistration.
+- [x] **W2.9** Three-pass search as specified in §5 and `configs/search.yaml`: intensity map, diverse beam, headroom skip, 57-pair screen, shortlist intensity pass. Log every evaluated chain and every skipped extension with the rule that skipped it. Done when: the log is machine-readable and a fixture search matches a hand-computed beam.
+- [x] **W2.10** Prompt sets: source, licence, download manifest, checksums, fixed split. Done when: `data/manifest.json`; split hash in the preregistration.
 - [ ] **W2.11** Pilot: 20 documents, 3 tactics, all metrics, end to end. Done when: `results/pilot/report.md`; G2 decided.
 - [x] **W2.12** Smoke run under two minutes. Done: `python -m efface.cli smoke` reports 10 checks and runs in under a second.
 - [ ] **W2.13** Unattacked detection curve per generator: at least 200 watermarked documents of at least 150 tokens, plus an unwatermarked calibration set large enough to check the normal null. Done when: TPR at α = 0.05, empirical FPR, and the Wilson lower bound are in `results/detection/`. G2b is decided from that file.
-- [ ] **W2.14** Related work for B7. Cite SynGuard (arXiv:2508.20228), Diaa, Aremu, and Lukas (ICML 2025, arXiv:2410.02440), and cross-lingual summarization removal (arXiv:2510.24789). State the gap as non-adaptive ordered chains under a frozen document-level floor on this reimplementation. Add the "attacks this search does not run" paragraph (adaptive paraphrasers, cross-lingual summarization, copy-paste mixing). Done when: those three papers are in `refs.bib` and §2.
+- [x] **W2.14** Related work for B7. Cite SynGuard (arXiv:2508.20228), Diaa, Aremu, and Lukas (ICML 2025, arXiv:2410.02440), and cross-lingual summarization removal (arXiv:2510.24789). State the gap as non-adaptive ordered chains under a frozen document-level floor on this reimplementation. Add the "attacks this search does not run" paragraph (adaptive paraphrasers, cross-lingual summarization, copy-paste mixing). Done when: those three papers are in `refs.bib` and §2.
 - [ ] **W2.15** Clear `provisional_until_w2_1` on the Qwen row once generation and detection succeed under the same config as G1. Done when: `configs/generators.yaml` has no provisional flag.
 
 **Gate G2 decision recorded. Gate G2b recorded before Week 3 attack tables.**
 
-Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2. W2.9 can proceed in parallel; it needs no corpus until the pilot. A 200-document detection run is roughly 20 minutes per generator row on this machine, plus generation of the watermarked set.
+Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2. W2.9 can proceed in parallel; it needs no corpus until the pilot. Measured on 2026-11-24: generation is about 20 s per document with the 200-token minimum, so a row needs roughly 100 minutes for 300 watermarked documents and 70 minutes for 200 calibration documents. The per-row script is `scripts/run_detection.py`; `scripts/decide_detection.py` writes the G2b decision.
 
 ### Week 3 — main runs (12-01 to 12-07)
 

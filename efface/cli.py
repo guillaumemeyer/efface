@@ -41,8 +41,13 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--input", default=None)
         command.add_argument("--output", default=None)
         if name == "search":
-            command.add_argument("--depth", type=int, default=3)
-            command.add_argument("--beam", type=int, default=8)
+            command.add_argument("--depth", type=int, default=None)
+            command.add_argument("--beam", type=int, default=None)
+            command.add_argument(
+                "--measurements", default=None, help="JSONL rows of strategy/removal/preservation"
+            )
+            command.add_argument("--log", default="results/search-log.jsonl")
+            command.add_argument("--summary", default="results/search-summary.json")
         if name == "attack":
             command.add_argument("--tactic", default=None)
             command.add_argument("--strategy", default=None, help="tactic@intensity,...")
@@ -312,6 +317,45 @@ def _attack(args: argparse.Namespace) -> int:
     return 0
 
 
+def _search(args: argparse.Namespace) -> int:
+    import json
+    from dataclasses import replace
+    from pathlib import Path
+
+    from efface.search import (
+        SearchEngine,
+        load_settings,
+        measurements_from_jsonl,
+        table_scorer,
+        write_log,
+    )
+
+    if not args.measurements:
+        print("search needs --measurements", file=sys.stderr)
+        return 2
+    settings = load_settings(args.config or "configs/search.yaml")
+    if args.depth is not None:
+        settings = replace(settings, max_depth=args.depth)
+    if args.beam is not None:
+        settings = replace(settings, beam_width=args.beam)
+    table = measurements_from_jsonl(args.measurements)
+    try:
+        result = SearchEngine(settings, table_scorer(table)).run()
+    except KeyError as error:
+        print(f"search: {error.args[0]}", file=sys.stderr)
+        return 2
+    write_log(result.events, args.log)
+    summary = result.summary()
+    Path(args.summary).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.summary).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    recommended = summary["recommended"]
+    print(
+        f"search: wrote {len(result.events)} log records to {args.log}; "
+        f"recommended {recommended['strategy'] if recommended else 'none'}"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "smoke":
@@ -322,6 +366,8 @@ def main(argv: list[str] | None = None) -> int:
         return _score(args)
     if args.command == "attack":
         return _attack(args)
+    if args.command == "search":
+        return _search(args)
     print(f"{args.command}: not implemented yet (planned in PLAN.md)", file=sys.stderr)
     return 2
 

@@ -215,6 +215,31 @@ which drops `**kwargs`; every key then used the config file's fixed array and
 produced identical scores. The adapter now builds `SynthIDConfig` with the
 derived array and constructs the scheme from it.
 
+## D14 — Documents are continuations, and generation has a floor
+
+Added 2026-11-24, before any detection or attack result exists.
+
+The stored document is the generated **continuation**, not the prompt plus the
+continuation. MarkLLM's `generate_watermarked_text` returns the decoded prompt
+followed by the completion; the adapter now decodes only the new tokens. Two
+reasons:
+
+- An attack applied to the stored text would rewrite the instruction that
+  produced the document, so a tactic's effect would include a change of task.
+- Detection counted prompt positions as unmasked g-values, which dilutes the
+  watermark without adding signal.
+
+Generation also takes `min_new_tokens = 200` (set in `configs/generators.yaml`
+and recorded in every record's `decoding` block). Without it, roughly half of
+the OPT-1.3b generations ended below the preregistered 150-token floor, which
+would have left too few usable documents at Tier B. The 150-token filter stays
+in place; it now discards only rare degenerate outputs.
+
+`GenerationRequest` settings were also not reaching MarkLLM: the adapter set
+attributes on the config, while MarkLLM reads `config.gen_kwargs`. All rows use
+the same decoding, so no collected number changed, but the settings now go into
+the dict MarkLLM reads.
+
 ## D12 — Estimand locks before the first attack score
 
 Added 2026-11-21, before any removal result exists. These supersede the earlier

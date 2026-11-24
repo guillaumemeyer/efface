@@ -69,3 +69,8 @@ config.local.*
 # Local agent skills (installed per checkout)
 .agents/
 skills-lock.json
+
+# Third-party prompt text (MarkMyWords, CC-BY-4.0) is not redistributed
+data/sources/
+data/prompts/markmywords.jsonl
+data/prompts/all.jsonl

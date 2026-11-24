@@ -82,6 +82,7 @@ def record_for(
         "seed": seed,
         "decoding": {
             "max_new_tokens": request.max_new_tokens,
+            "min_new_tokens": request.min_new_tokens,
             "temperature": request.temperature,
             "top_p": request.top_p,
         },
@@ -128,6 +129,7 @@ def requests_for_row(
             model=row["model"],
             scheme=row["scheme"],
             max_new_tokens=int(row.get("max_new_tokens", 400)),
+            min_new_tokens=int(row.get("min_new_tokens", 0)),
             temperature=float(row.get("temperature", 0.7)),
             top_p=float(row.get("top_p", 0.9)),
             seed=seed,

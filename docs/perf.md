@@ -4,7 +4,7 @@
 **Machine:** Apple M5, 24 GB unified memory, macOS 27.3
 **Python:** 3.11.15
 **torch:** 2.15.0 (MPS available)
-**transformers:** 5.23.0
+**transformers:** 4.57.6 (the `metrics` extra pins `unbabel-comet`, which pins this version)
 **MarkLLM:** commit `0a4fe8c`
 **Command:**
 
@@ -64,3 +64,24 @@ roughly 12 hours for 2,400 documents; detection is negligible.
   extrapolated from tokens per second.
 - No batching. Batching will improve detector throughput but is not needed.
 - The unwatermarked control was not measured in this spike.
+
+
+## Throughput at the W2 corpus settings (2026-11-24)
+
+The 200-token minimum and the continuation-only document change the per-document
+cost. Measured on the same M5 with `configs/generators.yaml`:
+
+| Row | Documents | Minutes | Seconds per document |
+| --- | --- | --- | --- |
+| G1 OPT-1.3b | 300 watermarked | 93 | 18.6 |
+| G1 OPT-1.3b | 220 unwatermarked | 70 | 19.1 |
+| G2 Qwen2.5-1.5B | in progress | — | ~30 |
+
+A document of about 270 words (the median in the G1 corpus) takes 20 seconds at
+400 new tokens. Early end-of-sequence no longer produces very short documents:
+12 of 300 G1 documents were below 150 tokens, all from degenerate generations
+that `min_new_tokens` cannot repair.
+
+Attack calls are the Week 3 bottleneck: DeepSeek Flash takes 8–11 seconds per
+document for a paraphrase at `reasoning_effort: low`. `efface attack --workers`
+applies documents concurrently and shares one tactic instance across threads.

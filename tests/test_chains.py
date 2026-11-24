@@ -110,3 +110,32 @@ def test_cache_key_depends_on_every_component():
         ("prefix", "b"),
     ]:
         assert cache_key(**{**base, field: value}) != cache_key(**base)
+
+
+def test_concurrent_documents_share_one_tactic_instance_and_keep_results():
+    from concurrent.futures import ThreadPoolExecutor
+
+    counter = {}
+    builds = []
+
+    def make(name):
+        builds.append(name)
+        return CountingAttack(build(name), counter, name)
+
+    executor = ChainExecutor(make, cache=MemoryCache())
+    steps = parse_strategy("typo_noise@0.02")
+    documents = [
+        (f"doc-{index}", f"The council approved plan number {index}.")
+        for index in range(20)
+    ]
+
+    def run(item):
+        doc_id, text = item
+        return doc_id, executor.run(text, steps, doc_id=doc_id).text
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(run, documents))
+
+    assert [doc_id for doc_id, _ in results] == [doc_id for doc_id, _ in documents]
+    assert counter["typo_noise"] == 20
+    assert builds == ["typo_noise"]

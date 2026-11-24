@@ -55,6 +55,12 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--attacker", default="deepseek_flash")
             command.add_argument("--seed", type=int, default=0)
             command.add_argument("--cache-dir", default="results/cache")
+            command.add_argument(
+                "--workers",
+                type=int,
+                default=1,
+                help="documents attacked concurrently; keep 1 for mlm_infill",
+            )
         if name == "score":
             command.add_argument("--alpha", type=float, default=0.05)
             command.add_argument("--row", default="g1", help="generator row key")
@@ -292,25 +298,35 @@ def _attack(args: argparse.Namespace) -> int:
         seed=args.seed,
     )
 
-    def attacked():
-        for record in read_jsonl(args.input):
-            result = executor.run(record["text"], steps, doc_id=record.get("doc_id", ""))
-            chain = list(record.get("chain", []))
-            chain.extend(
-                {
-                    "tactic": step.tactic,
-                    "intensity": step.intensity,
-                    "seed": args.seed,
-                    "edit_rate": round(step.edit_rate, 4),
-                }
-                for step in result.steps
-            )
-            yield {
-                **record,
-                "text": result.text,
-                "chain": chain,
-                "resumed_at": result.resumed_at,
+    def one(record: dict) -> dict:
+        result = executor.run(record["text"], steps, doc_id=record.get("doc_id", ""))
+        chain = list(record.get("chain", []))
+        chain.extend(
+            {
+                "tactic": step.tactic,
+                "intensity": step.intensity,
+                "seed": args.seed,
+                "edit_rate": round(step.edit_rate, 4),
             }
+            for step in result.steps
+        )
+        return {
+            **record,
+            "text": result.text,
+            "chain": chain,
+            "resumed_at": result.resumed_at,
+        }
+
+    def attacked():
+        records = list(read_jsonl(args.input))
+        if args.workers <= 1:
+            for record in records:
+                yield one(record)
+            return
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            yield from pool.map(one, records)
 
     output = args.output or "results/attacked.jsonl"
     count = write_jsonl(attacked(), output)

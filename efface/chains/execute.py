@@ -10,6 +10,7 @@ it, and stores the prefixes it computes.
 from __future__ import annotations
 
 import difflib
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -66,12 +67,18 @@ class ChainExecutor:
         self.seed = seed
         self.max_depth = max_depth
         self._attacks: dict[str, Any] = {}
+        self._build_lock = threading.Lock()
 
     def _attack(self, tactic: str):
         attack = self._attacks.get(tactic)
         if attack is None:
-            attack = self.build_attack(tactic)
-            self._attacks[tactic] = attack
+            # Concurrent documents share one tactic instance; building it twice
+            # would load a model twice.
+            with self._build_lock:
+                attack = self._attacks.get(tactic)
+                if attack is None:
+                    attack = self.build_attack(tactic)
+                    self._attacks[tactic] = attack
         return attack
 
     def _key(self, doc_id: str, digest: str, prefix: Sequence[Step]) -> str:

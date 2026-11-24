@@ -22,6 +22,7 @@ class OpenAICompatibleChat:
     temperature: float = 0.9
     timeout: float = 120.0
     system: str | None = None
+    reasoning_effort: str | None = None
     retries: int = 3
 
     def __post_init__(self) -> None:
@@ -48,6 +49,8 @@ class OpenAICompatibleChat:
             "temperature": self.temperature,
             "seed": seed,
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
         body = json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(
             f"{self.base_url}/chat/completions",

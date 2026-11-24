@@ -15,7 +15,7 @@ attackers:
       api_key_env: DEEPSEEK_API_KEY
     model: deepseek-flash
     snapshot: DeepSeek-V4.1-Flash-1017
-    thinking: false
+    reasoning_effort: low
     temperature: 0.9
     pricing_usd_per_mtok:
       input: 0.30

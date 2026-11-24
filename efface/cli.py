@@ -240,6 +240,7 @@ def _build_chat(attacker: str):
         api_key_env=provider["api_key_env"],
         model=config["model"],
         temperature=float(config.get("temperature", 0.9)),
+        reasoning_effort=config.get("reasoning_effort"),
     )
 
 

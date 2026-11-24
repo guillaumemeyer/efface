@@ -186,6 +186,11 @@ Rules:
 - **Pin snapshots.** The provider model identifier and snapshot date are
   recorded in every run manifest. The config carries the family name until
   W2.1 confirms the exact snapshot.
+- **Low reasoning effort.** `deepseek-flash` defaults to high effort. The
+  config sends `reasoning_effort: low`: on a paraphrase, high effort spends
+  output tokens on hidden reasoning without changing the transformation, and it
+  roughly doubles latency and output cost. The setting is recorded in the run
+  manifest with the model snapshot.
 
 Estimated ablation cost: 7 rows over the held-out split is about 6,700
 document-attacks, roughly $45–$60 at Sonnet 5.5 list prices after the tokenizer

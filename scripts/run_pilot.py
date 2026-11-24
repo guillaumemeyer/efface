@@ -73,7 +73,14 @@ def balanced_documents(corpus: list[dict[str, Any]], count: int) -> list[dict[st
     per_domain = max(1, count // len(domains))
     chosen = []
     for domain in domains:
-        chosen.extend(by_domain[domain][:per_domain])
+        seen_prompts: set[str] = set()
+        for record in by_domain[domain]:
+            if len(seen_prompts) >= per_domain:
+                break
+            if record["prompt_id"] in seen_prompts:
+                continue
+            seen_prompts.add(record["prompt_id"])
+            chosen.append(record)
     remainder = count - len(chosen)
     if remainder > 0:
         taken = {record["doc_id"] for record in chosen}
@@ -94,6 +101,7 @@ def build_chat(attacker: str) -> OpenAICompatibleChat:
         api_key_env=provider["api_key_env"],
         model=config["model"],
         temperature=float(config.get("temperature", 0.9)),
+        reasoning_effort=config.get("reasoning_effort"),
     )
 
 
@@ -254,11 +262,20 @@ def main() -> int:
 
     projected_total = sum(projected_costs)
     budget_cap = float(load("configs/search.yaml")["cost"]["api_cap_usd"])
+    model_seconds = [
+        entry["mean_seconds"] for entry in summary if entry["calls_per_document"] > 0
+    ]
+    sequential_hours = (
+        statistics.mean(model_seconds) * NODE_APPLICATIONS / 3600.0
+        if model_seconds
+        else 0.0
+    )
     g2 = {
         "projected_api_cost_usd": projected_total,
         "api_cap_usd": budget_cap,
         "budget_upper_estimate_usd": 500.0,
         "passes_cost": projected_total <= budget_cap,
+        "sequential_runtime_hours": sequential_hours,
         "note": (
             "Projection multiplies the measured per-document cost by "
             f"{NODE_APPLICATIONS} node applications from docs/budget.md. It is "
@@ -272,7 +289,9 @@ def main() -> int:
         "attacker": args.attacker,
         "documents": len(documents),
         "tactics": tactics,
-        "null": args.null,
+        "null": (
+            args.null if Path(args.null).exists() else "analytic (no fitted null found)"
+        ),
         "tactics_summary": summary,
         "g2": g2,
     }
@@ -307,6 +326,11 @@ def main() -> int:
         f"Projected total API cost: **${projected_total:,.0f}** against the "
         f"${budget_cap:,.0f} cap. Cost gate: "
         f"{'pass' if g2['passes_cost'] else 'fail'}.",
+        "",
+        f"Sequential application at the measured rate would take "
+        f"**{sequential_hours:,.0f} hours** over {NODE_APPLICATIONS:,} node "
+        "applications. Week 3 needs concurrent attacker calls; the pilot's "
+        "timings are per document and single-threaded.",
         "",
         "G2 also requires the measured per-chain wall clock to stay within 2× of "
         "the budget model. Attack seconds above exclude model load and are the "

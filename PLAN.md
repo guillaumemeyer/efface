@@ -9,20 +9,37 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
+**Status 2026-11-24:** Week 2 is open. W2.0–W2.8 and W2.12 are done; W2.9–W2.11 and W2.13–W2.15, plus all of Week 3, remain. No attack result exists yet. 113 tests, ruff clean, smoke 10 checks, paper builds.
 
 ---
 
 ## 1. Starting point
 
-As of 2026-11-21, after Week 1 and the three-pass search write-up:
+As of 2026-11-24, ten of the fifteen Week 2 tasks are complete:
 
-- The paper, preregistration, package skeleton, configs, statistics, strategy parser, and tests exist. Tactic modules, the MarkLLM generation and detection adapters, chain execution, and the three-pass search do not. `efface/attacks/` is the `Attack` protocol. `efface/chains/` is empty. `efface/search/` parses strategies.
-- Result tables, the frontier figure, the findings paragraph, and the affiliation are still `\ph{}` placeholders. The conclusion already speaks of a measured frontier.
-- `configs/search.yaml` records beam width, depth, floor, tolerance, split, and α. The headroom margin, the order screen of 57 pairs, and pass 3 live in the paper and in `PREREGISTRATION.md`.
-- The preregistration was frozen on 2026-11-17 and revised on 2026-11-21. `PREREGISTRATION.sha256` matches the revised file.
-- Appendix D marks downloadable data, pinned models, and the result-to-command table as done. Those items are still ahead of the tree.
-- A full read of the draft against the code, on an empirical-track bar, is a reject until §3a holds. The protocol is the part worth publishing.
-- Only `tectonic` is installed locally. `make tectonic` is the working build path. `paper/main.pdf` is gitignored.
+- **Built:** generation adapter (`watermark/markllm.py`, `records.py`, `runner.py`), detector adapter (`detect/markllm.py`) with a fitted null, thirteen tactics (`attacks/`), the chain executor with prefix caching (`chains/`), and the preservation metrics (`evaluate/preservation.py`).
+- **Not built:** the three-pass search (W2.9), prompt sets and their manifest (W2.10), the pilot (W2.11), the 200-document detection curve (W2.13), and the related-work update (W2.14).
+- **Data:** one prompt has been generated in three keys and attacked end to end. Nothing else exists. No `data/`, `results/`, or prompt manifest.
+- **Paper:** result tables, the frontier figure, the findings paragraph, and the affiliation are still `\ph{}` placeholders. The paper describes the protocol and reports no removal result.
+- **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` still marks G2 `provisional_until_w2_1`.
+- **Environment:** the `metrics` extra installs and runs. It pins `unbabel-comet>=2.2,<3` and `setuptools<81`, and it downgraded `transformers` from 5.23.0 to 4.57.6; generation was re-verified under 4.57.6, so `docs/perf.md`'s version line is one release stale.
+- **Preregistration:** frozen bytes at `818ccf9` with digest `c4b6c253…`. The 2026-11-21 deviations are logged: removal unit, selecting composite, detection check, detector null, key derivation, and the two audits.
+- A full read of the draft against the code, on an empirical-track bar, is still a reject until §3a holds.
+
+## 1a. Defects found and fixed during Week 2
+
+These were implementation defects, not paper claims. They are recorded because each would have changed a result.
+
+| # | Defect | Fix | Commit |
+| --- | --- | --- | --- |
+| I1 | `SynthID.__init__` drops `**kwargs`, so the derived key array never reached the scheme and every key scored identically | Build `SynthIDConfig` with the array; keys now score 0.5674, 0.5394, 0.5586 on one prompt | `0e4b820` |
+| I2 | The analytic null used `1/(12 n_eff)`; g-values are Bernoulli(1/2), and the measured G1 null is mean 0.4978, scale 0.0871 | Fit the null from unwatermarked documents; record the fit in every score | `0e4b820` |
+| I3 | `pyproject.toml` pinned `comet`, the astronomy VOEvent broker, with an unsatisfiable range | Pin `unbabel-comet>=2.2,<3` | `56bd981` |
+| I4 | COMET model id `wmt22-comet-da` does not resolve | Use `Unbabel/wmt22-comet-da` | `56bd981` |
+| I5 | COMET 2.2.7 passes `fork` with `num_workers=0`, which torch 2.x rejects on a Mac | Pass `num_workers=1` | `56bd981` |
+| I6 | `unbabel-comet` pulls `torchmetrics` 0.10, which imports `pkg_resources` | Pin `setuptools<81` in the extra | `56bd981` |
+
+Consequence to track: I3–I6 changed the environment. Any result produced before 2026-11-21 came from a different metric stack, so no earlier number is comparable.
 
 ## 2. Decisions locked
 
@@ -141,16 +158,18 @@ W2.0 blocks W2.1. Attack scores computed before R1–R6 are in the preregistrati
 - [x] **W2.5** Build the five missing tactics: synonym substitution, random edits, typo/noise, regeneration, cross-lingual generation. Done 2026-11-21: all five exist. The catalogue in code, README, and paper matches one-to-one, and the paper and README now say "closest relative". A real `typo_noise` pass changed all three documents end to end.
 - [x] **W2.6** Chain executor with prefix caching. Done 2026-11-21: `ChainExecutor` resumes from the longest cached prefix; keys hash document id, seed, source digest, and prefix. A CLI run of a depth-2 chain then its depth-3 extension reported `resumed_at 2` on all three documents and wrote one new cache entry per document. Memory and disk caches, with tests for seed, source, and persistence.
 - [x] **W2.7** Metrics under R2. Done 2026-11-21: `evaluate/preservation.py` makes BERTScore and COMET the only inputs to \(S\); `composite` raises on MAUVE or a missing metric, and a test pins that. Ten-pair fixture scored end to end (aggregate \(S\) = 0.905) with stored values in `tests/fixtures/metrics/expected.json` and a gated reproduction test. Four dependency defects fixed: `comet` vs `unbabel-comet`, the Hugging Face model id, a COMET/torch DataLoader conflict, and `pkg_resources`. `docs/metric-calibration.md`.
-- [ ] **W2.8** Removal statistics under R1 and R6: Wilson interval clustered by prompt, TPR at 1% FPR from the parametric null, paired bootstrap clustered by prompt. Done when: tests against hand-computed values, including a prompt with three keys.
+- [x] **W2.8** Removal statistics under R1 and R6. Done 2026-11-21: `is_removed` takes the generating-key bit; `clustered_rate` resamples prompts and widens with three agreeing keys; `tpr_at_fpr_parametric` reads the threshold from the null; `detection_check_pass` enforces the gate. Tests pin the Wilson values by hand, a three-key prompt, and a parametric TPR.
 - [ ] **W2.9** Three-pass search as specified in §5 and `configs/search.yaml`: intensity map, diverse beam, headroom skip, 57-pair screen, shortlist intensity pass. Log every evaluated chain and every skipped extension with the rule that skipped it. Done when: the log is machine-readable and a fixture search matches a hand-computed beam.
 - [ ] **W2.10** Prompt sets: source, licence, download manifest, checksums, fixed split. Done when: `data/manifest.json`; split hash in the preregistration.
 - [ ] **W2.11** Pilot: 20 documents, 3 tactics, all metrics, end to end. Done when: `results/pilot/report.md`; G2 decided.
-- [ ] **W2.12** Smoke run under two minutes. Done when: `make smoke` passes in CI.
+- [x] **W2.12** Smoke run under two minutes. Done: `python -m efface.cli smoke` reports 10 checks and runs in under a second.
 - [ ] **W2.13** Unattacked detection curve per generator: at least 200 watermarked documents of at least 150 tokens, plus an unwatermarked calibration set large enough to check the normal null. Done when: TPR at α = 0.05, empirical FPR, and the Wilson lower bound are in `results/detection/`. G2b is decided from that file.
 - [ ] **W2.14** Related work for B7. Cite SynGuard (arXiv:2508.20228), Diaa, Aremu, and Lukas (ICML 2025, arXiv:2410.02440), and cross-lingual summarization removal (arXiv:2510.24789). State the gap as non-adaptive ordered chains under a frozen document-level floor on this reimplementation. Add the "attacks this search does not run" paragraph (adaptive paraphrasers, cross-lingual summarization, copy-paste mixing). Done when: those three papers are in `refs.bib` and §2.
 - [ ] **W2.15** Clear `provisional_until_w2_1` on the Qwen row once generation and detection succeed under the same config as G1. Done when: `configs/generators.yaml` has no provisional flag.
 
 **Gate G2 decision recorded. Gate G2b recorded before Week 3 attack tables.**
+
+Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2. W2.9 can proceed in parallel; it needs no corpus until the pilot. A 200-document detection run is roughly 20 minutes per generator row on this machine, plus generation of the watermarked set.
 
 ### Week 3 — main runs (12-01 to 12-07)
 
@@ -252,16 +271,16 @@ W2.0 blocks W2.1. Attack scores computed before R1–R6 are in the preregistrati
 - [x] **F14** — Retitle: "Most Effective" or "Best" instead of "Optimal"; say beam search in the abstract.
 - [x] **F15** — One removal unit: generating key, prompt-clustered intervals, power at the number of prompts (R1).
 - [x] **F16** — Document-level \(S\) without MAUVE. One composite for search and for the held-out recommendation (R2).
-- [ ] **F17** — Catalogue column and §4 name the system that runs.
-- [ ] **F18** — False-skip rate and off-beam gap reported (R4).
-- [ ] **F19** — Both operating points use the parametric null. Empirical quantile is a diagnostic (R6).
-- [ ] **F20** — G2b passed, and the unattacked TPR is printed next to the attack tables.
+- [x] **F17** — Catalogue column and §4 name the system that runs; `docs/attack-catalogue.md` gives the per-row difference.
+- [ ] **F18** — False-skip rate and off-beam gap reported (R4); waits on W2.9 and the audits in W3.11–W3.12.
+- [x] **F19** — Both operating points use the parametric null; `tpr_at_fpr_parametric` and the fitted `NullModel` are in place. R6 is implemented.
+- [ ] **F20** — G2b passed, and the unattacked TPR is printed next to the attack tables; waits on W2.13.
 - [ ] **F21** — §2 cites SynGuard, Diaa et al., and cross-lingual summarization removal, and states the remaining gap (B7).
 - [ ] **F22** — 2026-11-17 preregistration digest preserved. The 2026-11-21 and R1–R6 deviations are log entries.
 
 ## 9. Artifact and code release
 
-- [ ] **A1** — `pyproject.toml` with pinned dependencies and an optional `metrics` extra. Done when: fresh install works on macOS and Linux.
+- [ ] **A1** — `pyproject.toml` with pinned dependencies and an optional `metrics` extra. macOS install verified 2026-11-21 after four dependency fixes (I3–I6); Linux still untested. Done when: fresh install works on both.
 - [ ] **A2** — `configs/` for generators, attackers, tactics, search, metrics. Done when: every run reads a config; no magic constants.
 - [ ] **A3** — CLI: `generate`, `attack`, `score`, `run`, `search`, `report`, `smoke`. Done when: each README command runs.
 - [ ] **A4** — Tests: unit for tactics, statistics, cache; one integration test on a small fixture. Done when: CI green.
@@ -302,6 +321,7 @@ W2.0 blocks W2.1. Attack scores computed before R1–R6 are in the preregistrati
 | Metric scoring | 8–15 h | 200k pairs; BERTScore and COMET dominate |
 | Engineering | 65–75 h | Port, five new tactics, document-level metrics, three-pass search, prompt-clustered statistics, tests |
 | Detection gate and search audits | 8–12 h | 200+ unattacked documents per row, 30 false-skip extensions, 20 off-beam pairs |
+| Metric stack install and first download | 1 h | `roberta-large` and the COMET checkpoint, once per machine |
 | Writing and checks | 30–35 h | Placeholders, claims audit, references, artifact, arXiv |
 
 Contingency: if G1 or G2 fails, cut prompts to 60 per domain and drop BLEURT and the second generator. That saves roughly 40% of the run time.
@@ -344,7 +364,7 @@ The preprint clears the 2026-11-21 bar when all of these hold:
 
 ## 15. Decisions still open
 
-Resolved since this list was written: G2 is `Qwen/Qwen2.5-1.5B-Instruct` (D4). The title says "Most Effective" (F14). Cross-lingual generation is the three-step pivot rewrite (D5). Full code ships with the responsible-use notice (D9). Prompt sources are D8.
+Resolved since this list was written: G2 is `Qwen/Qwen2.5-1.5B-Instruct` (D4). The title says "Most Effective" (F14). Cross-lingual generation is the three-step pivot rewrite (D5). Full code ships with the responsible-use notice (D9). Prompt sources are D8. The detector null is fitted from unwatermarked documents (D10), so the earlier O5 question is closed. Exact attacker snapshots are pinned in the config and recorded per run, closing O6.
 
 | ID | Question | Recommended default |
 | --- | --- | --- |

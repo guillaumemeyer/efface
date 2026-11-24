@@ -45,7 +45,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--prompts", default="data/prompts/all.jsonl")
     parser.add_argument("--row", required=True)
     parser.add_argument("--per-domain", type=int, default=25)
-    parser.add_argument("--calibration", type=int, default=200)
+    parser.add_argument("--calibration", type=int, default=220)
     parser.add_argument("--markllm-dir", default="~/MarkLLM")
     parser.add_argument("--out-dir", default="results/detection")
     parser.add_argument("--min-tokens", type=int, default=150)
@@ -113,20 +113,24 @@ def ensure_calibration(
     force: bool,
 ) -> list[dict[str, Any]]:
     """Unwatermarked documents, cycling prompts then seeds, until ``target``."""
-    if output.exists() and not force:
-        records = list(read_jsonl(output))
-        if len(records) >= target:
-            print(f"calibration corpus exists: {len(records)} records")
-            return records
-    records = []
+    records = list(read_jsonl(output)) if output.exists() and not force else []
+    if len(records) >= target:
+        print(f"calibration corpus exists: {len(records)} records")
+        return records
+    # Resume: the sequence is deterministic, so existing ids are skipped and
+    # only the missing tail is generated.
+    by_id = {record["doc_id"]: record for record in records}
     seed = 0
     while len(records) < target:
         for prompt in prompts:
             if len(records) >= target:
                 break
-            key = int(row["keys"][len(records) % len(row["keys"])])
+            key = int(row["keys"][len(by_id) % len(row["keys"])])
+            doc_id = f"null-{prompt['prompt_id']}-s{seed}-k{key}"
+            if doc_id in by_id:
+                continue
             request = GenerationRequest(
-                doc_id=f"null-{prompt['prompt_id']}-s{seed}-k{key}",
+                doc_id=doc_id,
                 prompt=prompt["prompt"],
                 key=key,
                 model=row["model"],
@@ -141,6 +145,7 @@ def ensure_calibration(
             text = backend.generate_unwatermarked(
                 request.prompt, key=key, seed=seed, request=request
             )
+            by_id[doc_id] = True
             records.append(
                 {
                     "doc_id": request.doc_id,
@@ -169,8 +174,14 @@ def fit_null(
         return NullModel.from_dict(data["null"]), data["documents"]
     documents = []
     samples = []
+    skipped = 0
     for record in calibration:
-        score = detector.score(record["text"], int(record["key"]))
+        key = int(record["key"])
+        if token_count(detector.backend, record["text"], key) < 10:
+            # MarkLLM's g-value computation needs at least ngram_len tokens.
+            skipped += 1
+            continue
+        score = detector.score(record["text"], key)
         samples.append((score.score, score.n_eff))
         documents.append(
             {
@@ -194,6 +205,7 @@ def fit_null(
             "mean_score": statistics.mean(scores),
             "sd_score": statistics.pstdev(scores),
             "analytic_fraction_below_0.05": analytic_below,
+            "skipped_short": skipped,
             "n_eff_min": min(n_eff for _, n_eff in samples),
             "n_eff_max": max(n_eff for _, n_eff in samples),
         },

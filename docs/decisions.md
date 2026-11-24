@@ -266,6 +266,32 @@ because none has been collected.
 document, 0.02–0.04 seconds per detection, 3.4 GB peak. Tier B is feasible.
 Details in `docs/perf.md`.
 
+## Gate G2
+
+**Pass**, with one infrastructure condition, 2026-11-24. Pilot: 20 documents
+(5 per domain, distinct prompts) on G1, three tactics, fitted null, DeepSeek
+Flash at `reasoning_effort: low`.
+
+| Tactic | Removal | Mean S | Below floor | s/doc |
+| --- | --- | --- | --- | --- |
+| instruction_paraphrase | 0.20 | 0.900 | 0.00 | 8.4 |
+| backtranslate_single | 0.70 | 0.906 | 0.05 | 10.7 |
+| typo_noise | 0.80 | 0.775 | 0.90 | 0.0 |
+
+- **Cost.** The per-document cost projected to the 315,000 node applications in
+  `docs/budget.md` is **$431**, inside the $150–$500 estimate and the $600 cap.
+  Prefix caching makes that an upper bound.
+- **Throughput.** Sequential application at the measured rate is 835 hours.
+  That exceeds the budget model, so Week 3 runs documents concurrently:
+  `efface attack --workers` is implemented and one tactic instance is shared
+  across threads. W3.4 does not start below 8 workers.
+- **Floor.** `typo_noise` at its default intensity leaves 90% of documents
+  below τ. Pass 1 will move it to a milder swept level or drop it from chains.
+  τ and ε are unchanged.
+- **Metric scope.** The pilot scores BERTScore, COMET, length ratio, and the
+  achieved edit rate. MAUVE needs its subprocess wrapper and BLEURT is a Tier B
+  column; both are filled with the W4.1 tables and do not enter S.
+
 ## Ethics decisions (E1–E6)
 
 Recorded in `docs/ethics.md` on 2026-11-17.

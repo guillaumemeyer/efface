@@ -53,7 +53,7 @@ calibration. Detection is negligible.
 
 | Row | Model | Scored | Discarded | Calibration | TPR | Wilson | TPR@1%FPR | Cal. FPR@5% |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| g1 | `facebook/opt-1.3b` | 288 | 12 | 213 | 0.955 | 0.924–0.973 | 0.924 | 0.042 |
+| g1 | `facebook/opt-1.3b` | 290 | 10 | 213 | 0.976 | 0.951–0.988 | 0.962 | 0.042 |
 | g2 | `Qwen/Qwen2.5-1.5B-Instruct` | 300 | 0 | 220 | 1.000 | 0.987–1.000 | 1.000 | 0.045 |
 
 **G2b passes on both rows.** The G1 null fit is mean 0.4962 with variance scale

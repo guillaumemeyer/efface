@@ -280,14 +280,14 @@ Flash at `reasoning_effort: low`.
 
 | Tactic | Removal | Mean S | Below floor | s/doc |
 | --- | --- | --- | --- | --- |
-| instruction_paraphrase | 0.20 | 0.900 | 0.00 | 8.4 |
-| backtranslate_single | 0.70 | 0.906 | 0.05 | 10.7 |
-| typo_noise | 0.80 | 0.775 | 0.90 | 0.0 |
+| instruction_paraphrase | 0.65 | 0.898 | 0.05 | 10.0 |
+| backtranslate_single | 0.95 | 0.929 | 0.00 | 16.5 |
+| typo_noise | 0.85 | 0.775 | 0.90 | 0.0 |
 
 - **Cost.** The per-document cost projected to the 315,000 node applications in
-  `docs/budget.md` is **$431**, inside the $150–$500 estimate and the $600 cap.
+  `docs/budget.md` is **$474**, inside the $150–$500 estimate and the $600 cap.
   Prefix caching makes that an upper bound.
-- **Throughput.** Sequential application at the measured rate is 835 hours.
+- **Throughput.** Sequential application at the measured rate is 1,158 hours.
   That exceeds the budget model, so Week 3 runs documents concurrently:
   `efface attack --workers` is implemented and one tactic instance is shared
   across threads. W3.4 does not start below 8 workers.
@@ -321,7 +321,7 @@ fitted null, before any attack table:
 
 | Row | Model | Scored | Discarded | Calibration | TPR | Wilson | TPR@1%FPR | Cal. FPR@5% |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| G1 | `facebook/opt-1.3b` | 288 | 12 | 213 | 0.955 | 0.924–0.973 | 0.924 | 0.042 |
+| G1 | `facebook/opt-1.3b` | 290 | 10 | 213 | 0.976 | 0.951–0.988 | 0.962 | 0.042 |
 | G2 | `Qwen/Qwen2.5-1.5B-Instruct` | 300 | 0 | 220 | 1.000 | 0.987–1.000 | 1.000 | 0.045 |
 
 Both rows clear the preregistered floors (observed 0.80, Wilson lower bound

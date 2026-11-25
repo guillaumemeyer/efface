@@ -9,7 +9,7 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
-**Status 2026-11-24:** Week 2 is complete. All fifteen tasks are done, G2 passed on cost with a concurrency condition, and G2b passed on both rows (G1 TPR 0.955, Wilson 0.924; G2 TPR 1.000, Wilson 0.987). Week 3 is ready to start. No attack result exists yet.
+**Status 2026-11-24:** Week 2 is complete. All fifteen tasks are done, G2 passed on cost with a concurrency condition, and G2b passed on both rows (G1 TPR 0.976, Wilson 0.951; G2 TPR 1.000, Wilson 0.987). Week 3 is ready to start. No attack result exists yet.
 
 ---
 
@@ -19,7 +19,7 @@ As of 2026-11-24, ten of the fifteen Week 2 tasks are complete:
 
 - **Built:** generation adapter (`watermark/markllm.py`, `records.py`, `runner.py`), detector adapter (`detect/markllm.py`) with a fitted null, thirteen tactics (`attacks/`), the chain executor with prefix caching (`chains/`), and the preservation metrics (`evaluate/preservation.py`).
 - **Not built:** nothing in Week 2. The three-pass search (W2.9), the prompt sets and manifest (W2.10), the pilot (W2.11), the detection curve (W2.13), and the related-work update (W2.14) are built and run. G2b passed on both rows.
-- **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`), 240 search and 160 held-out. Detection corpora hold 300 watermarked documents per row (G1: 12 below the length floor; G2: none) and 220 calibration documents per row. G2b passed on both rows. The pilot ran on 20 G1 documents and 3 tactics. No attack result exists yet.
+- **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`), 240 search and 160 held-out. Detection corpora hold 300 watermarked documents per row, generated in batches of eight (G1: 10 below the length floor; G2: none), and 220 calibration documents per row. G2b passed on both rows. The pilot ran on 20 G1 documents and 3 tactics. No attack result exists yet.
 - **Paper:** result tables, the frontier figure, and the findings paragraph are still `\ph{}` placeholders. The author affiliation is Independent researcher (D15). The paper describes the protocol and reports no removal result.
 - **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` still marks G2 `provisional_until_w2_1`.
 - **Environment:** the `metrics` extra installs and runs. It pins `unbabel-comet>=2.2,<3` and `setuptools<81`, and it downgraded `transformers` from 5.23.0 to 4.57.6; generation was re-verified under 4.57.6, so `docs/perf.md`'s version line is one release stale.
@@ -164,13 +164,13 @@ W2.0 blocks W2.1. Attack scores computed before R1–R6 are in the preregistrati
 - [x] **W2.8** Removal statistics under R1 and R6. Done 2026-11-21: `is_removed` takes the generating-key bit; `clustered_rate` resamples prompts and widens with three agreeing keys; `tpr_at_fpr_parametric` reads the threshold from the null; `detection_check_pass` enforces the gate. Tests pin the Wilson values by hand, a three-key prompt, and a parametric TPR.
 - [x] **W2.9** Three-pass search as specified in §5 and `configs/search.yaml`: intensity map, diverse beam, headroom skip, 57-pair screen, shortlist intensity pass. Log every evaluated chain and every skipped extension with the rule that skipped it. Done when: the log is machine-readable and a fixture search matches a hand-computed beam.
 - [x] **W2.10** Prompt sets: source, licence, download manifest, checksums, fixed split. Done when: `data/manifest.json`; split hash in the preregistration.
-- [x] **W2.11** Pilot: 20 documents, 3 tactics, end to end. Done 2026-11-24: `results/pilot/report.md`; G2 passed on cost ($431 projected against the $600 cap) with a concurrency condition (835 h sequential, so W3 runs `--workers` ≥ 8). Metrics cover BERTScore, COMET, length ratio, and edit rate; MAUVE and BLEURT stay with the W4.1 tables.
+- [x] **W2.11** Pilot: 20 documents, 3 tactics, end to end. Done 2026-11-24: `results/pilot/report.md`; G2 passed on cost ($474 projected against the $600 cap) with a concurrency condition (1,158 h sequential, so W3 runs `--workers` ≥ 8). Metrics cover BERTScore, COMET, length ratio, and edit rate; MAUVE and BLEURT stay with the W4.1 tables.
 - [x] **W2.12** Smoke run under two minutes. Done: `python -m efface.cli smoke` reports 10 checks and runs in under a second.
 - [x] **W2.13** Unattacked detection curve per generator: at least 200 watermarked documents of at least 150 tokens, plus an unwatermarked calibration set large enough to check the normal null. Done when: TPR at α = 0.05, empirical FPR, and the Wilson lower bound are in `results/detection/`. G2b is decided from that file.
 - [x] **W2.14** Related work for B7. Cite SynGuard (arXiv:2508.20228), Diaa, Aremu, and Lukas (ICML 2025, arXiv:2410.02440), and cross-lingual summarization removal (arXiv:2510.24789). State the gap as non-adaptive ordered chains under a frozen document-level floor on this reimplementation. Add the "attacks this search does not run" paragraph (adaptive paraphrasers, cross-lingual summarization, copy-paste mixing). Done when: those three papers are in `refs.bib` and §2.
 - [x] **W2.15** Clear `provisional_until_w2_1` on the Qwen row once generation and detection succeed under the same config as G1. Done when: `configs/generators.yaml` has no provisional flag.
 
-**Gate G2 and G2b decisions recorded.** G2 passes on cost ($431 projected); Week 3 attack runs documents concurrently (`--workers` ≥ 8). G2b passes on both rows, so W3.2 may start.
+**Gate G2 and G2b decisions recorded.** G2 passes on cost ($474 projected); Week 3 attack runs documents concurrently (`--workers` ≥ 8). G2b passes on both rows, so W3.2 may start.
 
 Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2. W2.9 can proceed in parallel; it needs no corpus until the pilot. Measured on 2026-11-24: generation is about 20 s per document with the 200-token minimum, so a row needs roughly 100 minutes for 300 watermarked documents and 70 minutes for 200 calibration documents. The per-row script is `scripts/run_detection.py`; `scripts/decide_detection.py` writes the G2b decision.
 

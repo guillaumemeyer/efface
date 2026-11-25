@@ -99,3 +99,10 @@ context.
 
 `configs/generators.yaml` sets `batch_size: 8`. A document's text depends on its
 batch position, so the batch size is recorded in every manifest.
+
+### Corpus-level check
+
+The G1 detection corpus (300 documents, batch 8) took 35 minutes, and the G2
+corpus took 65 minutes, both including model load. That is 7.0 and 13.0 seconds
+per document, matching the benchmark. The same corpora took 93 and about 150
+minutes when generated one document at a time.

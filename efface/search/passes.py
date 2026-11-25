@@ -107,6 +107,14 @@ class SearchEngine:
         self.shortlist: list[Node] = []
         self._screened: set[Strategy] = set()
 
+    @property
+    def events(self) -> list[dict[str, Any]]:
+        """Decision log written so far, including after a budget stop."""
+        return list(self._events)
+
+    def summary(self) -> dict[str, Any]:
+        return self._summary()
+
     # ------------------------------------------------------------------ logging
     def _log(self, event: str, **fields: Any) -> None:
         self._events.append({"event": event, **fields})

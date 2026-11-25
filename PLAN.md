@@ -320,7 +320,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 | Generation, Tier B | 15–25 h wall clock | 2 models × 4 domains × 100 prompts × 3 keys at 20–40 s per document on MPS |
 | Detection, search | 10–20 h | ~290 chains × 720 documents at 0.1–0.3 s per pass |
 | Attack API | $150–$500 | ~200k calls at 300–600 tokens with a cheap model; prefix caching keeps this down |
-| Metric scoring | 8–15 h | 200k pairs; BERTScore and COMET dominate |
+| Metric scoring | 8–15 h (measured 2026-11-24: about 50 h) | 200k pairs at 0.9 s/pair on MPS; BERTScore and COMET dominate, and COMET is the larger share. See `docs/search.md` |
 | Engineering | 65–75 h | Port, five new tactics, document-level metrics, three-pass search, prompt-clustered statistics, tests |
 | Detection gate and search audits | 8–12 h | 200+ unattacked documents per row, 30 false-skip extensions, 20 off-beam pairs |
 | Metric stack install and first download | 1 h | `roberta-large` and the COMET checkpoint, once per machine |

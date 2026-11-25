@@ -1,0 +1,98 @@
+"""Corpus scorer: aggregation, caching, and the budget guard."""
+
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from efface.search.runner import CorpusScorer, Document, SearchBudgetExceeded
+
+
+class FakeExecutor:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def run(self, text, steps, *, doc_id=""):
+        self.calls += 1
+        suffix = "+".join(f"{tactic}@{level}" for tactic, level in steps)
+        return SimpleNamespace(text=f"{text} {suffix}")
+
+
+class FakeDetector:
+    """High p-value means the watermark is gone, which is `removed`."""
+
+    def score(self, text, key):
+        return SimpleNamespace(pvalue=0.9 if "removable" in text else 0.01)
+
+
+class FakeMetric:
+    def __init__(self, value: float) -> None:
+        self.value = value
+
+    def score(self, pairs):
+        return [self.value for _ in pairs]
+
+
+DOCUMENTS = [
+    Document("d1", "p1", "news", 3, "removable one"),
+    Document("d2", "p1", "news", 42, "removable two"),
+    Document("d3", "p2", "news", 3, "clean three"),
+]
+
+STRATEGY = (("typo_noise", 0.05),)
+
+
+def scorer(tmp_path, **overrides):
+    executor = FakeExecutor()
+    instance = CorpusScorer(
+        DOCUMENTS,
+        executor=executor,
+        detector=FakeDetector(),
+        bert=FakeMetric(0.9),
+        comet=FakeMetric(0.9),
+        output=tmp_path / "measurements.jsonl",
+        price_in_per_mtok=1.0,
+        price_out_per_mtok=2.0,
+        calls_per_tactic={"typo_noise": 1},
+        log=lambda message: None,
+        **overrides,
+    )
+    return instance, executor
+
+
+def test_measurement_aggregates_documents_and_prompts(tmp_path):
+    instance, _ = scorer(tmp_path)
+    measurement = instance(STRATEGY)
+    assert measurement.n_documents == 3
+    assert measurement.n_prompts == 2
+    assert measurement.removal == pytest.approx(2 / 3)
+    assert measurement.preservation == pytest.approx(0.9)
+
+
+def test_appends_one_row_and_reuses_it(tmp_path):
+    instance, executor = scorer(tmp_path)
+    instance(STRATEGY)
+    instance(STRATEGY)
+    assert executor.calls == 3
+    lines = (tmp_path / "measurements.jsonl").read_text().splitlines()
+    assert len(lines) == 1
+    row = json.loads(lines[0])
+    assert row["strategy"] == [{"tactic": "typo_noise", "intensity": 0.05}]
+    assert row["n_documents"] == 3
+    assert row["estimated_cost_usd"] > 0
+
+
+def test_new_measurement_limit_stops_before_the_next_strategy(tmp_path):
+    instance, _ = scorer(tmp_path, max_new_measurements=1)
+    instance(STRATEGY)
+    with pytest.raises(SearchBudgetExceeded):
+        instance((("typo_noise", 0.1),))
+
+
+def test_cost_cap_stops_before_the_next_strategy(tmp_path):
+    instance, _ = scorer(tmp_path, max_cost_usd=1e-12)
+    instance(STRATEGY)
+    with pytest.raises(SearchBudgetExceeded):
+        instance((("typo_noise", 0.1),))

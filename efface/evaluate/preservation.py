@@ -92,10 +92,16 @@ class Comet:
     name = "comet"
 
     def __init__(
-        self, model: str = "Unbabel/wmt22-comet-da", device: str | None = None
+        self,
+        model: str = "Unbabel/wmt22-comet-da",
+        device: str | None = None,
+        batch_size: int = 8,
+        gpus: int = 0,
     ) -> None:
         self.model = model
         self.device = device
+        self.batch_size = batch_size
+        self.gpus = gpus
         self._model: Any = None
 
     def _load(self) -> Any:
@@ -116,7 +122,11 @@ class Comet:
         # passes multiprocessing_context="fork" with num_workers=0 on a Mac,
         # which torch rejects.
         output = model.predict(
-            data, batch_size=8, gpus=0, progress_bar=False, num_workers=1
+            data,
+            batch_size=self.batch_size,
+            gpus=self.gpus,
+            progress_bar=False,
+            num_workers=1,
         )
         # COMET returns roughly [-1, 1]; clip to the composite's range.
         return [min(1.0, max(0.0, float(value))) for value in output.scores]

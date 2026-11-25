@@ -10,6 +10,7 @@ always sees exactly one ``<mask>``.
 from __future__ import annotations
 
 import random
+import threading
 from typing import Protocol, runtime_checkable
 
 from efface.attacks.base import register
@@ -29,6 +30,7 @@ class RobertaFiller:
         self.model_name = model
         self.device = device
         self._pipeline = None
+        self._lock = threading.Lock()
 
     def _load(self) -> None:
         if self._pipeline is not None:
@@ -41,7 +43,9 @@ class RobertaFiller:
 
     def fill(self, texts: list[str]) -> list[str]:
         self._load()
-        return [self._pipeline(text)[0]["sequence"] for text in texts]
+        # One torch pipeline is shared by concurrent documents.
+        with self._lock:
+            return [self._pipeline(text)[0]["sequence"] for text in texts]
 
 
 @register

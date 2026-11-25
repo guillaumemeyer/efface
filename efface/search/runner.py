@@ -1,0 +1,224 @@
+"""Score a strategy on a corpus: attacks, detection, preservation.
+
+`SearchEngine` consumes measurements. This module produces them: it applies an
+ordered chain to every document in the search split, scores each attacked
+document under the key that generated it, computes the preservation composite,
+and aggregates one row per strategy.
+
+Measurements are appended to JSON Lines as they are produced, so a stopped run
+resumes from its cache instead of paying for the same attacks twice. A budget
+guard raises `SearchBudgetExceeded` before the next strategy when the estimated
+API spend passes the cap.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from efface.chains import ChainExecutor
+from efface.evaluate import is_removed
+from efface.evaluate.preservation import composite
+from efface.search.passes import Measurement
+from efface.search.strategy import Strategy, strategy_key, strategy_slug
+
+
+class SearchBudgetExceeded(RuntimeError):
+    """The run stopped itself before spending past its cap."""
+
+
+@dataclass(frozen=True)
+class Document:
+    doc_id: str
+    prompt_id: str
+    domain: str
+    key: int
+    text: str
+
+
+def batched_scores(metric: Any, pairs: Sequence[tuple[str, str]], batch_size: int) -> list[float]:
+    """Score pairs in chunks so a large split does not hold every tensor."""
+    values: list[float] = []
+    for start in range(0, len(pairs), batch_size):
+        values.extend(float(value) for value in metric.score(pairs[start : start + batch_size]))
+    return values
+
+
+def load_measurements(path: str | Path) -> dict[Strategy, Measurement]:
+    table: dict[Strategy, Measurement] = {}
+    target = Path(path)
+    if not target.exists():
+        return table
+    with target.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            steps: Strategy = tuple(
+                (step["tactic"], float(step["intensity"])) for step in row["strategy"]
+            )
+            key = strategy_key(steps)
+            table[key] = Measurement(
+                strategy=key,
+                removal=float(row["removal"]),
+                preservation=float(row["preservation"]),
+                n_documents=int(row.get("n_documents", 0)),
+                n_prompts=int(row.get("n_prompts", 0)),
+            )
+    return table
+
+
+class CorpusScorer:
+    """Callable measurement source for `SearchEngine`."""
+
+    def __init__(
+        self,
+        documents: Sequence[Document],
+        *,
+        executor: ChainExecutor,
+        detector: Any,
+        bert: Any,
+        comet: Any,
+        output: str | Path,
+        alpha: float = 0.05,
+        workers: int = 1,
+        metrics_batch: int = 16,
+        seed: int = 0,
+        price_in_per_mtok: float = 0.0,
+        price_out_per_mtok: float = 0.0,
+        calls_per_tactic: dict[str, int] | None = None,
+        max_new_measurements: int | None = None,
+        max_cost_usd: float | None = None,
+        log: Callable[[str], None] = print,
+    ) -> None:
+        if not documents:
+            raise ValueError("no documents to measure")
+        self.documents = list(documents)
+        self.executor = executor
+        self.detector = detector
+        self.bert = bert
+        self.comet = comet
+        self.output = Path(output)
+        self.output.parent.mkdir(parents=True, exist_ok=True)
+        self.alpha = alpha
+        self.workers = max(1, workers)
+        self.metrics_batch = max(1, metrics_batch)
+        self.seed = seed
+        self.price_in = price_in_per_mtok
+        self.price_out = price_out_per_mtok
+        self.calls_per_tactic = calls_per_tactic or {}
+        self.max_new_measurements = max_new_measurements
+        self.max_cost_usd = max_cost_usd
+        self.log = log
+        self._rows = load_measurements(self.output)
+        self._new = 0
+        self._spent = self._existing_spend()
+        self._write_lock = threading.Lock()
+
+    def _existing_spend(self) -> float:
+        if not self.output.exists():
+            return 0.0
+        spent = 0.0
+        with self.output.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if line:
+                    spent += float(json.loads(line).get("estimated_cost_usd", 0.0))
+        return spent
+
+    def __len__(self) -> int:
+        return len(self._rows)
+
+    @property
+    def spent_usd(self) -> float:
+        return self._spent
+
+    def _estimate_cost(
+        self, texts: Sequence[str], sources: Sequence[str], strategy: Strategy
+    ) -> float:
+        calls = sum(self.calls_per_tactic.get(tactic, 1) for tactic, _ in strategy)
+        source_tokens = sum(len(text) for text in sources) / 4.0
+        output_tokens = sum(len(text) for text in texts) / 4.0
+        return calls * (
+            source_tokens / 1e6 * self.price_in + output_tokens / 1e6 * self.price_out
+        )
+
+    def _apply(self, strategy: Strategy) -> list[str]:
+        def one(document: Document) -> str:
+            return self.executor.run(
+                document.text, strategy, doc_id=document.doc_id
+            ).text
+
+        with ThreadPoolExecutor(max_workers=self.workers) as pool:
+            return list(pool.map(one, self.documents))
+
+    def _measure(self, strategy: Strategy) -> Measurement:
+        sources = [document.text for document in self.documents]
+        texts = self._apply(strategy)
+        pairs = list(zip(sources, texts, strict=True))
+
+        bert_scores = batched_scores(self.bert, pairs, self.metrics_batch)
+        comet_scores = batched_scores(self.comet, pairs, self.metrics_batch)
+        preservation = [
+            composite({"bertscore": bert_value, "comet": min(1.0, max(0.0, comet_value))})
+            for bert_value, comet_value in zip(bert_scores, comet_scores, strict=True)
+        ]
+        removed = [
+            is_removed(self.detector.score(text, document.key).pvalue, alpha=self.alpha)
+            for document, text in zip(self.documents, texts, strict=True)
+        ]
+        cost = self._estimate_cost(texts, sources, strategy)
+        measurement = Measurement(
+            strategy=strategy,
+            removal=sum(removed) / len(removed),
+            preservation=sum(preservation) / len(preservation),
+            n_documents=len(removed),
+            n_prompts=len({document.prompt_id for document in self.documents}),
+        )
+        row = {
+            "strategy": [
+                {"tactic": tactic, "intensity": level} for tactic, level in strategy
+            ],
+            "removal": measurement.removal,
+            "preservation": measurement.preservation,
+            "n_documents": measurement.n_documents,
+            "n_prompts": measurement.n_prompts,
+            "estimated_cost_usd": cost,
+        }
+        with self._write_lock:
+            with self.output.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            self._rows[strategy_key(strategy)] = measurement
+            self._new += 1
+            self._spent += cost
+        return measurement
+
+    def __call__(self, strategy: Strategy) -> Measurement:
+        cached = self._rows.get(strategy_key(strategy))
+        if cached is not None:
+            return cached
+        if self.max_cost_usd is not None and self._spent >= self.max_cost_usd:
+            raise SearchBudgetExceeded(
+                f"spent ${self._spent:.2f} of ${self.max_cost_usd:.2f} before "
+                f"{strategy_slug(strategy)}"
+            )
+        if (
+            self.max_new_measurements is not None
+            and self._new >= self.max_new_measurements
+        ):
+            raise SearchBudgetExceeded(
+                f"measured {self._new} new strategies, the limit for this run"
+            )
+        measurement = self._measure(strategy)
+        self.log(
+            f"measured {strategy_slug(strategy)}: removal {measurement.removal:.3f}, "
+            f"S {measurement.preservation:.3f} on {measurement.n_documents} docs "
+            f"(new {self._new}, spent ${self._spent:.2f})"
+        )
+        return measurement

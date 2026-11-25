@@ -68,3 +68,33 @@ preservation cost is additive and whose only order interaction is a fixed
 bonus. Every beam membership, skip, and drop in the assertions was computed by
 hand before the test ran. The test file also checks that the real configuration
 builds the declared 57 order-screen pairs.
+
+## Corpus runs
+
+`scripts/run_search.py` wires the engine to a real corpus. It attacks the
+search-split documents, detects each under its generating key, scores BERTScore
+and COMET, and appends one measurement row per strategy. Every row carries its
+estimated API cost; a run stops at the configured cap and resumes from the JSONL.
+
+```sh
+env DEEPSEEK_BASE_URL=https://api.deepseek.com \
+  python scripts/run_search.py --row g1 --workers 16 \
+  --measurements results/measurements-g1.jsonl
+```
+
+Useful limits: `--limit-docs` for a smoke test, `--stop-after N` to measure at
+most N new strategies, and `--max-cost-usd` to stop before the next strategy.
+
+### Metric throughput (2026-11-24, M5)
+
+| Metric | Device | Batch | Seconds per pair |
+| --- | --- | --- | --- |
+| BERTScore-F1 | MPS | 32 | ~0.3 |
+| COMET | MPS | 32 | ~0.6 |
+| COMET | CPU | 32 | ~1.5 |
+
+At 720 search-split documents, one strategy costs about 11 minutes of metric
+time alone. The plan's 204 nodes per row therefore need ~37 hours of metrics,
+against the 8–15 hours estimated in `docs/budget.md`. This is the dominant Week 3
+cost. The options are a fixed document subsample for search decisions (a
+preregistered deviation), fewer nodes, or a second machine.

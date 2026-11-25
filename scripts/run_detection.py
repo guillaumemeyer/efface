@@ -51,6 +51,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--min-tokens", type=int, default=150)
     parser.add_argument("--alpha", type=float, default=0.05)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=None,
+        help="documents per forward pass; default from the generator row",
+    )
     return parser.parse_args()
 
 
@@ -80,6 +86,7 @@ def ensure_watermarked(
     config_path: str,
     output: Path,
     force: bool,
+    batch_size: int,
 ) -> list[dict[str, Any]]:
     expected = len(prompts) * len(row["keys"])
     if output.exists() and not force:
@@ -96,6 +103,7 @@ def ensure_watermarked(
             markllm_dir=backend.markllm_dir,
             model_revision=row.get("revision"),
             seed=0,
+            batch_size=batch_size,
         )
     )
     write_jsonl(records, output)
@@ -247,6 +255,7 @@ def main() -> int:
         config_path=args.config,
         output=out_dir / f"corpus-{args.row}.jsonl",
         force=args.force,
+        batch_size=int(args.batch_size or row.get("batch_size", 1)),
     )
     calibration = ensure_calibration(
         row=row,

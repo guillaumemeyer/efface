@@ -85,3 +85,17 @@ that `min_new_tokens` cannot repair.
 Attack calls are the Week 3 bottleneck: DeepSeek Flash takes 8–11 seconds per
 document for a paraphrase at `reasoning_effort: low`. `efface attack --workers`
 applies documents concurrently and shares one tactic instance across threads.
+
+## Batched generation (2026-11-24)
+
+Documents that share a key are generated in one forward pass. The SynthID
+processor state is reset per batch, so each sequence starts from a zero
+context.
+
+| Row | Sequential | Batch 8 | Batch 16 | Speedup at 8 |
+| --- | --- | --- | --- | --- |
+| G1 OPT-1.3b | 20.1 s/doc | 6.0 s/doc | 5.3 s/doc | 3.4× |
+| G2 Qwen2.5-1.5B | ~30 s/doc | 12.4 s/doc | 11.5 s/doc | ~2.4× |
+
+`configs/generators.yaml` sets `batch_size: 8`. A document's text depends on its
+batch position, so the batch size is recorded in every manifest.

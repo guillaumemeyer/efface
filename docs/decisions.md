@@ -298,6 +298,22 @@ Flash at `reasoning_effort: low`.
   achieved edit rate. MAUVE needs its subprocess wrapper and BLEURT is a Tier B
   column; both are filled with the W4.1 tables and do not enter S.
 
+## D15 — Batched generation, one key per batch
+
+Added 2026-11-24, after the W2 corpora were first generated. Documents are
+generated in batches of eight that share one watermark key, because the SynthID
+processor is per key. On the M5 this takes OPT-1.3b from 20.1 s to 6.0 s per
+document and Qwen-1.5B from about 30 s to 12.4 s.
+
+- The processor's state is reset once per batch, so every sequence starts from
+  a zero context.
+- Sequences in a batch share one RNG stream. A document's text is therefore a
+  function of its batch position as well as its seed. The batch size and the
+  corpus order are fixed by `configs/generators.yaml` and the prompt file, and
+  the batch size is recorded in every record's manifest.
+- Changing the batch size changes the corpus. A rerun must use the recorded
+  size.
+
 ## Gate G2b
 
 **Pass**, both rows, 2026-11-24. Unattacked detection at α = 0.05 under the

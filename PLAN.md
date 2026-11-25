@@ -40,6 +40,7 @@ These were implementation defects, not paper claims. They are recorded because e
 | I6 | `unbabel-comet` pulls `torchmetrics` 0.10, which imports `pkg_resources` | Pin `setuptools<81` in the extra | `56bd981` |
 | I7 | The adapter wrote request settings to `config.max_new_tokens` and friends, but MarkLLM generation reads `config.gen_kwargs`, so every request used the load-time defaults | Write the settings into `gen_kwargs` | W2 batch |
 | I8 | MarkLLM returns the prompt followed by the completion, so an attack rewrote the instruction and the detector counted prompt positions | Decode only the new tokens; the stored document is the continuation | W2 batch |
+| I9 | MarkLLM's SynthID logits processor keeps its tournament context and repetition history on the scheme instance, so document *n* was conditioned on the tail of document *n-1* | Reset the processor state per generation and per batch; regenerate the watermarked corpora | W2 batch |
 
 Consequence to track: I3–I6 changed the environment. Any result produced before 2026-11-21 came from a different metric stack, so no earlier number is comparable.
 

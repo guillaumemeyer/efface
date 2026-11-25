@@ -72,6 +72,12 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--markllm-dir", default="~/MarkLLM")
             command.add_argument("--seed", type=int, default=0)
             command.add_argument("--limit", type=int, default=None)
+            command.add_argument(
+                "--batch-size",
+                type=int,
+                default=None,
+                help="documents generated per forward pass; default from the row",
+            )
     return parser
 
 
@@ -169,6 +175,7 @@ def _generate(args: argparse.Namespace) -> int:
             markllm_dir=args.markllm_dir,
             model_revision=row.get("revision"),
             seed=args.seed,
+            batch_size=int(args.batch_size or row.get("batch_size", 1)),
         ),
         output,
     )

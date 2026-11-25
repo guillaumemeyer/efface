@@ -148,3 +148,34 @@ def test_missing_markllm_checkout_fails_loudly(tmp_path):
     backend = MarkLLMBackend(markllm_dir=tmp_path, model="m")
     with pytest.raises(FileNotFoundError):
         backend._load()
+
+
+class FakeBatchGenerator(FakeGenerator):
+    """Records batches and builds text the same way as the sequential fake."""
+
+    def __init__(self):
+        super().__init__()
+        self.batches = []
+
+    def generate_many(self, requests):
+        self.batches.append([request.doc_id for request in requests])
+        for request in requests:
+            self.seen.append((request.doc_id, request.key, request.seed))
+        return [
+            GeneratedDocument(request=request, text=f"{request.prompt} k={request.key}")
+            for request in requests
+        ]
+
+
+def test_batches_group_documents_by_key_and_record_the_batch_size():
+    generator = FakeBatchGenerator()
+    records = list(
+        generate_corpus(prompts=PROMPTS, row=ROW, generator=generator, batch_size=2)
+    )
+    assert len(records) == 6
+    assert [len(batch) for batch in generator.batches] == [2, 2, 2]
+    keys_by_batch = [
+        {doc_id.rsplit("-k", 1)[1] for doc_id in batch} for batch in generator.batches
+    ]
+    assert keys_by_batch == [{"3"}, {"42"}, {"1234"}]
+    assert {record["manifest"]["batch_size"] for record in records} == {2}

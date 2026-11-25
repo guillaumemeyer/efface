@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -134,6 +135,19 @@ class MarkLLMBackend:
             self._by_key[key] = scheme
         return scheme
 
+    def _reset_processor(self, scheme: Any) -> None:
+        """Start every document with a fresh watermark context.
+
+        MarkLLM keeps the logits processor's tournament context on the scheme
+        instance. Reusing one scheme for many documents would condition
+        document *n* on the tail of document *n-1* and carry its repetition
+        history into a new text. A fresh state per generation is what the
+        reference usage gets by constructing a new scheme each time.
+        """
+        processor = getattr(scheme, "logits_processor", None)
+        if processor is not None:
+            processor.state = None
+
     def _apply_generation_settings(self, config: Any, request: GenerationRequest) -> None:
         """Write request settings into the dict MarkLLM actually reads.
 
@@ -172,6 +186,7 @@ class MarkLLMBackend:
         scheme = self.scheme_for(key)
         config = scheme.config
         self._apply_generation_settings(config, request)
+        self._reset_processor(scheme)
         self._torch.manual_seed(seed)
         if self._device == "mps":
             self._torch.mps.manual_seed(seed)
@@ -187,6 +202,62 @@ class MarkLLMBackend:
         )
         return self._decode_continuation(scheme, generated, encoded["input_ids"].shape[1])
 
+    def generate_many(self, requests: Sequence[GenerationRequest]) -> list[str]:
+        """Generate a batch that shares one key and one decoding setting.
+
+        Batching amortises the model's weight reads over several prompts. The
+        SynthID processor's state is reset once per batch, so every sequence
+        starts from a zero context, as in single generation. Documents in a
+        batch share one RNG stream, so a document's text is a function of its
+        position in the batch as well as its seed; the manifest records the
+        batch size and the corpus order is fixed by the prompt file.
+        """
+        if not requests:
+            return []
+        key = requests[0].key
+        if any(request.key != key for request in requests):
+            raise ValueError("a batch must share one watermark key")
+        settings = {
+            (request.max_new_tokens, request.min_new_tokens, request.temperature, request.top_p)
+            for request in requests
+        }
+        if len(settings) != 1:
+            raise ValueError("a batch must share one decoding setting")
+        if len({request.seed for request in requests}) != 1:
+            raise ValueError("a batch must share one seed")
+
+        self._load()
+        scheme = self.scheme_for(key)
+        config = scheme.config
+        first = requests[0]
+        self._apply_generation_settings(config, first)
+        self._reset_processor(scheme)
+        self._torch.manual_seed(first.seed)
+        if self._device == "mps":
+            self._torch.mps.manual_seed(first.seed)
+        tokenizer = config.generation_tokenizer
+        tokenizer.padding_side = "left"
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = tokenizer.eos_token
+        encoded = tokenizer(
+            [request.prompt for request in requests],
+            return_tensors="pt",
+            padding=True,
+            add_special_tokens=True,
+        ).to(config.device)
+        from transformers import LogitsProcessorList
+
+        generated = config.generation_model.generate(
+            **encoded,
+            logits_processor=LogitsProcessorList([scheme.logits_processor]),
+            **config.gen_kwargs,
+        )
+        width = encoded["input_ids"].shape[1]
+        return [
+            tokenizer.decode(row[width:], skip_special_tokens=True).strip()
+            for row in generated
+        ]
+
     def generate_unwatermarked(
         self, prompt: str, *, key: int, seed: int, request: GenerationRequest
     ) -> str:
@@ -195,6 +266,7 @@ class MarkLLMBackend:
         scheme = self.scheme_for(key)
         config = scheme.config
         self._apply_generation_settings(config, request)
+        self._reset_processor(scheme)
         self._torch.manual_seed(seed)
         if self._device == "mps":
             self._torch.mps.manual_seed(seed)
@@ -229,6 +301,16 @@ class WatermarkGenerator:
             request.prompt, key=request.key, seed=request.seed, request=request
         )
         return GeneratedDocument(request=request, text=text)
+
+    def generate_many(self, requests: Sequence[GenerationRequest]) -> list[GeneratedDocument]:
+        batch = getattr(self.backend, "generate_many", None)
+        if batch is None:
+            return [self.generate(request) for request in requests]
+        texts = batch(requests)
+        return [
+            GeneratedDocument(request=request, text=text)
+            for request, text in zip(requests, texts, strict=True)
+        ]
 
     def metadata(self) -> dict[str, Any]:
         return self.backend.metadata()

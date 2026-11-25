@@ -185,7 +185,7 @@ def main() -> int:
                         "detector_score": score.score,
                         "pvalue": score.pvalue,
                         "n_eff": score.n_eff,
-                        "removed": not is_removed(score.pvalue),
+                        "removed": is_removed(score.pvalue),
                     }
                 )
             attacked.append(row_record)

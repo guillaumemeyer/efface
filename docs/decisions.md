@@ -280,9 +280,16 @@ Flash at `reasoning_effort: low`.
 
 | Tactic | Removal | Mean S | Below floor | s/doc |
 | --- | --- | --- | --- | --- |
-| instruction_paraphrase | 0.65 | 0.898 | 0.05 | 10.0 |
-| backtranslate_single | 0.95 | 0.929 | 0.00 | 16.5 |
-| typo_noise | 0.85 | 0.775 | 0.90 | 0.0 |
+| instruction_paraphrase | 0.35 | 0.898 | 0.05 | 10.0 |
+| backtranslate_single | 0.05 | 0.929 | 0.00 | 16.5 |
+| typo_noise | 0.15 | 0.775 | 0.90 | 0.0 |
+
+The first version of this table read 0.65, 0.95, and 0.85. The pilot script
+stored `not is_removed` under the name `removed`, so its column was detection,
+not removal. The rates above are recomputed from the stored p-values with the
+correct sense; the cost and preservation columns were unaffected. The search
+runner always used the correct sense, and its control row (0.024) matches one
+minus the unattacked TPR.
 
 - **Cost.** The per-document cost projected to the 315,000 node applications in
   `docs/budget.md` is **$474**, inside the $150–$500 estimate and the $600 cap.

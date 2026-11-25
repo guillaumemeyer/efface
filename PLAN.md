@@ -218,7 +218,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 
 ## 6. Paper rebuild checklist
 
-- [ ] **`main.tex`** — Affiliation is Independent researcher (D15). Still open: final title, draft date, ORCID if available.
+- [ ] **`main.tex`** — Affiliation is Independent researcher (D15). ORCID `0009-0006-4683-3704` is on the byline. Still open: final title, draft date.
 - [ ] **`00-abstract.tex`** — Remove human ratings; fill document and chain counts; state the detector precisely; headline finding.
 - [ ] **`01-introduction.tex`** — Remove "alongside human ratings"; fill the three counts; write the findings paragraph; qualify the contribution as "a beam search over a bounded space".
 - [ ] **`02-related-work.tex`** — Remove the human-rating sentence; add 2025–2026 removal work; state the novelty narrowly.
@@ -236,7 +236,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [ ] **`appendix/d-checklist.tex`** — Fix the `eval/` path; make every "yes" true or change it; fill data link, runtime, infrastructure.
 - [ ] **`paper/README.md`** — Remove the missing `figures/` reference; document `make tectonic` as the default.
 - [ ] **`README.md`** — Rewrite status, setup, catalogue, experiment tables, results, reproduction table, checklist, citations.
-- [ ] **`CITATION.cff`** — Affiliation is Independent researcher (D15). Still open: arXiv ID, DOI, version 1.0.0, release date.
+- [ ] **`CITATION.cff`** — Affiliation is Independent researcher (D15). ORCID is on both author records. Still open: arXiv ID, DOI, version 1.0.0, release date.
 
 ## 7. Placeholder inventory
 

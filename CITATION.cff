@@ -24,6 +24,7 @@ authors:
   - family-names: "Meyer"
     given-names: "Guillaume"
     email: "guillaume.meyer@outlook.com"
+    orcid: "https://orcid.org/0009-0006-4683-3704"
     affiliation: "Independent researcher"
 preferred-citation:
   type: article
@@ -32,6 +33,7 @@ preferred-citation:
     - family-names: "Meyer"
       given-names: "Guillaume"
       email: "guillaume.meyer@outlook.com"
+      orcid: "https://orcid.org/0009-0006-4683-3704"
       affiliation: "Independent researcher"
   year: 2026
   journal: "arXiv preprint"

@@ -1,7 +1,7 @@
 # Ethics and compliance record
 
 **Status:** v1.0, approved 2026-11-17.
-**Owner:** Guillaume Meyer, independent researcher.
+**Owner:** Guillaume Meyer, independent researcher. ORCID [0009-0006-4683-3704](https://orcid.org/0009-0006-4683-3704).
 **Scope:** the EFFACE study, its code, its data, and its release, as described in
 `PLAN.md` and `PREREGISTRATION.md`.
 

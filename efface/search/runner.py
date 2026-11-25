@@ -149,11 +149,15 @@ class CorpusScorer:
             source_tokens / 1e6 * self.price_in + output_tokens / 1e6 * self.price_out
         )
 
-    def _apply(self, strategy: Strategy) -> list[str]:
-        def one(document: Document) -> str:
-            return self.executor.run(
-                document.text, strategy, doc_id=document.doc_id
-            ).text
+    def _apply(self, strategy: Strategy) -> list[str | None]:
+        def one(document: Document) -> str | None:
+            try:
+                return self.executor.run(
+                    document.text, strategy, doc_id=document.doc_id
+                ).text
+            except Exception as error:  # noqa: BLE001 - one document must not stop a run
+                self.log(f"attack failed for {document.doc_id}: {error}")
+                return None
 
         with ThreadPoolExecutor(max_workers=self.workers) as pool:
             return list(pool.map(one, self.documents))
@@ -161,19 +165,34 @@ class CorpusScorer:
     def _measure(self, strategy: Strategy) -> Measurement:
         sources = [document.text for document in self.documents]
         texts = self._apply(strategy)
-        pairs = list(zip(sources, texts, strict=True))
+        usable = [index for index, text in enumerate(texts) if text and text.strip()]
+        pairs = [(sources[index], str(texts[index])) for index in usable]
 
         bert_scores = batched_scores(self.bert, pairs, self.metrics_batch)
         comet_scores = batched_scores(self.comet, pairs, self.metrics_batch)
-        preservation = [
-            composite({"bertscore": bert_value, "comet": min(1.0, max(0.0, comet_value))})
-            for bert_value, comet_value in zip(bert_scores, comet_scores, strict=True)
-        ]
-        removed = [
-            is_removed(self.detector.score(text, document.key).pvalue, alpha=self.alpha)
-            for document, text in zip(self.documents, texts, strict=True)
-        ]
-        cost = self._estimate_cost(texts, sources, strategy)
+        preservation = [0.0] * len(texts)
+        for index, bert_value, comet_value in zip(
+            usable, bert_scores, comet_scores, strict=True
+        ):
+            preservation[index] = composite(
+                {"bertscore": bert_value, "comet": min(1.0, max(0.0, comet_value))}
+            )
+        removed: list[bool] = []
+        failed = len(texts) - len(usable)
+        usable_set = set(usable)
+        for index, (document, text) in enumerate(zip(self.documents, texts, strict=True)):
+            if index not in usable_set:
+                removed.append(False)
+                continue
+            try:
+                pvalue = self.detector.score(text, document.key).pvalue
+            except Exception as error:  # noqa: BLE001 - a degenerate text is a failed document
+                self.log(f"detection failed for {document.doc_id}: {error}")
+                failed += 1
+                removed.append(False)
+                continue
+            removed.append(is_removed(pvalue, alpha=self.alpha))
+        cost = self._estimate_cost([text or "" for text in texts], sources, strategy)
         measurement = Measurement(
             strategy=strategy,
             removal=sum(removed) / len(removed),
@@ -189,6 +208,7 @@ class CorpusScorer:
             "preservation": measurement.preservation,
             "n_documents": measurement.n_documents,
             "n_prompts": measurement.n_prompts,
+            "failed_documents": failed,
             "estimated_cost_usd": cost,
         }
         with self._write_lock:

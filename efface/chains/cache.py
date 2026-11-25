@@ -80,8 +80,14 @@ class DiskCache:
         except json.JSONDecodeError:
             self.misses += 1
             return None
+        text = data.get("text")
+        if not text or not str(text).strip():
+            # A provider failure must not poison every later run.
+            path.unlink(missing_ok=True)
+            self.misses += 1
+            return None
         self.hits += 1
-        return data.get("text")
+        return text
 
     def put(self, key: str, text: str) -> None:
         self._path(key).write_text(

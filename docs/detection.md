@@ -48,3 +48,14 @@ table.
 Generation is about 20 s per document with the 200-token minimum, so one row
 takes roughly 100 minutes for the watermarked set and 70 minutes for
 calibration. Detection is negligible.
+
+## Result (2026-11-24)
+
+| Row | Model | Scored | Discarded | Calibration | TPR | Wilson | TPR@1%FPR | Cal. FPR@5% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| g1 | `facebook/opt-1.3b` | 288 | 12 | 213 | 0.955 | 0.924–0.973 | 0.924 | 0.042 |
+| g2 | `Qwen/Qwen2.5-1.5B-Instruct` | 300 | 0 | 220 | 1.000 | 0.987–1.000 | 1.000 | 0.045 |
+
+**G2b passes on both rows.** The G1 null fit is mean 0.4962 with variance scale
+0.2048 on 213 documents; the G2 fit is in `null-g2.json`. Every attack table
+prints its row's unattacked TPR beside it.

@@ -21,4 +21,3 @@ rows:
     top_p: 0.9
     keys: [3, 42, 1234]
     key_seed: 20261117
-    status: provisional_until_w2_1

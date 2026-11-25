@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "efface"
 version = "0.1.0"
-description = "Constrained search over meaning-preserving text-watermark removal chains"
+description = "The removal–preservation frontier of SynthID-Text watermarks"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

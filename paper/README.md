@@ -1,6 +1,6 @@
 # Paper source
 
-LaTeX source for **EFFACE: Finding the Most Effective Meaning-Preserving Attack Chain against SynthID-Text-Class Watermarks**. The paper is a draft: every field wrapped in red `[TODO: …]` is a placeholder for a measurement or a fact the experiments must still supply.
+LaTeX source for **EFFACE: The Removal–Preservation Frontier of SynthID-Text**. The paper is a draft: every field wrapped in red `[TODO: …]` is a placeholder for a measurement or a fact the experiments must still supply.
 
 ## Layout
 

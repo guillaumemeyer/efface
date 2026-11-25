@@ -1,6 +1,6 @@
 # EFFACE
 
-**Finding the most effective meaning-preserving tactic, or chain of up to three, against SynthID-Text watermarks.**
+**The Removal–Preservation Frontier of SynthID-Text.**
 
 [![Status: draft](https://img.shields.io/badge/status-draft-orange)](#status)
 [![arXiv: pending](https://img.shields.io/badge/arXiv-pending-lightgrey)](#citation)
@@ -352,7 +352,7 @@ Machine-readable metadata is in [`CITATION.cff`](CITATION.cff); GitHub renders a
 
 ```bibtex
 @article{efface2026,
-  title   = {{EFFACE}: Finding the Most Effective Meaning-Preserving Attack Chain against {SynthID-Text-Class} Watermarks},
+  title   = {{EFFACE}: The Removal--Preservation Frontier of {SynthID-Text}},
   author  = {Meyer, Guillaume},
   journal = {arXiv preprint arXiv:TODO},
   year    = {2026},

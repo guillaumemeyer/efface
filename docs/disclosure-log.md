@@ -45,6 +45,7 @@ the author's approval; this file records what was sent, not what should be sent.
 >
 > Regards,
 > Guillaume Meyer
+> Independent researcher
 
 ## After sending
 

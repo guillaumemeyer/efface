@@ -260,6 +260,12 @@ because none has been collected.
 | R5 | Catalogue rows name the closest published relative in the Source column and state their operational difference. Adaptive paraphrasers, cross-lingual summarization removal, and copy-paste mixing are listed as attacks the search does not run |
 | R6 | Both operating points use the parametric null from D10; the empirical 1% quantile is a diagnostic |
 
+## D15 — Author affiliation
+
+Recorded 2026-11-24. The author is an independent researcher, with no
+institutional affiliation. `paper/main.tex` and `CITATION.cff` say
+"Independent researcher". The byline does not name an employer.
+
 ## Gate G1
 
 **Pass**, 2026-11-17. Measured on the M5: 12–22 seconds per 400-token
@@ -310,7 +316,7 @@ Recorded in `docs/ethics.md` on 2026-11-17.
 | ID | Item | Owner | Due |
 | --- | --- | --- | --- |
 | O1 | ~~Confirm `Qwen/Qwen2.5-1.5B-Instruct` runs under MarkLLM SynthID~~ — done in W1.6 | — | 2026-11-17 |
-| O2 | Author affiliation for `main.tex` and `CITATION.cff` | Author | 2026-12-01 |
+| O2 | ~~Author affiliation for `main.tex` and `CITATION.cff`~~ — Independent researcher (D15) | — | 2026-11-24 |
 | O3 | ~~Record MarkLLM commit and model revisions~~ — commit `0a4fe8c`; HF revisions recorded in W2.1 | W2.1 | 2026-11-24 |
 | O4 | ~~Confirm both providers and their terms of service~~ — done; see `docs/ethics.md` §4 | — | 2026-11-17 |
 | O5 | Validate the normal-approximation p-value on 100 unwatermarked documents per row | W2.2 | 2026-11-24 |

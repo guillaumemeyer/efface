@@ -20,7 +20,7 @@ As of 2026-11-24, ten of the fifteen Week 2 tasks are complete:
 - **Built:** generation adapter (`watermark/markllm.py`, `records.py`, `runner.py`), detector adapter (`detect/markllm.py`) with a fitted null, thirteen tactics (`attacks/`), the chain executor with prefix caching (`chains/`), and the preservation metrics (`evaluate/preservation.py`).
 - **Not built:** the G2 detection curve is running for Qwen. The three-pass search (W2.9), the prompt sets and manifest (W2.10), the pilot (W2.11), and the related-work update (W2.14) are built. G2b passed on G1: TPR 0.955, Wilson lower bound 0.924, 288 documents, 213 calibration documents.
 - **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`), 240 search and 160 held-out. The G1 detection corpus holds 300 watermarked documents (12 below the length floor) and 220 calibration documents. No attack result exists.
-- **Paper:** result tables, the frontier figure, the findings paragraph, and the affiliation are still `\ph{}` placeholders. The paper describes the protocol and reports no removal result.
+- **Paper:** result tables, the frontier figure, and the findings paragraph are still `\ph{}` placeholders. The author affiliation is Independent researcher (D15). The paper describes the protocol and reports no removal result.
 - **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` still marks G2 `provisional_until_w2_1`.
 - **Environment:** the `metrics` extra installs and runs. It pins `unbabel-comet>=2.2,<3` and `setuptools<81`, and it downgraded `transformers` from 5.23.0 to 4.57.6; generation was re-verified under 4.57.6, so `docs/perf.md`'s version line is one release stale.
 - **Preregistration:** frozen bytes at `818ccf9` with digest `c4b6c253…`. The 2026-11-21 deviations are logged: removal unit, selecting composite, detection check, detector null, key derivation, and the two audits.
@@ -69,7 +69,7 @@ These are contradictions or false claims in the current draft. Each becomes a ta
 | F8 | Table 1 marks residual TPR with a down arrow, while the caption explains that a higher TPR means the detector still finds the mark | `paper/sections/07-results.tex` |
 | F9 | The checklist names evaluation code as `eval/`; the planned layout is `efface/evaluate/` | `paper/appendix/d-checklist.tex`; `README.md` |
 | F10 | `paper/README.md` references a `figures/` directory that does not exist | `paper/README.md` |
-| F11 | `CITATION.cff` has `affiliation: "TODO"` and an author affiliation placeholder remains in `main.tex` | `CITATION.cff`; `paper/main.tex` |
+| F11 | Resolved 2026-11-24. The author affiliation is Independent researcher in `main.tex` and `CITATION.cff` (D15) | `CITATION.cff`; `paper/main.tex` |
 | F12 | `make` cannot run on this machine; only `make tectonic` works | `paper/Makefile` |
 | F13 | "Cross-lingual generation" is never defined operationally | §3, §4, Appendix A |
 | F14 | The title says "Optimal", but the method is a pruned beam search over a subset of 1,884 chains | title; `README.md` subtitle already says "most effective" |
@@ -218,7 +218,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 
 ## 6. Paper rebuild checklist
 
-- [ ] **`main.tex`** — Real affiliation; final title; remove draft date; ORCID if available.
+- [ ] **`main.tex`** — Affiliation is Independent researcher (D15). Still open: final title, draft date, ORCID if available.
 - [ ] **`00-abstract.tex`** — Remove human ratings; fill document and chain counts; state the detector precisely; headline finding.
 - [ ] **`01-introduction.tex`** — Remove "alongside human ratings"; fill the three counts; write the findings paragraph; qualify the contribution as "a beam search over a bounded space".
 - [ ] **`02-related-work.tex`** — Remove the human-rating sentence; add 2025–2026 removal work; state the novelty narrowly.
@@ -236,7 +236,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [ ] **`appendix/d-checklist.tex`** — Fix the `eval/` path; make every "yes" true or change it; fill data link, runtime, infrastructure.
 - [ ] **`paper/README.md`** — Remove the missing `figures/` reference; document `make tectonic` as the default.
 - [ ] **`README.md`** — Rewrite status, setup, catalogue, experiment tables, results, reproduction table, checklist, citations.
-- [ ] **`CITATION.cff`** — Affiliation, arXiv ID, DOI, version 1.0.0, release date.
+- [ ] **`CITATION.cff`** — Affiliation is Independent researcher (D15). Still open: arXiv ID, DOI, version 1.0.0, release date.
 
 ## 7. Placeholder inventory
 
@@ -253,7 +253,6 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 | `sections/01-introduction.tex` | 2 | Document and chain counts |
 | `sections/00-abstract.tex` | 1 | Headline finding, plus two counts |
 | `appendix/a-prompts.tex` | 1 | Raters (deleted with D3) |
-| `main.tex` | 1 | Affiliation |
 
 ## 8. Known defects to close
 
@@ -267,7 +266,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [x] **F8** — Rename the column "Residual TPR@1%FPR" and keep the down arrow.
 - [x] **F9** — Name the evaluation package consistently (`efface/evaluate/`).
 - [x] **F10** — Create `paper/figures/` with the generated PDF, or remove the reference.
-- [ ] **F11** — Fill affiliation in `main.tex` and `CITATION.cff`.
+- [x] **F11** — Affiliation in `main.tex` and `CITATION.cff` is Independent researcher (D15, 2026-11-24).
 - [x] **F12** — Add a `clean` target that does not need `latexmk`, and make `tectonic` the default.
 - [x] **F13** — Define cross-lingual generation operationally or drop it.
 - [x] **F14** — Retitle: "Most Effective" or "Best" instead of "Optimal"; say beam search in the abstract.

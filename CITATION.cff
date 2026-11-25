@@ -24,7 +24,7 @@ authors:
   - family-names: "Meyer"
     given-names: "Guillaume"
     email: "guillaume.meyer@outlook.com"
-    affiliation: "TODO"
+    affiliation: "Independent researcher"
 preferred-citation:
   type: article
   title: "EFFACE: Finding the Most Effective Meaning-Preserving Attack Chain against SynthID-Text-Class Watermarks"
@@ -32,6 +32,7 @@ preferred-citation:
     - family-names: "Meyer"
       given-names: "Guillaume"
       email: "guillaume.meyer@outlook.com"
+      affiliation: "Independent researcher"
   year: 2026
   journal: "arXiv preprint"
   notes: "Preprint in preparation. arXiv identifier and DOI to be added on publication."

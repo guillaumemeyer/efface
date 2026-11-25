@@ -1,7 +1,7 @@
 # Ethics and compliance record
 
 **Status:** v1.0, approved 2026-11-17.
-**Owner:** Guillaume Meyer.
+**Owner:** Guillaume Meyer, independent researcher.
 **Scope:** the EFFACE study, its code, its data, and its release, as described in
 `PLAN.md` and `PREREGISTRATION.md`.
 
@@ -332,9 +332,10 @@ This is a competing interest and is disclosed in the paper and the README.
 EFFACE itself ships no service and no hosted endpoint; the study reports
 measurement, not a deployed capability.
 
-No funding, sponsorship, or in-kind support was received from a provider,
-vendor, or standards body. API spend is self-funded. The author has no
-affiliation with MarkLLM, Google DeepMind, or Anthropic.
+The author is an independent researcher. No funding, sponsorship, or in-kind
+support was received from a provider, vendor, or standards body. API spend is
+self-funded. The author has no affiliation with MarkLLM, Google DeepMind, or
+Anthropic.
 
 ## 9. Human subjects and research integrity
 

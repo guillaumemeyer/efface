@@ -416,4 +416,4 @@ MAUVE is GPLv3. It is isolated in the optional `metrics-gpl` extra and invoked a
 
 ## Contact
 
-Guillaume Meyer — [guillaume.meyer@outlook.com](mailto:guillaume.meyer@outlook.com). Open an issue for questions about the paper or the harness.
+Guillaume Meyer, independent researcher — [guillaume.meyer@outlook.com](mailto:guillaume.meyer@outlook.com). Open an issue for questions about the paper or the harness.

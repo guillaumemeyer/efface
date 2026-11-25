@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -62,11 +63,14 @@ class OpenAICompatibleChat:
             method="POST",
         )
         last_error: Exception | None = None
-        for _ in range(self.retries):
+        for attempt in range(self.retries):
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
                     data = json.loads(response.read().decode("utf-8"))
                 return data["choices"][0]["message"]["content"]
             except (urllib.error.URLError, KeyError, json.JSONDecodeError) as error:
                 last_error = error
+                # A rate-limited or transient failure is retried with backoff;
+                # a pool of workers would otherwise hammer the endpoint.
+                time.sleep(min(8.0, 0.5 * 2**attempt))
         raise RuntimeError(f"chat completion failed after {self.retries} attempts") from last_error

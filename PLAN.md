@@ -9,7 +9,7 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
-**Status 2026-11-24:** Week 2 is complete. All fifteen tasks are done, G2 passed on cost with a concurrency condition, and G2b passed on both rows (G1 TPR 0.976, Wilson 0.951; G2 TPR 1.000, Wilson 0.987). Week 3 is ready to start. No attack result exists yet.
+**Status 2026-11-25:** Week 3 is open. W3.1 is done: 1,200 documents per row at batch 8, with `results/corpus-manifest.json`. The G1 depth-1 sweep and control row are running; G2 follows. G2b passed on both rows. No attack result exists yet.
 
 ---
 
@@ -19,7 +19,7 @@ As of 2026-11-24, ten of the fifteen Week 2 tasks are complete:
 
 - **Built:** generation adapter (`watermark/markllm.py`, `records.py`, `runner.py`), detector adapter (`detect/markllm.py`) with a fitted null, thirteen tactics (`attacks/`), the chain executor with prefix caching (`chains/`), and the preservation metrics (`evaluate/preservation.py`).
 - **Not built:** nothing in Week 2. The three-pass search (W2.9), the prompt sets and manifest (W2.10), the pilot (W2.11), the detection curve (W2.13), and the related-work update (W2.14) are built and run. G2b passed on both rows.
-- **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`), 240 search and 160 held-out. Detection corpora hold 300 watermarked documents per row, generated in batches of eight (G1: 10 below the length floor; G2: none), and 220 calibration documents per row. G2b passed on both rows. The pilot ran on 20 G1 documents and 3 tactics. No attack result exists yet.
+- **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`). The full corpus holds 1,200 documents per row at batch 8: G1 has 39 below the 150-token floor, G2 none. Detection corpora, nulls, and the pilot are in `results/`. G2b passed on both rows. No attack result exists yet.
 - **Paper:** result tables, the frontier figure, and the findings paragraph are still `\ph{}` placeholders. The author affiliation is Independent researcher (D15). The paper describes the protocol and reports no removal result.
 - **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` still marks G2 `provisional_until_w2_1`.
 - **Environment:** the `metrics` extra installs and runs. It pins `unbabel-comet>=2.2,<3` and `setuptools<81`, and it downgraded `transformers` from 5.23.0 to 4.57.6; generation was re-verified under 4.57.6, so `docs/perf.md`'s version line is one release stale.
@@ -174,10 +174,10 @@ W2.0 blocks W2.1. Attack scores computed before R1–R6 are in the preregistrati
 
 Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2. W2.9 can proceed in parallel; it needs no corpus until the pilot. Measured on 2026-11-24: generation is about 20 s per document with the 200-token minimum, so a row needs roughly 100 minutes for 300 watermarked documents and 70 minutes for 200 calibration documents. The per-row script is `scripts/run_detection.py`; `scripts/decide_detection.py` writes the G2b decision.
 
-### Week 3 — main runs (12-01 to 12-07)
+### Week 3 — main runs (11-24 to 11-30, moved up)
 
-- [ ] **W3.1** Generate the corpus: one document per prompt per key, both generator rows, discarded documents counted. Done when: corpus manifest with counts and hashes, and each record stores its generating key.
-- [ ] **W3.2** Singles at operating intensity, plus the control row. Starts only after G2b passes. Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
+- [x] **W3.1** Generate the corpus: one document per prompt per key, both generator rows, discarded documents counted. Done 2026-11-25: 1,200 records per row at batch 8, `results/corpus-manifest.json` with sha256, token distribution, domain and key counts, and the discard count (G1 39, G2 0). Each record stores its generating key and the run manifest.
+- [ ] **W3.2** Singles at operating intensity, plus the control row. Starts only after G2b passes. In progress: the depth-1 sweep measures every swept level and the Unicode control on the G1 search split. Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
 - [ ] **W3.3** Intensity sweep at depth 1. Done when: intensity table exists.
 - [ ] **W3.4** Depth-2 beam search on the search split. Done when: ranked chain list with search-split metrics.
 - [ ] **W3.5** Depth-3 beam search on the search split. Done when: ranked chain list, with the marginal gain over each best prefix.

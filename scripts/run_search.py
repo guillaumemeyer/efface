@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from efface.attacks import build, needs_model
@@ -72,6 +73,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit-docs", type=int, default=0, help="0 uses every document")
     parser.add_argument(
         "--stop-after", type=int, default=0, help="new measurements before stopping"
+    )
+    parser.add_argument(
+        "--max-depth", type=int, default=None, help="override the configured depth"
+    )
+    parser.add_argument(
+        "--control",
+        action="store_true",
+        help="measure the unicode_scrub control row before the search",
     )
     parser.add_argument("--max-cost-usd", type=float, default=None)
     parser.add_argument("--attacker", default="deepseek_flash")
@@ -217,7 +226,33 @@ def main() -> int:
         f"measurements, {args.workers} workers"
     )
 
-    engine = SearchEngine(load_settings(args.search_config, args.tactics_config), scorer)
+    settings = load_settings(args.search_config, args.tactics_config)
+    if args.max_depth is not None:
+        settings = replace(settings, max_depth=args.max_depth)
+    if args.control:
+        control = scorer((("unicode_scrub", 1.0),))
+        control_path = Path(f"results/control-{args.row}.json")
+        control_path.write_text(
+            json.dumps(
+                {
+                    "row": args.row,
+                    "strategy": "unicode_scrub@1",
+                    "removal": control.removal,
+                    "preservation": control.preservation,
+                    "n_documents": control.n_documents,
+                    "n_prompts": control.n_prompts,
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print(
+            f"control unicode_scrub: removal {control.removal:.3f}, "
+            f"S {control.preservation:.3f}"
+        )
+
+    engine = SearchEngine(settings, scorer)
     stop = None
     try:
         result = engine.run()

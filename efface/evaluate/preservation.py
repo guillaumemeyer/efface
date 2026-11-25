@@ -99,7 +99,9 @@ class BertScore:
         _, _, f1 = scorer.score(
             candidates, sources, batch_size=self.batch_size, verbose=False
         )
-        return [float(value) for value in f1]
+        # BERTScore can return 1.0000001 for near-identical texts; the composite
+        # validates its inputs, so clip at the metric boundary.
+        return [min(1.0, max(0.0, float(value))) for value in f1]
 
 
 class Comet:

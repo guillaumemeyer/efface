@@ -11,7 +11,7 @@ cannot appear in ``S``. ``composite`` rejects it, and a test pins that.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -66,24 +66,38 @@ class PreservationReport:
 class BertScore:
     name = "bertscore"
 
-    def __init__(self, model: str = "roberta-large", device: str | None = None) -> None:
+    def __init__(
+        self,
+        model: str = "roberta-large",
+        device: str | None = None,
+        batch_size: int = 64,
+    ) -> None:
         self.model = model
         self.device = device
-        self._scorer: Callable | None = None
+        self.batch_size = batch_size
+        self._scorer: Any = None
 
-    def _load(self) -> Callable:
+    def _load(self) -> Any:
         if self._scorer is None:
-            from bert_score import score
+            # The module-level `score` function reloads roberta-large on every
+            # call; BERTScorer holds the model, which matters when a search run
+            # scores hundreds of batches.
+            from bert_score import BERTScorer
 
-            self._scorer = score
+            self._scorer = BERTScorer(
+                model_type=self.model,
+                device=self.device,
+                rescale_with_baseline=False,
+                lang="en",
+            )
         return self._scorer
 
     def score(self, pairs: Sequence[tuple[str, str]]) -> list[float]:
         scorer = self._load()
         sources = [source for source, _ in pairs]
         candidates = [candidate for _, candidate in pairs]
-        _, _, f1 = scorer(
-            candidates, sources, model_type=self.model, device=self.device, verbose=False
+        _, _, f1 = scorer.score(
+            candidates, sources, batch_size=self.batch_size, verbose=False
         )
         return [float(value) for value in f1]
 

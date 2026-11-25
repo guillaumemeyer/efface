@@ -89,12 +89,12 @@ most N new strategies, and `--max-cost-usd` to stop before the next strategy.
 
 | Metric | Device | Batch | Seconds per pair |
 | --- | --- | --- | --- |
-| BERTScore-F1 | MPS | 32 | ~0.3 |
-| COMET | MPS | 32 | ~0.6 |
+| BERTScore-F1 | MPS | 64 | ~0.09 |
+| COMET | MPS | 32 | ~0.28 |
 | COMET | CPU | 32 | ~1.5 |
 
-At 720 search-split documents, one strategy costs about 11 minutes of metric
-time alone. The plan's 204 nodes per row therefore need ~37 hours of metrics,
-against the 8–15 hours estimated in `docs/budget.md`. This is the dominant Week 3
-cost. The options are a fixed document subsample for search decisions (a
-preregistered deviation), fewer nodes, or a second machine.
+At 720 search-split documents, one strategy costs about 4.4 minutes of metric
+time. The plan's 204 nodes per row therefore need about 15 hours of metrics,
+against the 8–15 hours estimated in `docs/budget.md`. The first measurement
+was three times slower because `bert_score.score` reloaded roberta-large on
+every call; `BertScore` now holds a `BERTScorer`.

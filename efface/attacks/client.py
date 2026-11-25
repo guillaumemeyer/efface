@@ -67,8 +67,16 @@ class OpenAICompatibleChat:
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
                     data = json.loads(response.read().decode("utf-8"))
-                return data["choices"][0]["message"]["content"]
-            except (urllib.error.URLError, KeyError, json.JSONDecodeError) as error:
+                content = data["choices"][0]["message"]["content"]
+                if not content or not content.strip():
+                    raise ValueError("empty completion")
+                return content
+            except (
+                urllib.error.URLError,
+                KeyError,
+                json.JSONDecodeError,
+                ValueError,
+            ) as error:
                 last_error = error
                 # A rate-limited or transient failure is retried with backoff;
                 # a pool of workers would otherwise hammer the endpoint.

@@ -164,3 +164,17 @@ def test_real_config_builds_the_declared_order_screen() -> None:
     assert ("document_rewrite", "backtranslate_multi") in pairs
     assert ("document_rewrite", "document_rewrite") in pairs
     assert ("backtranslate_single", "backtranslate_single") in pairs
+
+
+def test_shortlist_keeps_one_level_per_tactic_sequence() -> None:
+    def scorer(strategy: Strategy) -> Measurement:
+        base = fixture_scorer(strategy)
+        if strategy in ((("t1", 0.5),), (("t1", 1.0),)):
+            return replace(base, removal=0.60 if strategy[0][1] == 0.5 else 0.61)
+        return base
+
+    engine = SearchEngine(fixture_settings(max_depth=1), scorer)
+    result = engine.run()
+    sequences = [tuple(tactic for tactic, _ in node.strategy) for node in result.shortlist]
+    assert sequences.count(("t1",)) == 1
+    assert len(sequences) == len(set(sequences))

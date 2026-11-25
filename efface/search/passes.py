@@ -463,7 +463,18 @@ class SearchEngine:
             if node.admissible and not node.dropped and node.depth <= self.settings.max_depth
         ]
         admissible.sort(key=self._rank_removal)
-        shortlist = admissible[: self.settings.shortlist_size]
+        shortlist: list[Node] = []
+        seen_sequences: set[tuple[str, ...]] = set()
+        for node in admissible:
+            sequence = tuple(tactic for tactic, _ in node.strategy)
+            if sequence in seen_sequences:
+                # One entry per ordered tactic sequence; pass 3 chooses the
+                # intensity, so a weaker level of the same chain is redundant.
+                continue
+            seen_sequences.add(sequence)
+            shortlist.append(node)
+            if len(shortlist) == self.settings.shortlist_size:
+                break
         singles = sorted(
             (node for node in admissible if node.depth == 1), key=self._rank_removal
         )

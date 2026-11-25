@@ -9,7 +9,7 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
-**Status 2026-11-25:** Week 3 is open. W3.1 is done: 1,200 documents per row at batch 8, with `results/corpus-manifest.json`. The G1 depth-1 sweep and control row are running; G2 follows. G2b passed on both rows. No attack result exists yet.
+**Status 2026-11-25:** Week 3 is open. W3.1 is done, and G1's depth-1 sweep is complete: the control removes 0.024 against 0.024 expected, and the strongest singles are discourse paraphrase (0.805 at S 0.831), instruction paraphrase (0.802 at 0.877), and cross-lingual generation (0.700 at 0.872). The G2 depth-1 sweep is running. G2b passed on both rows.
 
 ---
 
@@ -177,7 +177,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 ### Week 3 — main runs (11-24 to 11-30, moved up)
 
 - [x] **W3.1** Generate the corpus: one document per prompt per key, both generator rows, discarded documents counted. Done 2026-11-25: 1,200 records per row at batch 8, `results/corpus-manifest.json` with sha256, token distribution, domain and key counts, and the discard count (G1 39, G2 0). Each record stores its generating key and the run manifest.
-- [ ] **W3.2** Singles at operating intensity, plus the control row. Starts only after G2b passes. In progress: the depth-1 sweep measures every swept level and the Unicode control on the G1 search split. First results (2026-11-25, 697 documents): the control removes 0.024, exactly one minus the G1 unattacked TPR (0.976), and `instruction_paraphrase@0.3` removes 0.211 at S = 0.926. Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
+- [x] **W3.2** Singles at operating intensity, plus the control row. G1 done 2026-11-25: `results/singles-g1.{json,md}`. The control removes 0.024, exactly one minus the G1 unattacked TPR; G2 follows its depth-1 sweep. In progress: the depth-1 sweep measures every swept level and the Unicode control on the G1 search split. First results (2026-11-25, 697 documents): the control removes 0.024, exactly one minus the G1 unattacked TPR (0.976), and `instruction_paraphrase@0.3` removes 0.211 at S = 0.926. Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
 - [ ] **W3.3** Intensity sweep at depth 1. Done when: intensity table exists.
 - [ ] **W3.4** Depth-2 beam search on the search split. Done when: ranked chain list with search-split metrics.
 - [ ] **W3.5** Depth-3 beam search on the search split. Done when: ranked chain list, with the marginal gain over each best prefix.

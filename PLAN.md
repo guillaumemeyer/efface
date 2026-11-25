@@ -177,7 +177,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 ### Week 3 — main runs (11-24 to 11-30, moved up)
 
 - [x] **W3.1** Generate the corpus: one document per prompt per key, both generator rows, discarded documents counted. Done 2026-11-25: 1,200 records per row at batch 8, `results/corpus-manifest.json` with sha256, token distribution, domain and key counts, and the discard count (G1 39, G2 0). Each record stores its generating key and the run manifest.
-- [ ] **W3.2** Singles at operating intensity, plus the control row. Starts only after G2b passes. In progress: the depth-1 sweep measures every swept level and the Unicode control on the G1 search split. Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
+- [ ] **W3.2** Singles at operating intensity, plus the control row. Starts only after G2b passes. In progress: the depth-1 sweep measures every swept level and the Unicode control on the G1 search split. First results (2026-11-25, 697 documents): the control removes 0.024, exactly one minus the G1 unattacked TPR (0.976), and `instruction_paraphrase@0.3` removes 0.211 at S = 0.926. Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
 - [ ] **W3.3** Intensity sweep at depth 1. Done when: intensity table exists.
 - [ ] **W3.4** Depth-2 beam search on the search split. Done when: ranked chain list with search-split metrics.
 - [ ] **W3.5** Depth-3 beam search on the search split. Done when: ranked chain list, with the marginal gain over each best prefix.

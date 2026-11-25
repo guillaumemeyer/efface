@@ -35,11 +35,17 @@ class RobertaFiller:
     def _load(self) -> None:
         if self._pipeline is not None:
             return
-        from transformers import pipeline
+        with self._lock:
+            if self._pipeline is not None:
+                return
+            from transformers import pipeline
 
-        self._pipeline = pipeline(
-            "fill-mask", model=self.model_name, device=self.device, top_k=1
-        )
+            # CPU only. With the detector and the metrics already on MPS,
+            # `pipeline` can pick MPS and then fail copying a lazily loaded
+            # (meta) model onto the device.
+            self._pipeline = pipeline(
+                "fill-mask", model=self.model_name, device=-1, top_k=1
+            )
 
     def fill(self, texts: list[str]) -> list[str]:
         self._load()

@@ -4,11 +4,13 @@ Record required by `docs/ethics.md` §7 and `PLAN.md` W5.8. Every contact with a
 maintainer or provider is recorded here with a date. Sending a notice requires
 the author's approval; this file records what was sent, not what should be sent.
 
-**Status:** no contact has been made as of 2026-11-17.
+**Status:** no contact has been made as of 2026-11-17. A draft notice is in
+`docs/disclosure-notice.md`; it has not been sent.
 
 | Date | Recipient | Channel | Message reference | Response | Window ends | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | — | — | — | — | — | — | Not started |
+| 2026-11-26 | MarkLLM maintainers; Google DeepMind SynthID team | — (not sent) | `docs/disclosure-notice.md` | — | — | Draft prepared 2026-11-26; not sent |
 
 ## Preconditions
 

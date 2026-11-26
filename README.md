@@ -58,7 +58,7 @@ The object of study is a **statistical, sampling-time text watermark** of the Sy
 - removal tactics that change the token stream: paraphrase, back-translation, token edits, regeneration;
 - ordered chains of up to three such tactics;
 - removal measured at a per-document threshold and at a corpus operating point;
-- preservation measured with embedding similarity, learned quality metrics, and distributional distance.
+- preservation measured with BERTScore and COMET, with BLEURT, MAUVE, and length ratio reported beside them.
 
 Out of scope:
 
@@ -170,27 +170,29 @@ python -m efface.cli score --input results/docs.jsonl \
 
 ## Attack catalogue
 
-The catalogue is the unit of comparison. Each tactic has one interface, one intensity parameter, and one implementation. Semantic cost is the expected loss of fidelity at the intensity used in the main sweep.
+The catalogue is the unit of comparison. Each tactic has one interface, one intensity parameter, and one implementation. Semantic cost is the expected loss of fidelity at the intensity used in the main sweep. The intensity unit is recorded per tactic in [`configs/tactics.yaml`](configs/tactics.yaml): target rewrite ratio, fraction of word positions, rule set, rewrite strength, pivot count or chain, fraction of content words, character error rate, full generation, or a full scrub.
 
-The Source column names the closest published relative. The executed system is a prompted rewrite, a local masked-LM filler, or a deterministic rule set; [`docs/attack-catalogue.md`](docs/attack-catalogue.md) gives the operational difference per row.
+The Closest relative column names a published system or study, not the system executed. Every model-backed row is a prompt to DeepSeek Flash, except masked infilling, which uses the local `roberta-large` filler; the local rows are deterministic rules. No DIPPER or Three Bricks model is executed, and the He et al. pipelines are not reimplemented. [`docs/attack-catalogue.md`](docs/attack-catalogue.md) gives the operational difference per row.
 
 | Tactic | Family | What it changes | Semantic cost | Closest relative | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| Instruction paraphrase | Paraphrase | Sentence wording, kept close to the source | Low | Kirchenbauer et al. 2024 | `efface/attacks/model.py` |
-| Discourse paraphrase | Paraphrase | Paragraph structure, sentence boundaries, wording | Medium | Krishna et al. 2023 | `efface/attacks/model.py` |
-| Masked-LM infilling | Paraphrase | Individual spans, local context only | Low | Cheng et al. 2025 | `efface/attacks/mlm.py` |
-| Style normalisation | Paraphrase | Contractions, casing, punctuation, filler, stock transitions | Low | Piet et al. 2025 | `efface/attacks/local.py` |
-| Document rewrite | Paraphrase | Whole document, fresh context per chunk | High | Krishna et al. 2023 | `efface/attacks/model.py` |
-| Single-pivot back-translation | Back-translation | Token stream, through one pivot language | Medium | Piet et al. 2025 | `efface/attacks/model.py` |
-| Multi-hop back-translation | Back-translation | Token stream, through two or more pivots | High | He et al. 2024 | `efface/attacks/model.py` |
-| Cross-lingual generation | Back-translation | Response generated in the pivot, then translated back | High | He et al. 2024 | `efface/attacks/model.py` |
-| Synonym substitution | Token edits | A fraction of content words | Low | Fernandez et al. 2023 | `efface/attacks/model.py` |
-| Random word edits | Token edits | Swap, insert, or delete at random positions | Low | Piet et al. 2025 | `efface/attacks/local.py` |
-| Typo and noise injection | Token edits | Character-level noise and misspellings | Low | Piet et al. 2025 | `efface/attacks/local.py` |
-| Non-origin regeneration | Regeneration | The entire token stream, from a different model family | High | He et al. 2024 | `efface/attacks/model.py` |
-| Unicode scrub | Control | Invisible and zero-width characters only | None | Piet et al. 2025 | `efface/attacks/local.py` |
+| Instruction paraphrase | Paraphrase | Whole-passage wording, kept close to the source | Low | Kirchenbauer et al. 2024 reliability study | `efface/attacks/model.py` |
+| Discourse paraphrase | Paraphrase | Paragraph structure, sentence boundaries, wording | Medium | DIPPER (Krishna et al. 2023) | `efface/attacks/model.py` |
+| Single-pivot back-translation | Back-translation | Token stream, through one pivot language | Medium | MarkMyWords translation perturbation (Piet et al. 2025) | `efface/attacks/model.py` |
+| Multi-hop back-translation | Back-translation | Token stream, through two pivots | High | He et al. 2024 cross-lingual study | `efface/attacks/model.py` |
+| Synonym substitution | Token edits | A seeded fraction of distinct content words | Low | Three Bricks (Fernandez et al. 2023) | `efface/attacks/model.py` |
+| Random word edits | Token edits | Swap, insert, or delete at random positions | Low | MarkMyWords random perturbation (Piet et al. 2025) | `efface/attacks/local.py` |
+| Typo and noise injection | Token edits | Character-level noise and misspellings | Low | MarkMyWords character perturbation (Piet et al. 2025) | `efface/attacks/local.py` |
+| Masked-LM infilling | Token edits | A fraction of word positions, local context only | Low | Self-information rewrite (Cheng et al. 2025) | `efface/attacks/mlm.py` |
+| Style normalisation | Token edits | Quotes, dashes, filler, and stock transitions by fixed rules | Low | MarkMyWords style perturbation (Piet et al. 2025) | `efface/attacks/local.py` |
+| Document rewrite | Regeneration | Whole passage from a prompt, no chunk context | High | DIPPER (Krishna et al. 2023) | `efface/attacks/model.py` |
+| Cross-lingual generation | Regeneration | Translated into the pivot, rewritten there, translated back | High | He et al. 2024 cross-lingual study | `efface/attacks/model.py` |
+| Non-origin regeneration | Regeneration | The entire token stream, restated from its claims | High | He et al. 2024 regeneration study | `efface/attacks/model.py` |
+| Unicode scrub (control) | Control | Invisible and zero-width characters only | None | MarkMyWords invisible-character probe (Piet et al. 2025) | `efface/attacks/local.py` |
 
 The control row exists to separate two channels. A sampling-time mark is not carried by invisible characters, so the scrub should leave its detection score unchanged; if it does not, the measurement is picking up something other than the statistical signal.
+
+Cross-lingual generation is the pivot-chain variant: one model translates the document into French, the default and only pivot, rewrites the French translation at intensity 1.0, and translates the result back into English; its intensity unit is the pivot count.
 
 Two properties of the catalogue matter for the results. First, the families differ in how much of the token stream they replace, which is why a fixed semantic floor ranks them differently from a fixed edit budget. Second, every tactic that calls a model uses a model from a family different from the generator, so the attacker cannot reintroduce the generator's own mark.
 
@@ -259,7 +261,7 @@ Preservation:
 - **MAUVE** for distributional closeness between attacked and unattacked sets;
 - **Length ratio**, because a tactic that shortens a document can inflate similarity scores.
 
-The selecting preservation score `S` is the unweighted mean of BERTScore-F1 and COMET, normalised to `[0, 1]`. BLEURT, MAUVE, and length ratio are reported on the same documents and stay out of the constraint, so a tier change cannot move which chain wins. Per-metric values are reported so the composite can be reweighted. The semantic floor `τ` is fixed before the search and reported with every recommendation, along with results at `τ ± 0.05` and the fraction of documents below the floor.
+The selecting preservation score `S` is the unweighted mean of BERTScore-F1 and COMET, normalised to `[0, 1]`; the harness takes no other metric into `S`. BLEURT, MAUVE, and length ratio are recorded as reported columns on the same documents and stay outside `S` and `τ`, so a tier change cannot move which chain wins. Per-metric values are reported so the composite can be reweighted. The semantic floor `τ` is fixed before the search and reported with every recommendation, along with results at `τ ± 0.05` and the fraction of documents below the floor.
 
 ## Results
 

@@ -217,7 +217,7 @@ Generators and schemes:
 | G1 | `facebook/opt-1.3b` | MarkLLM SynthID reimplementation | Yes |
 | G2 | `Qwen/Qwen2.5-1.5B-Instruct` | MarkLLM SynthID reimplementation | Yes |
 
-Both rows are open-weight models, so the sampling distribution is available and the same SynthID reimplementation applies to each. MarkLLM's SynthID is a research reimplementation with its own keying. Google retired text-watermark detection on its API in August 2026, so the study has no vendor tier and makes no claim about production SynthID-Text detection.
+Both rows are local Transformers models run through the same MarkLLM SynthID configuration, so the sampling distribution is available to the scheme. MarkLLM's SynthID is a research reimplementation with its own keying, not Google's reference implementation, and every removal number is relative to it. Google retired text-watermark detection on its API in August 2026, so the study has no vendor tier and makes no claim about production SynthID-Text detection.
 
 Attackers, all from families other than the generator's:
 

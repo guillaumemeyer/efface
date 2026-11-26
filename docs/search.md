@@ -85,6 +85,14 @@ env DEEPSEEK_BASE_URL=https://api.deepseek.com \
 Useful limits: `--limit-docs` for a smoke test, `--stop-after N` to measure at
 most N new strategies, and `--max-cost-usd` to stop before the next strategy.
 
+`--docs-per-strategy 240` scores search decisions on a fixed balanced subset:
+20 prompts per domain with all three keys, hashed into every measurement row as
+`document_set_sha256`. Whole prompts stay together, so the document clustering
+is unchanged. This is a deviation from paper §5 ("every evaluated chain is
+scored on the full search split"): shortlisted chains would still be scored on
+the full split and on held-out, and the deviation needs a dated entry in
+`PREREGISTRATION.md` §9 before it is used.
+
 ### Metric throughput (2026-11-24, M5)
 
 | Metric | Device | Batch | Seconds per pair |

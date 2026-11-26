@@ -15,35 +15,16 @@ The semantic floor is $\tau = 0.80$, fixed before the search and revised at most
 
 \subsection{Single Tactics}
 
-Table~\ref{tab:singles} reports every tactic applied once. The control row is the reference point: its removal rate should match the unattacked baseline.
+Table~\ref{tab:singles} reports every tactic applied once. The Unicode scrub is the control: its removal rate should match the unattacked baseline, and Table~\ref{tab:intensity} reports it beside the sweep.
 
-\begin{table}[t]
-\centering
-\small
-\caption{Single tactics at their default intensity. Higher removal is better; higher TPR at $1\%$ FPR means the detector still finds the mark. Preservation columns are higher-is-better except length ratio, which is closest to $1$ at $1.0$.}
-\label{tab:singles}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}ccccc@{}}
-\toprule
-Tactic & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & BERTScore $\uparrow$ & COMET $\uparrow$ & Length ratio \\
-\midrule
-Instruction paraphrase   & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Discourse paraphrase     & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Masked-LM infilling      & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Style normalisation      & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Document rewrite         & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Single-pivot back-translation & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Multi-hop back-translation & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Cross-lingual generation & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Synonym substitution     & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Random word edits        & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Typo and noise injection & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-Non-origin regeneration  & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-\midrule
-Unicode scrub (control)  & \ph{run} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{tables/singles-g1}
+
+\subsection{Intensity sweep}
+\label{sec:intensity}
+
+Table~\ref{tab:intensity} reports each depth-1 setting at every intensity the tactic exposes, with the control row separated at the foot. The sweep shows how removal and $S$ move within a tactic, while Table~\ref{tab:singles} fixes one operating point per tactic.
+
+\input{tables/intensity-g1}
 
 \subsection{Pairs and Triples}
 

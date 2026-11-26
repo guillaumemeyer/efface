@@ -1,7 +1,7 @@
 \section{Reproducibility Checklist}
 \label{app:checklist}
 
-We answer the Machine Learning Reproducibility Checklist v2.0 \citep{pineau} for the protocol at this commit. Items marked \ph{TODO} are pending the remaining runs. Until all result files exist, every "yes" below describes the harness and the preregistered design, and the results section reports the measured depth-one rows rather than a held-out frontier.
+We answer the Machine Learning Reproducibility Checklist v2.0 \citep{pineau} for the protocol at this commit. While the result files are incomplete, every "yes" or "partial" below describes the harness and the preregistered design, and the results section reports the measured depth-one rows rather than a held-out frontier.
 
 \paragraph{Models and algorithms.}
 \begin{itemize}
@@ -14,7 +14,7 @@ We answer the Machine Learning Reproducibility Checklist v2.0 \citep{pineau} for
 \begin{itemize}
   \item Statistics and splits: yes, Table~\ref{tab:data} and \S\ref{sec:setup}.
   \item Exclusions and preprocessing: yes, \S\ref{sec:setup}.
-  \item Downloadable data: \ph{link}, pending the prompt manifest.
+  \item Downloadable data: yes; \texttt{data/manifest.json} records the SHA-256, the licence, and the 60/40 split of each prompt file, and \texttt{data/prompts/} holds the 400 prompts. The MarkMyWords tasks load from their public release and are not redistributed.
   \item Collection process for new data: self-authored prompts from a documented template, plus the MarkMyWords tasks loaded from their release (Appendix~\ref{app:prompts}).
 \end{itemize}
 
@@ -32,6 +32,6 @@ We answer the Machine Learning Reproducibility Checklist v2.0 \citep{pineau} for
   \item Number of evaluation runs: yes, \S\ref{sec:setup}; the search log records every evaluated chain and every skipped extension.
   \item Definition of each reported statistic: yes, \S\ref{sec:metrics}.
   \item Central tendency and variation: yes; prompt-clustered bootstrap intervals for rates, document-level Wilson intervals beside them, mean and standard deviation elsewhere.
-  \item Runtime or energy cost: \ph{TODO}.
-  \item Computing infrastructure: \ph{TODO}.
+  \item Runtime or energy cost: partial; generation is 6.0\,s per document for G1 and 12.4\,s for G2 at a batch of eight, a detector pass takes 0.02--0.04\,s, and a DeepSeek Flash rewrite takes 8--11\,s. Energy is not measured.
+  \item Computing infrastructure: yes; one Apple M5 with 24\,GB of unified memory, macOS 27.3, and PyTorch 2.15.0 on the MPS backend. No GPU cluster and no training run.
 \end{itemize}

@@ -179,3 +179,46 @@ paper is proven to stand.
 warnings, `main.log` has no undefined-citation warning, and the box warnings are
 the same set as before the change (07-results overfull, d-checklist underfull,
 three `main.bbl` underfull).
+
+## Re-check attempt, 2026-11-26 10:15 local
+
+The gate was re-run three hours after the first run. Both gaps remain, so no new
+verdict line is produced.
+
+| Index | Probe | Result |
+| --- | --- | --- |
+| Crossref | `works/10.18653/v1/2020.acl-main.704` | HTTP 200, reachable |
+| DBLP | `search/publ/api?q=watermark&format=json` | HTTP 202, anti-bot challenge page |
+| Semantic Scholar | `graph/v1/paper/arXiv:2301.10226` | HTTP 429, rate limited |
+
+Crossref cannot replace DBLP for the eight `ENTRY_TYPE_MISMATCH` entries.
+A `query.bibliographic` search returns unrelated works for each of them. ICML and
+COLT papers appear in PMLR, which assigns no DOI, and NeurIPS proceedings carry
+no Crossref DOI. Two examples from this run. The `sira` query returned "Masking
+Light Fields to Remove Partial Occlusion" (ICPC 2014). The `mauve` query
+returned "Mind the Gap" (*International Journal of Constitutional Law*, 2021).
+
+The venue of each of those eight entries was therefore confirmed against the
+publisher index instead, which is the check DBLP would have run.
+
+| Entry | arXiv id | Evidence on 2026-11-26 | Venue in the entry |
+| --- | --- | --- | --- |
+| `sira` | 2505.05190 | arXiv comment: "ICML 2025 Accpeted" (sic) | ICML 2025 |
+| `sand` | 2311.04378 | arXiv comment: "ICML 2024" | ICML 2024 |
+| `christ` | 2306.09194 | no arXiv comment. The PMLR page `proceedings.mlr.press/v247/christ24a.html` returns the title "Undetectable Watermarks for Language Models" | COLT 2024 |
+| `jovanovic` | 2402.19361 | arXiv comment: "ICML 2024" | ICML 2024 |
+| `bertscore` | 1904.09675 | arXiv comment: "To appear in ICLR2020" | ICLR 2020 |
+| `mauve` | 2102.01454 | arXiv comment: "NeurIPS 2021 (Oral Presentation)" | NeurIPS 2021 |
+| `diaaadaptive` | 2410.02440 | arXiv comment: "To appear at the International Conference on Machine Learning (ICML'25)" | ICML 2025 |
+| `kgwreliability` | 2306.04634 | arXiv comment: "Published at ICLR 2024" | ICLR 2024 |
+
+All eight `@inproceedings` types stand. The warnings describe the class of the
+indexed record, not an error in the entry. The `kgw` MISMATCH also stands
+unresolved until DBLP answers.
+
+Status: W5.1 is complete except for the re-run itself. The command in this file
+is the one to repeat, and it needs no edit.
+
+Source `sira` note. The .bib title reads "Revealing Weaknesses in Text
+Watermarking Through Self-Information Rewrite Attacks". The arXiv listing
+appends "Masking" to the method name. The .bib follows the published title.

@@ -226,6 +226,39 @@ Before the first paid call and at each gate:
 - [ ] Confirm the per-run spend cap and the stop rule.
 - [ ] Record the provider's current price, not the planning estimate.
 
+### 4.5 Review at gate G2 (2026-11-26)
+
+The hosted calls had already started, so the terms were re-read at G2, before
+the Week 3 attack runs. The three governing documents still carry the versions
+recorded in §4.1 and §4.2.
+
+| Document | Version on 2026-11-26 | Change since §4.1/§4.2 |
+| --- | --- | --- |
+| DeepSeek Terms of Use | "Last Update: March 27, 2026" | none |
+| DeepSeek Open Platform ToS | release 2026-04-22, effective 2026-04-29 | none |
+| Anthropic Usage Policy | effective 2026-11-12 | none |
+
+The DeepSeek pages build their text with JavaScript, so a plain HTTP request
+returns no version string. The dates above were read in a browser on
+2026-11-26.
+
+**Verified at this review.** Both snapshots are pinned in
+`configs/attackers.yaml`: `deepseek-flash` serves `DeepSeek-V4.1-Flash-1017`,
+and the ablation uses `claude-sonnet-5-5`. Spend to date is $10.95 for the G1
+depth-one sweep on 697 documents (`results/runlog.json`), inside the per-run
+cap.
+
+**Deviation recorded.** §4.1 asks that thinking mode be disabled. The
+configuration sets `reasoning_effort: low` instead, because the DeepSeek API
+serves thinking mode by default. The G1 sweep started under that setting. A
+change now would split the search into two attacker conditions, so the setting
+stays for the whole sweep and every run manifest records it. Read §4.1 with
+this correction.
+
+**Not verified at this review.** The Anthropic console retention setting that
+§4.2 requires in the run manifest. The off-peak price for `deepseek-flash`.
+Both are open items for G3.
+
 ## 5. Data protection and privacy
 
 | Data | Content | Storage | Release |
@@ -413,6 +446,7 @@ checklist.
 | E4 | 2026-11-17 | Disclose the prior removal tool in the paper and README | It is a competing interest and the code is reused | Done in this change |
 | E5 | 2026-11-17 | Load MarkMyWords task text; do not redistribute it | The repository licence covers the code, and the bundled text is third-party | At W2.10 |
 | E6 | 2026-11-17 | Release code, configs, and aggregate results only | Measurement and reproducibility without releasing an attacked corpus or a service | Before release |
+| E7 | 2026-11-26 | G2 terms review: the three governing documents are unchanged, and `reasoning_effort: low` replaces the disabled-thinking mitigation for the whole sweep | A mid-sweep change would split the attacker condition, and the version dates still match §4.1 and §4.2 | At G3 |
 
 ## 12. Sources
 

@@ -55,10 +55,10 @@ Table~\ref{tab:data} lists the prompt sets. Three domains cover distinct registe
 \toprule
 Domain & Source & Prompts & Target length \\
 \midrule
-News writing        & \ph{source} & 100 & \ph{tokens} \\
-Long-form question answering & \ph{source} & 100 & \ph{tokens} \\
-Creative writing    & \ph{source} & 100 & \ph{tokens} \\
-MarkMyWords tasks   & \citet{markmywords} & 100 & \ph{tokens} \\
+News writing        & Self-authored (CC BY 4.0) & 100 & 400 \\
+Long-form question answering & Self-authored (CC BY 4.0) & 100 & 400 \\
+Creative writing    & Self-authored (CC BY 4.0) & 100 & 400 \\
+MarkMyWords tasks   & \citet{markmywords} release & 100 & 400 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -80,4 +80,4 @@ Detection uses the SynthID scheme implementation in MarkLLM \citep{markllm}, con
 Before any attack table, each generator row passes a predeclared detection check on at least 200 watermarked documents of at least 150 tokens: the observed detection rate at $\alpha = 0.05$ must be at least $0.80$, with a Wilson lower bound of at least $0.70$. A row that misses the check is reported as a detection result and its attack sweep stops; no removal claim is made from a row whose unattacked mark is weak. This is a same-config oracle: it detects the scheme it was given, under the key family it was given. It does not certify what a vendor detector would report, and we make no such claim. Section~\ref{sec:limitations} states the consequences.
 
 \paragraph{Compute.}
-All runs complete on \ph{hardware description} in \ph{wall-clock time}. The attacker-model calls account for \ph{share} of the cost, and the detector passes for \ph{share}. Appendix~\ref{app:hyper} lists the per-tactic settings, and the configuration files in \texttt{configs/} are the authoritative record.
+All runs complete on one Apple M5 with 24\,GB of unified memory, using Metal Performance Shaders, in \ph{wall-clock time}. The attacker-model calls account for \ph{share} of the cost, and the detector passes for \ph{share}. Appendix~\ref{app:hyper} lists the per-tactic settings, and the configuration files in \texttt{configs/} are the authoritative record.

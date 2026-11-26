@@ -9,19 +9,19 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
-**Status 2026-11-25:** Week 3 is open. W3.1 is done, and G1's depth-1 sweep is complete: the control removes 0.024 against 0.024 expected, and the strongest singles are discourse paraphrase (0.805 at S 0.831), instruction paraphrase (0.802 at 0.877), and cross-lingual generation (0.700 at 0.872). The G2 depth-1 sweep is running. G2b passed on both rows.
+**Status 2026-11-26:** Week 3 is open. W3.1 is done. G2b passes on both rows: the unattacked true-positive rate at α = 0.05 is 0.976 on G1 and 1.000 on G2, with Wilson lower bounds 0.951 and 0.987. The G1 depth-1 sweep is running under 12 workers. The control removes 0.024 against 0.024 expected. The strongest singles are discourse paraphrase (0.805 at S 0.831), instruction paraphrase (0.802 at S 0.877), and cross-lingual generation (0.700 at S 0.872). On 2026-11-26 the paper gained its data sources, token counts, hardware line, and checklist answers, and the terms review went into `docs/ethics.md` §4.5. The citation gate waits on DBLP and Semantic Scholar.
 
 ---
 
 ## 1. Starting point
 
-As of 2026-11-24, ten of the fifteen Week 2 tasks are complete:
+As of 2026-11-26, every Week 2 task is complete:
 
 - **Built:** generation adapter (`watermark/markllm.py`, `records.py`, `runner.py`), detector adapter (`detect/markllm.py`) with a fitted null, thirteen tactics (`attacks/`), the chain executor with prefix caching (`chains/`), and the preservation metrics (`evaluate/preservation.py`).
-- **Not built:** nothing in Week 2. The three-pass search (W2.9), the prompt sets and manifest (W2.10), the pilot (W2.11), the detection curve (W2.13), and the related-work update (W2.14) are built and run. G2b passed on both rows.
+- **Built:** every Week 2 item. The three-pass search (W2.9), the prompt sets and manifest (W2.10), the pilot (W2.11), the detection curve (W2.13), and the related-work update (W2.14) are built and run. G2b passed on both rows.
 - **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`). The full corpus holds 1,200 documents per row at batch 8: G1 has 39 below the 150-token floor, G2 none. Detection corpora, nulls, and the pilot are in `results/`. G2b passed on both rows. No attack result exists yet.
 - **Paper:** result tables, the frontier figure, and the findings paragraph are still `\ph{}` placeholders. The author affiliation is Independent researcher (D15). The paper describes the protocol and reports no removal result.
-- **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` still marks G2 `provisional_until_w2_1`.
+- **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` carries no provisional flag (W2.15).
 - **Environment:** the `metrics` extra installs and runs. It pins `unbabel-comet>=2.2,<3` and `setuptools<81`, and it downgraded `transformers` from 5.23.0 to 4.57.6; generation was re-verified under 4.57.6, so `docs/perf.md`'s version line is one release stale.
 - **Preregistration:** frozen bytes at `818ccf9` with digest `c4b6c253…`. The 2026-11-21 deviations are logged: removal unit, selecting composite, detection check, detector null, key derivation, and the two audits.
 - A full read of the draft against the code, on an empirical-track bar, is still a reject until §3a holds.
@@ -206,7 +206,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 
 ### Week 5 — integrity, artifact, submission (12-15 to 12-21)
 
-- [ ] **W5.1** Verify every bibliography entry against Crossref, DBLP, or arXiv; add missing venues and fix author lists. Done when: `refs.bib` matches the record; verification log kept.
+- [ ] **W5.1** Verify every bibliography entry against Crossref, DBLP, or arXiv; add missing venues and fix author lists. Partial, 2026-11-26: `docs/citation-verification.md` holds the run, three fixes, and the triage. DBLP returns HTTP 202 and Semantic Scholar HTTP 429, so the eight venue warnings were confirmed against arXiv comments and PMLR instead. Done when: the gate re-runs clean once both indexes answer.
 - [ ] **W5.2** Re-read §2 against the held-out ranking. The novelty sentence stays inside B7. Done when: the paragraph cites SynGuard, Diaa et al., and the cross-lingual summarization attack, and it describes what this search adds.
 - [ ] **W5.3** Fix F6 (masked-LM attribution) and every other defect in §8. Done when: defect table closed.
 - [ ] **W5.4** Consistency pass: British spelling, terminology, table and figure references, numbers repeated in text. Done when: read-through notes closed.
@@ -226,7 +226,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [ ] **`03-problem.tex`** — Mean constraint plus a reported per-document violation rate. Primary removal bit is the generating key (R1). TPR@1%FPR uses the parametric null (R6). Prompt clustering is stated next to the interval.
 - [ ] **`04-attack-catalogue.tex`** — One row per implemented module. Column name "Closest published relative". Operational difference for DIPPER, the self-information infill policy, Three Bricks, and He et al. Intensity units, plus a pointer to the achieved-edit-rate column. Cross-lingual generation matches D5.
 - [ ] **`05-combination-search.tex`** — Beam width, prefix caching, pruning margins, chains evaluated, chains skipped, false-skip rate, off-beam gap. The additive screen is described as a budget rule whose error is measured.
-- [ ] **`06-experimental-setup.tex`** — G1 = opt-1.3b with MarkLLM SynthID; G2 replaced or removed; five attacker models; four data rows; decoding settings; minimum length; repetitions; hardware, wall clock, and cost shares.
+- [ ] **`06-experimental-setup.tex`** — Generator rows, attacker table, and data rows are filled, and the hardware line landed 2026-11-26. Still open: wall-clock time and the two cost shares.
 - [ ] **`07-results.tex`** — Fill singles, pairs, triples, per-domain, and the frontier from generated tables. State which \(S\) selected the chain. Report MAUVE, BLEURT, length ratio, and achieved edit rate beside \(S\). Include the unattacked detection rate in the singles table or directly above it.
 - [ ] **`08-discussion.tex`** — Fill composition value, order effects, literature comparison, turning point; remove the human check.
 - [ ] **`09-limitations-ethics.tex`** — Remove the human sample; add the reimplementation caveat; fill length and model-drift fields; keep the disclosure promise.
@@ -234,34 +234,31 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [ ] **`appendix/a-prompts.tex`** — Delete the rating protocol; keep the attack prompts; add the regeneration prompt.
 - [ ] **`appendix/b-hyperparameters.tex`** — Fill all 13 rows, search settings, detector settings.
 - [ ] **`appendix/c-per-domain.tex`** — Fill length buckets, τ sensitivity, failure cases.
-- [ ] **`appendix/d-checklist.tex`** — Fix the `eval/` path; make every "yes" true or change it; fill data link, runtime, infrastructure.
+- [ ] **`appendix/d-checklist.tex`** — The `eval/` path is fixed, and the data link, runtime, and infrastructure answers landed 2026-11-26. Still open: make every "yes" true of the final tables.
 - [ ] **`paper/README.md`** — Remove the missing `figures/` reference; document `make tectonic` as the default.
 - [ ] **`README.md`** — Rewrite status, setup, catalogue, experiment tables, results, reproduction table, checklist, citations.
 - [ ] **`CITATION.cff`** — Affiliation is Independent researcher (D15). ORCID is on both author records. Still open: arXiv ID, DOI, version 1.0.0, release date.
 
 ## 7. Placeholder inventory
 
+Counted 2026-11-26 with `grep -o '\ph{' <file> | wc -l`:
+
 | File | Count | What it needs |
 | --- | --- | --- |
-| `sections/07-results.tex` | 30 | τ value and justification, 13 × 5 single-tactic cells, 2 × 5 chain rows, figure, 4 × 2 per-domain cells |
-| `sections/06-experimental-setup.tex` | 15 | 2 generator rows, 5 attacker models, 4 data rows, decoding settings, minimum length, repetitions, hardware, wall clock, 2 cost shares |
-| `appendix/b-hyperparameters.tex` | 14 | 13 tactic defaults and swept values, plus search settings |
-| `appendix/c-per-domain.tex` | 7 | 3 length buckets, 3 τ rows, failure-case list |
+| `sections/07-results.tex` | 65 | τ value and justification, 13 single-tactic rows × 5 columns, 5+5 chain rows, the frontier figure, 4 per-domain rows |
+| `appendix/c-per-domain.tex` | 51 | 3 length buckets × 5 columns, 3 τ rows, failure-case list, ablation table |
 | `sections/08-discussion.tex` | 4 | Composition value, order asymmetry, literature comparison, turning point |
-| `appendix/d-checklist.tex` | 4 | Data link, runtime, infrastructure, code path |
-| `sections/05-combination-search.tex` | 3 | Document count, intensity count, top-chain count |
-| `sections/09-limitations-ethics.tex` | 2 | Length bucket, hosted model and month |
-| `sections/01-introduction.tex` | 2 | Document and chain counts |
-| `sections/00-abstract.tex` | 1 | Headline finding, plus two counts |
-| `appendix/a-prompts.tex` | 1 | Raters (deleted with D3) |
+| `sections/01-introduction.tex` | 4 | Document and chain counts, findings paragraph |
+| `sections/06-experimental-setup.tex` | 3 | Wall-clock time, attacker cost share, detector cost share |
+| `sections/00-abstract.tex`, `02`, `03`, `04`, `05`, `09`, `10`, `appendix/a`, `appendix/b`, `appendix/d` | 0 | Filled or never present |
 
 ## 8. Known defects to close
 
 - [x] **F1** — Make G1 say "MarkLLM SynthID reimplementation"; remove every claim about the Google reference implementation; add a §9 caveat.
 - [x] **F2** — Replace G2 with a second open-weight model under the same scheme, or delete the row and adjust the count claims.
 - [x] **F3** — Remove human ratings from abstract, §2, §7, §9, Appendix A, README.
-- [ ] **F4** — Align the catalogue table with implemented modules. Label published systems as relatives (F17, R5).
-- [ ] **F5** — BERTScore and COMET form \(S\). BLEURT, MAUVE, and length ratio are reported and stay out of τ (F16, R2).
+- [x] **F4** — Aligned 2026-11-26: `04-attack-catalogue.tex` has 12 tactics plus the Unicode control, `available()` returns the same 13, and the column is "Closest published relative" (R5).
+- [x] **F5** — \(S\) is BERTScore + COMET. `evaluate/preservation.py` raises on MAUVE or a missing metric, and a test pins it (F16, R2).
 - [x] **F6** — Verify the masked-LM infilling source; cite the introducing paper or the one that evaluated it.
 - [x] **F7** — Formalise the constraint as an expectation with a reported violation rate.
 - [x] **F8** — Rename the column "Residual TPR@1%FPR" and keep the down arrow.
@@ -276,9 +273,9 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [x] **F17** — Catalogue column and §4 name the system that runs; `docs/attack-catalogue.md` gives the per-row difference.
 - [ ] **F18** — False-skip rate and off-beam gap reported (R4); waits on W2.9 and the audits in W3.11–W3.12.
 - [x] **F19** — Both operating points use the parametric null; `tpr_at_fpr_parametric` and the fitted `NullModel` are in place. R6 is implemented.
-- [ ] **F20** — G2b passed, and the unattacked TPR is printed next to the attack tables; waits on W2.13.
-- [ ] **F21** — §2 cites SynGuard, Diaa et al., and cross-lingual summarization removal, and states the remaining gap (B7).
-- [ ] **F22** — 2026-11-17 preregistration digest preserved. The 2026-11-21 and R1–R6 deviations are log entries.
+- [x] **F20** — §7 prints the unattacked detection rate above `tab:singles`: 0.976 on G1 (lower bound 0.951) and 1.000 on G2 (lower bound 0.987).
+- [x] **F21** — §2 cites `synguard`, `diaaadaptive`, and `clsa`, names the three out-of-scope families, and states the remaining gap (B7).
+- [ ] **F22** — Still open. `PREREGISTRATION.sha256` holds `99630c5a…`, which is the digest of the revised working copy, not of the frozen bytes. On 2026-11-26 `git show 818ccf9:PREREGISTRATION.md | shasum -a 256` returned `c4b6c253…`, so the frozen digest is still recoverable from git. The file needs a digest history: the 2026-11-17 bytes, then each dated deviation.
 
 ## 9. Artifact and code release
 
@@ -290,7 +287,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [ ] **A6** — Run manifest: git SHA, MarkLLM SHA, HF revisions, API model IDs and dates, seeds, timings, cost. Done when: every result file carries its manifest.
 - [ ] **A7** — Results archive: JSON plus generated tables, under a versioned DOI. Done when: Zenodo record resolves.
 - [ ] **A8** — Reproduction doc: one command per table and figure, with measured runtime. Done when: README table complete.
-- [ ] **A9** — Dependency licences and third-party notices: MarkLLM (Apache-2.0), Hugging Face models, `watermarks-remover` (MIT). Done when: `NOTICE` file present.
+- [x] **A9** — `NOTICE` present and lists `watermarks-remover` (MIT, with the adapted modules named), MarkLLM (Apache-2.0), BERTScore, COMET, and BLEURT.
 - [ ] **A10** — Docker image or lockfile for the metric stack. Done when: optional, only if time allows.
 - [ ] **A11** — One test binds Eq. 2, `removed_from_pvalues`, \(S\), and the preregistration constants (τ, ε, α, beam, split seed, R3 bound). Done when: editing any one of them without the others fails CI.
 

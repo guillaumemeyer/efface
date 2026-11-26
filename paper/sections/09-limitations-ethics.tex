@@ -17,10 +17,10 @@ The headroom rule and the order screen leave some chains unmeasured. Adding dept
 A chain that satisfies the floor on average can still fail badly on individual documents. We report the distribution of per-document scores, and we flag chains whose lower tail falls below the floor even when their mean does not. The same applies to length: a tactic that shortens text reduces the evidence available to the detector, and shortening is itself a change in content that the composite score may not penalise enough.
 
 \paragraph{Length effects.}
-Detector power grows with the number of tokens. A removal rate measured at \ph{length} tokens does not transfer to a paragraph. We report results by length bucket in Appendix~\ref{app:perdomain}, and we do not extrapolate beyond the buckets we measured.
+Detector power grows with the number of tokens. The stored documents have a median of 397 tokens on G1 and 400 on G2, so a removal rate measured at about 400 tokens does not transfer to a paragraph. We report results by length bucket in Appendix~\ref{app:perdomain}, and we do not extrapolate beyond the buckets we measured.
 
 \paragraph{Model and API drift.}
-Hosted models change without notice, and a rewrite produced by \ph{attacker model and version} in \ph{month} may not be reproducible later. We record model identifiers and dates for every call, pin open-weight checkpoints by revision, and treat a hosted-model change as a new experimental condition. The open-weight generator rows keep a reproducible anchor.
+Hosted models change without notice, and a rewrite produced by DeepSeek Flash (snapshot \texttt{DeepSeek-V4.1-Flash-1017}) or by Claude Sonnet in November 2026 may not be reproducible later. We record model identifiers and dates for every call, pin open-weight checkpoints by revision, and treat a hosted-model change as a new experimental condition. The open-weight generator rows keep a reproducible anchor.
 
 \paragraph{Language coverage.}
 The evaluation is English-centric, with pivot languages chosen for translation quality. \citet{cwra} show that watermark strength varies across languages, so a chain that works in English may behave differently when the source is not English. We treat cross-lingual generalisation as future work.

@@ -20,6 +20,8 @@ Working documents: [`PLAN.md`](PLAN.md) for the task list, [`docs/decisions.md`]
 
 Text watermarking schemes of the SynthID-Text class embed a statistical signal in the sampling process, so the mark lives in the choice of tokens. Prior work measures how well such marks survive individual transformations: paraphrasing, back-translation, token substitution, regeneration. Each study picks its own operating point, and few report what the transformation costs in meaning. This paper poses the joint question. Given a semantic floor, which single transformation, or which ordered chain of at most three, removes the watermark most reliably? We formalise the problem as a constrained search over an attack catalogue, measure removal against a same-config detector at a per-document threshold and at a corpus-level true-positive rate, and measure preservation with complementary automatic metrics, reported per metric and as a fixed composite. We release the catalogue, the search procedure, and the evaluation harness.
 
+New to the topic? Read [PLAIN_WORDS.md](PLAIN_WORDS.md) first. It explains the title and the abstract without jargon.
+
 ## The paper
 
 | Item | Location |

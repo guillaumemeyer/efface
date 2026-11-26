@@ -8,9 +8,9 @@ LaTeX source for **EFFACE: The Removal–Preservation Frontier of SynthID-Text**
 | --- | --- |
 | `main.tex` | Preamble, title block, section includes, bibliography, appendices |
 | `sections/` | One file per section, numbered in reading order |
-| `appendix/` | Prompts and rating protocol, hyperparameters, extra results, reproducibility checklist |
+| `appendix/` | Prompts, hyperparameters, extra results, reproducibility checklist |
 | `refs.bib` | BibTeX entries for every work cited |
-| `figures/` | Generated figure assets; `frontier.pdf` is produced from the results archive |
+| `figures/` | Generated figure assets; `frontier.pdf` is produced by `make figure` from the results archive |
 
 ## Build
 

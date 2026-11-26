@@ -291,15 +291,16 @@ The recommendation the paper will make is the frontier point with the highest re
 
 ## Reproducing the paper
 
-Each row names the paper label, the command that produces it, and the expected runtime. Commands are planned; runtimes are placeholders until the code lands.
+Each row names the paper label, the command that produces it, and the expected runtime. Some commands are planned; runtimes are placeholders until the remaining runs land.
 
 | Paper label | What it produces | Command | Runtime |
 | --- | --- | --- | --- |
-| `tab:singles` | Single-tactic table | `python -m efface.cli run --config configs/experiments/singles.yaml` | TODO |
+| `tab:singles` | Single-tactic table | `make tables` | TODO |
+| `tab:intensity` | Depth-one intensity table | `make tables` | TODO |
 | `tab:pairs` | Best ordered pairs | `python -m efface.cli search --depth 2 --beam TODO` | TODO |
 | `tab:triples` | Best ordered triples | `python -m efface.cli search --depth 3 --beam TODO` | TODO |
 | `tab:perdomain` | Per-domain recommendation | `python -m efface.cli report --by domain` | TODO |
-| `fig:pareto` | Frontier figure | `python -m efface.cli report --figure pareto` | TODO |
+| `fig:pareto` | Frontier figure | `make figure` | TODO |
 | `tab:length` | Results by length bucket | `python -m efface.cli report --by length` | TODO |
 | `tab:tau` | Sensitivity to the floor | `python -m efface.cli report --tau-grid 0.05` | TODO |
 | `tab:ablation` | Second-attacker ablation | `python -m efface.cli report --ablation` | TODO |

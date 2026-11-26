@@ -1,6 +1,6 @@
 # Figures
 
 Generated figure assets live here. `frontier.pdf` is produced by
-`python -m efface.cli report --figure pareto` once the results archive exists.
-The directory is tracked so that the build in `paper/README.md` has a real
-target.
+`make figure` (or `python scripts/plot_frontier.py --row g1`) from the
+results archive. The directory is tracked so that the build in
+`paper/README.md` has a real target.

@@ -1,12 +1,12 @@
 PY ?= .venv/bin/python
 UV ?= uv
-
 ROW ?= g1
 MEASUREMENTS ?= results/measurements-$(ROW).jsonl
+
 SINGLES ?= results/singles-$(ROW).json
 TABLES ?= paper/tables
 
-.PHONY: install test lint smoke pdf tables check-placeholders
+.PHONY: install test lint smoke tables figure pdf check-placeholders
 
 install:
 	$(UV) venv --python 3.11 .venv
@@ -20,6 +20,9 @@ lint:
 
 smoke:
 	$(PY) -m efface.cli smoke
+
+figure:
+	$(PY) scripts/plot_frontier.py --row $(ROW) --measurements $(MEASUREMENTS)
 
 pdf:
 	$(MAKE) -C paper tectonic

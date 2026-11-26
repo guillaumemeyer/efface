@@ -13,6 +13,7 @@ API spend passes the cap.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from collections.abc import Callable, Sequence
@@ -47,6 +48,34 @@ def batched_scores(metric: Any, pairs: Sequence[tuple[str, str]], batch_size: in
     for start in range(0, len(pairs), batch_size):
         values.extend(float(value) for value in metric.score(pairs[start : start + batch_size]))
     return values
+
+
+def limit_by_prompt(
+    documents: list[Document], count: int, *, keys_per_prompt: int = 3
+) -> list[Document]:
+    """Take whole prompts, balanced across domains, until ``count`` documents.
+
+    Sampling whole prompts keeps the three keys of a prompt together, which
+    preserves the document-level clustering the intervals assume.
+    """
+    if count <= 0 or len(documents) <= count:
+        return documents
+    by_domain: dict[str, list[Document]] = {}
+    for document in documents:
+        by_domain.setdefault(document.domain, []).append(document)
+    prompts_needed = max(1, count // max(1, keys_per_prompt))
+    per_domain = max(1, prompts_needed // max(1, len(by_domain)))
+    chosen: list[Document] = []
+    for domain in sorted(by_domain):
+        seen: list[str] = []
+        for document in by_domain[domain]:
+            if document.prompt_id not in seen:
+                if len(seen) >= per_domain:
+                    continue
+                seen.append(document.prompt_id)
+            if document.prompt_id in seen:
+                chosen.append(document)
+    return chosen[:count]
 
 
 def load_measurements(path: str | Path) -> dict[Strategy, Measurement]:
@@ -116,6 +145,9 @@ class CorpusScorer:
         self.max_new_measurements = max_new_measurements
         self.max_cost_usd = max_cost_usd
         self.log = log
+        self.document_set_sha256 = hashlib.sha256(
+            "\n".join(sorted(document.doc_id for document in self.documents)).encode()
+        ).hexdigest()
         self._rows = load_measurements(self.output)
         self._new = 0
         self._spent = self._existing_spend()
@@ -209,6 +241,7 @@ class CorpusScorer:
             "n_documents": measurement.n_documents,
             "n_prompts": measurement.n_prompts,
             "failed_documents": failed,
+            "document_set_sha256": self.document_set_sha256,
             "estimated_cost_usd": cost,
         }
         with self._write_lock:

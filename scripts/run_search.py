@@ -30,7 +30,12 @@ from efface.config import load
 from efface.detect import MarkLLMDetector, NullModel
 from efface.evaluate.preservation import BertScore, Comet
 from efface.search import SearchEngine, load_settings, write_log
-from efface.search.runner import CorpusScorer, Document, SearchBudgetExceeded
+from efface.search.runner import (
+    CorpusScorer,
+    Document,
+    SearchBudgetExceeded,
+    limit_by_prompt,
+)
 from efface.watermark import MarkLLMBackend, read_jsonl
 
 CALLS_PER_TACTIC = {
@@ -71,6 +76,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--min-tokens", type=int, default=150)
     parser.add_argument("--limit-docs", type=int, default=0, help="0 uses every document")
+    parser.add_argument(
+        "--docs-per-strategy",
+        type=int,
+        default=0,
+        help="fixed balanced subset for search decisions; 0 uses every document",
+    )
     parser.add_argument(
         "--stop-after", type=int, default=0, help="new measurements before stopping"
     )
@@ -164,9 +175,11 @@ def main() -> int:
         min_tokens=args.min_tokens,
         limit=args.limit_docs,
     )
+    documents = limit_by_prompt(documents, args.docs_per_strategy)
     if not documents:
         print(f"no usable documents in {corpus}", file=sys.stderr)
         return 2
+    print(f"documents for this run: {len(documents)}")
 
     null = NullModel.analytic()
     null_path = Path(args.null or f"results/detection/null-{args.row}.json")

@@ -96,3 +96,27 @@ def test_cost_cap_stops_before_the_next_strategy(tmp_path):
     instance(STRATEGY)
     with pytest.raises(SearchBudgetExceeded):
         instance((("typo_noise", 0.1),))
+
+
+def test_document_subsample_keeps_whole_prompts_balanced_across_domains():
+    from efface.search.runner import limit_by_prompt
+
+    domains = ["news", "long_form_qa", "creative_writing", "markmywords"]
+    documents = [
+        Document(
+            f"d-{prompt}-{key}",
+            f"p{prompt}",
+            domains[prompt % len(domains)],
+            key,
+            "text",
+        )
+        for prompt in range(100)
+        for key in (3, 42, 1234)
+    ]
+    chosen = limit_by_prompt(documents, 240)
+    assert len(chosen) == 240
+    assert len({document.prompt_id for document in chosen}) == 80
+    assert {
+        domain: sum(1 for document in chosen if document.domain == domain)
+        for domain in domains
+    } == {domain: 60 for domain in domains}

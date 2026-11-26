@@ -24,7 +24,7 @@ class OpenAICompatibleChat:
     timeout: float = 120.0
     system: str | None = None
     reasoning_effort: str | None = None
-    retries: int = 3
+    retries: int = 5
 
     def __post_init__(self) -> None:
         self.base_url = self.base_url.rstrip("/")
@@ -80,5 +80,9 @@ class OpenAICompatibleChat:
                 last_error = error
                 # A rate-limited or transient failure is retried with backoff;
                 # a pool of workers would otherwise hammer the endpoint.
-                time.sleep(min(8.0, 0.5 * 2**attempt))
-        raise RuntimeError(f"chat completion failed after {self.retries} attempts") from last_error
+                # Rate limits can outlast a short backoff; five attempts at
+                # up to 30 s each cover a transient provider window.
+                time.sleep(min(30.0, 1.0 * 2**attempt))
+        raise RuntimeError(
+            f"chat completion failed after {self.retries} attempts: {last_error}"
+        ) from last_error

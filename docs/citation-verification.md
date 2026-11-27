@@ -5,7 +5,8 @@ Every entry in `paper/refs.bib` checked against live scholarly indexes with the
 by `\bibliography{refs}` in `paper/main.tex`.
 
 **Date:** 2026-11-26 (full runs started 14:18:54 and 14:26:01 UTC).
-**Entry count:** 29.
+**Entry count:** 29 at this run; 30 after the `spacexsidocs` addition recorded in
+the last section of this file.
 
 ## Command
 
@@ -222,3 +223,19 @@ is the one to repeat, and it needs no edit.
 Source `sira` note. The .bib title reads "Revealing Weaknesses in Text
 Watermarking Through Self-Information Rewrite Attacks". The arXiv listing
 appends "Masking" to the method name. The .bib follows the published title.
+
+## Vendor page added, 2026-11-26 16:10 local
+
+`refs.bib` now carries 30 entries. The addition is `spacexsidocs`, cited in
+`paper/sections/01-introduction.tex` next to the other three vendor sources.
+Behavioural change only: no other entry was touched, and the W5.1 verdicts above
+stand as recorded.
+
+| Entry | Probe | Result |
+| --- | --- | --- |
+| `spacexsidocs` | `curl -L https://docs.x.ai/developers/advanced-api-usage/watermarking` | HTTP 200 on 2026-11-26. Page title "Output Watermarking \| SpaceXSI Docs", last updated 13 November 2026 |
+
+No scholarly index covers a vendor documentation page, so the entry is
+UNVERIFIED in the same sense as the other seven `@misc` entries: reachable, not
+content-verified. The page states that the Grok implementation "uses SynthID
+Text", which is the claim the introduction cites it for.

@@ -17,7 +17,9 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -152,6 +154,26 @@ def load_documents(
 
 def main() -> int:
     args = parse_args()
+    lock = Path(f"results/logs/run_search-{args.row}.lock")
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    if lock.exists():
+        try:
+            other = int(lock.read_text(encoding="utf-8").strip())
+        except (ValueError, OSError):
+            other = None
+        if other:
+            try:
+                os.kill(other, 0)
+            except OSError:
+                pass
+            else:
+                print(
+                    f"another search for {args.row} is running (pid {other}); exiting",
+                    file=sys.stderr,
+                )
+                return 2
+    lock.write_text(str(os.getpid()), encoding="utf-8")
+    atexit.register(lambda: lock.unlink(missing_ok=True))
     search_config = load(args.search_config)
     if args.max_cost_usd is None:
         args.max_cost_usd = float(search_config["cost"]["api_cap_usd"])

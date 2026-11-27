@@ -4,7 +4,7 @@ import pytest
 
 from efface.attacks import LOCAL, MODEL_BACKED, available, build, get
 from efface.attacks.local import RandomEdits, StyleNormalisation, TypoNoise, UnicodeScrub
-from efface.attacks.mlm import MaskedLMInfill
+from efface.attacks.mlm import MAX_CONTEXT_TOKENS, MaskedLMInfill, RobertaFiller
 from efface.attacks.model import (
     BacktranslateMulti,
     BacktranslateSingle,
@@ -103,6 +103,48 @@ def test_mask_fills_one_span_per_call():
     assert len(filler.calls) == 2
     assert all(call[0].count("<mask>") == 1 for call in filler.calls)
     assert "FILL" in out
+
+
+class _CountingTokenizer:
+    """Two tokens per word, which makes the 512-token cap easy to exceed."""
+
+    def __call__(self, text, add_special_tokens=False, verbose=True):
+        return {"input_ids": [0] * (2 * len(text.split()))}
+
+
+class _StrictPipeline:
+    tokenizer = _CountingTokenizer()
+
+    def __init__(self):
+        self.lengths = []
+
+    def __call__(self, text):
+        length = 2 * len(text.split())
+        self.lengths.append(length)
+        assert length <= MAX_CONTEXT_TOKENS
+        return [{"sequence": text.replace("<mask>", "FILL")}]
+
+
+def test_long_text_is_filled_within_the_model_context():
+    filler = RobertaFiller()
+    pipe = _StrictPipeline()
+    filler._pipeline = pipe
+    head = " ".join(["head"] * 400)
+    tail = " ".join(["tail"] * 100)
+    out = filler.fill([f"{head} <mask> {tail}"])[0]
+    words = out.split()
+    assert "FILL" in words
+    assert words[:400] == ["head"] * 400
+    assert words[-100:] == ["tail"] * 100
+    assert max(pipe.lengths) <= MAX_CONTEXT_TOKENS
+
+
+def test_short_text_keeps_the_single_pipeline_call():
+    filler = RobertaFiller()
+    pipe = _StrictPipeline()
+    filler._pipeline = pipe
+    assert filler.fill(["one <mask> three"]) == ["one FILL three"]
+    assert pipe.lengths == [6]
 
 
 def test_model_paraphrase_uses_the_passage_and_intensity():
@@ -206,3 +248,27 @@ def test_cli_attack_rejects_unknown_tactic(tmp_path, capsys):
     code = main(["attack", "--tactic", "teleport", "--input", str(source)])
     assert code == 2
     assert "unknown tactic" in capsys.readouterr().err
+
+
+def test_mlm_window_is_bounded_and_keeps_the_mask():
+    from types import SimpleNamespace
+
+    from efface.attacks.mlm import MAX_CONTEXT_TOKENS, RobertaFiller
+
+    class FakeTokenizer:
+        mask_token_id = 99
+
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": [int(part) for part in text.split()]}
+
+        def decode(self, ids):
+            return " ".join(str(value) for value in ids)
+
+    filler = RobertaFiller()
+    filler._pipeline = SimpleNamespace(tokenizer=FakeTokenizer())
+    tokens = [str(i) for i in range(1, 1000)]
+    tokens[700] = "99"
+    bounded = filler._bounded(" ".join(tokens))
+    ids = [int(part) for part in bounded.split()]
+    assert len(ids) <= MAX_CONTEXT_TOKENS
+    assert 99 in ids

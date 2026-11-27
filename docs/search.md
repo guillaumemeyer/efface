@@ -106,3 +106,19 @@ time. The plan's 204 nodes per row therefore need about 15 hours of metrics,
 against the 8–15 hours estimated in `docs/budget.md`. The first measurement
 was three times slower because `bert_score.score` reloaded roberta-large on
 every call; `BertScore` now holds a `BERTScorer`.
+
+## Failure handling
+
+A row is written with `failed_documents` counting the documents whose attack or
+detection raised. Any nonzero count invalidates the row for search purposes:
+archive the row and re-measure it. The attack cache keeps the successful
+documents, so only the failed calls are repeated.
+
+The scorer distinguishes two cases. A provider error after the client's five
+attempts marks the document failed and the run continues. HTTP 402 (payment
+required) exhausts every attempt on every document, so the run fills with
+zero-removal rows quickly; stop it and restore the balance rather than letting
+it continue.
+
+The masked-LM filler bounds its window by tokens and keeps the mask inside it,
+so documents longer than roberta-large's 514 positions no longer fail.

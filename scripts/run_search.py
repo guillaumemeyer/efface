@@ -23,7 +23,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from efface.attacks import build, needs_model
-from efface.attacks.client import OpenAICompatibleChat
+from efface.attacks.client import OpenAICompatibleChat, PaymentRequiredError
 from efface.attacks.mlm import RobertaFiller
 from efface.chains import ChainExecutor, DiskCache
 from efface.config import load
@@ -271,6 +271,10 @@ def main() -> int:
         result = engine.run()
     except SearchBudgetExceeded as error:
         stop = str(error)
+        result = None
+        print(f"stopped: {stop}")
+    except PaymentRequiredError as error:
+        stop = f"payment required: {error}"
         result = None
         print(f"stopped: {stop}")
 

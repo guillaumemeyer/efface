@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from efface.attacks.client import PaymentRequiredError
 from efface.chains import ChainExecutor
 from efface.evaluate import is_removed
 from efface.evaluate.preservation import composite
@@ -187,6 +188,8 @@ class CorpusScorer:
                 return self.executor.run(
                     document.text, strategy, doc_id=document.doc_id
                 ).text
+            except PaymentRequiredError:
+                raise
             except Exception as error:  # noqa: BLE001 - one document must not stop a run
                 self.log(f"attack failed for {document.doc_id}: {error}")
                 return None

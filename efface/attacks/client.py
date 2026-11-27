@@ -15,6 +15,10 @@ import urllib.request
 from dataclasses import dataclass
 
 
+class PaymentRequiredError(RuntimeError):
+    """The provider account cannot pay for more calls (HTTP 402)."""
+
+
 @dataclass
 class OpenAICompatibleChat:
     base_url: str
@@ -71,6 +75,15 @@ class OpenAICompatibleChat:
                 if not content or not content.strip():
                     raise ValueError("empty completion")
                 return content
+            except urllib.error.HTTPError as error:
+                if error.code == 402:
+                    # Retrying cannot help, and continuing would fill the run
+                    # with zero-removal rows.
+                    raise PaymentRequiredError(
+                        "provider balance exhausted (HTTP 402)"
+                    ) from error
+                last_error = error
+                time.sleep(min(30.0, 1.0 * 2**attempt))
             except (
                 urllib.error.URLError,
                 KeyError,

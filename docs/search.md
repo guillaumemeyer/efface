@@ -116,9 +116,8 @@ documents, so only the failed calls are repeated.
 
 The scorer distinguishes two cases. A provider error after the client's five
 attempts marks the document failed and the run continues. HTTP 402 (payment
-required) exhausts every attempt on every document, so the run fills with
-zero-removal rows quickly; stop it and restore the balance rather than letting
-it continue.
+required) is raised immediately as `PaymentRequiredError`; the run stops and
+writes its partial log rather than filling with zero-removal rows.
 
 The masked-LM filler bounds its window by tokens and keeps the mask inside it,
 so documents longer than roberta-large's 514 positions no longer fail.

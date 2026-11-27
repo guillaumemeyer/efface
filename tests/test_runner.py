@@ -120,3 +120,23 @@ def test_document_subsample_keeps_whole_prompts_balanced_across_domains():
         domain: sum(1 for document in chosen if document.domain == domain)
         for domain in domains
     } == {domain: 60 for domain in domains}
+
+
+def test_payment_required_stops_the_run_instead_of_marking_documents_failed(tmp_path):
+    from efface.attacks.client import PaymentRequiredError
+
+    class BankruptExecutor:
+        def run(self, text, steps, *, doc_id=""):
+            raise PaymentRequiredError("balance exhausted")
+
+    instance = CorpusScorer(
+        DOCUMENTS,
+        executor=BankruptExecutor(),
+        detector=FakeDetector(),
+        bert=FakeMetric(0.9),
+        comet=FakeMetric(0.9),
+        output=tmp_path / "measurements.jsonl",
+        log=lambda message: None,
+    )
+    with pytest.raises(PaymentRequiredError):
+        instance(STRATEGY)

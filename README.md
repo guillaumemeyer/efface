@@ -339,6 +339,7 @@ Answers to the Machine Learning Reproducibility Checklist v2.0 (Pineau et al., 2
 ## Limitations
 
 - **The detector is a same-config oracle.** It is configured with the scheme parameters and key family used at generation, which makes the study reproducible and bounds it. A vendor detector may aggregate differently, and nothing here certifies what a deployed checker reports.
+- **One scheme family.** The study measures the SynthID-Text sampling bias, not the whole design space. Anthropic's Claude mark is a version of the same scheme, so the family result speaks to it. OpenAI's [textGrain](https://cdn.openai.com/pdf/e9508624-d767-41b6-a26d-e34ca798ada6/textgrain-entropy-calibrated-watermarking-for-language-model-text.pdf) uses a different construction, an optimal-transport coupling under an entropy budget, and this study does not measure it. The tactic catalogue and the method still apply, so the ordering of tactic classes should hold, but no removal rate transfers.
 - **Semantic metrics are proxies.** They miss some factual corruptions and can be gamed by a tactic that keeps the opening intact. A specific failure mode is best read from the per-metric table rather than the composite.
 - **No human evaluation.** A human rating study was out of scope, so preservation rests on the automatic metrics; their blind spots are a limitation of the preservation claim.
 - **Composition compounds loss.** A chain at the floor on average can still fail on individual documents; the per-document distribution is reported alongside the mean.

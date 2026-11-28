@@ -24,7 +24,7 @@ document.
 | Row | Documents | Seconds each | Hours |
 | --- | --- | --- | --- |
 | G1 OPT-1.3b | 1,200 | 12.9 | 4.3 |
-| G2 Qwen2.5-1.5B | 1,200 | 21.8 | 7.3 |
+| G2 SmolLM2-1.7B | 1,200 | 21.8 | 7.3 |
 | Calibration, unwatermarked | 200 | 15.0 | 0.8 |
 | **Total** | 2,600 | | **12.4** |
 
@@ -39,7 +39,7 @@ Detector cost is 0.02–0.04 s per document. Search nodes are 12 singles, 96 pai
 | Held-out top chains and singles | ~22 × 960 | 0.2 |
 | **Total** | | **2.6** |
 
-## Attack API
+## Attack calls
 
 A node application is one attacker call per document, because prefix caching
 reuses the output of every prefix. Nodes per generator: 204. Search-split
@@ -55,35 +55,8 @@ documents per generator: 720; held-out documents per generator: 480.
 | Calls per node, average (multi-hop and cross-lingual use 2–3) | 1.5 |
 | Effective calls | ~470,000 |
 
-DeepSeek Flash list prices on 2026-11-17 are $0.30 per million input tokens and
-$1.20 per million output tokens at peak, and $0.15 / $0.60 off-peak; a cache hit
-is $0.006 / $0.003. At 500 input and 400 output tokens, one call costs about
-$0.00063 at peak and $0.00032 off-peak, so the search sweep is $150–$300 before
-prefix caching. Peak hours are 01:00–04:00 and 06:00–10:00 UTC on weekdays; the
-search can be scheduled off-peak. Thinking mode is disabled for rewrite calls,
-because it lengthens outputs and raises cost.
-
-The second-attacker ablation adds six LLM rows (five chains, the best single,
-and the control, minus the control's zero API calls) over 960 held-out
-documents: about 5,800 document-attacks, or 8,600 calls after multi-step
-tactics. At Sonnet 5.5 list prices of $2 and $10 per million tokens, one call
-costs about $0.005 at the estimated token counts. Claude 4.7 and later
-tokenizers produce about 30% more tokens for the same text, so budget about
-$0.0065 per call and $55–$60 for the ablation.
-
-| Item | Calls | Unit cost | USD |
-| --- | --- | --- | --- |
-| Search sweep, DeepSeek Flash | ~470,000 | $0.00032–$0.00063 | ~$150–$300 |
-| Second-attacker ablation, Claude Sonnet 5.5 | ~8,600 | $0.005–$0.0065 | ~$45–$58 |
-| **Total** | | | **~$195–$355** |
-
-Prices were checked on 2026-11-17 and are re-checked at W2.1. The estimate
-ignores prefix caching, which lowers the input side, so the upper end is
-conservative.
-
-**Plan:** use DeepSeek Flash for the search and the parameter sweeps; re-run the
-top chains with Claude Sonnet on the held-out split. Cap at $600 in
-`configs/search.yaml`, with a per-run dry-run estimate and a stop rule.
+Both attackers are local, so this count is a wall-clock budget, not a bill. The
+hours are in the last section of this file.
 
 ## Metric scoring
 
@@ -119,5 +92,28 @@ deviations before the main sweep.
 | Resource | Estimate |
 | --- | --- |
 | Local compute | 30 hours |
-| API spend | $165–$600 |
+| API spend | $0 |
 | Engineering and writing | 85–100 hours |
+
+## Local attackers (2026-11-28)
+
+Both attackers moved to local vLLM checkpoints. The API line drops to zero and
+the cost becomes wall clock on one GB10.
+
+| Item | Count | Source |
+| --- | --- | --- |
+| Node applications, protocol used | ~197,000 calls | 26 depth-one strategies over ~720 documents, ~178 deeper nodes over 240 documents, shortlist re-score over 720, ~1.5 calls per node |
+| Node applications, full-split design | ~470,000 calls | 315,000 applications × 1.5 calls, `docs/budget.md` above |
+| Accepted-token price | $0.00 per call | local weights |
+| Measured latency | 0.5–1.3 s per call | single stream, 1-sentence and 1,200-character inputs, 2026-11-28 |
+| Server slots | 4 | `--max-num-seqs=4` in `compose.yaml` |
+| Sweep wall clock | 4–14 h | 197,000 calls at 4–16 concurrent slots |
+
+The server slot count sets the ceiling. Four slots serve about four calls per
+second, so the sweep takes about 14 h. Sixteen slots take about 4 h. Raise
+`--max-num-seqs` before a sweep, and record the value in the run manifest.
+
+Metric scoring does not change: 120,000 pairs at 0.28 s per COMET pair on MPS,
+less on CUDA. Report the GPU-hours from the run timestamps. Do not estimate
+them, and do not report energy: it is not measured.
+

@@ -51,6 +51,10 @@ calibration. Detection is negligible.
 
 ## Result (2026-11-24)
 
+Measured on the earlier G2 corpus. The G2 generator changed to
+`HuggingFaceTB/SmolLM2-1.7B-Instruct` on 2026-11-28, so the g2 row below is
+superseded and must be re-measured before any G2 attack table exists.
+
 | Row | Model | Scored | Discarded | Calibration | TPR | Wilson | TPR@1%FPR | Cal. FPR@5% |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | g1 | `facebook/opt-1.3b` | 290 | 10 | 213 | 0.976 | 0.951–0.988 | 0.962 | 0.042 |

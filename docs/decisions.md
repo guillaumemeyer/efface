@@ -159,42 +159,36 @@ watermarked documents of at least 150 tokens per generator row, the observed
 detection rate at α = 0.05 must be at least 0.80 and its Wilson lower bound at
 least 0.70. A row that misses stops its attack sweep.
 
-## D11 — Attacker models
+## D16 — Local attackers, and the cache namespace
 
-| Role | Search sweep | Second-attacker ablation |
-| --- | --- | --- |
-| Paraphrase and style | DeepSeek Flash | Claude Sonnet |
-| Translation | DeepSeek Flash | Claude Sonnet |
-| Synonym candidates | DeepSeek Flash | Claude Sonnet |
-| Regeneration | DeepSeek Flash | Claude Sonnet |
-| Masked-LM infilling | local `roberta-large` | local `roberta-large` |
+Added 2026-11-28, before any full sweep under the new models.
 
-Rules:
+- **Search attacker:** `nvidia/Qwen3.6-35B-A3B-NVFP4`, served by vLLM on port
+  8000. It carries every model-backed tactic and the intensity sweep.
+- **Ablation attacker:** `mistralai/Mistral-Nemo-Instruct-2407`, served by vLLM
+  on port 8001. It re-runs the shortlist on the held-out split.
+- **Why a second family and not a second Qwen:** the ablation exists to test
+  whether the ranking survives a different attacker. Two Qwen models would make
+  the ablation a re-run. Mistral is the fourth family, after OPT, SmolLM2, and
+  Qwen.
+- **Thinking is off.** The Qwen request carries
+  `chat_template_kwargs: {enable_thinking: false}`. Without it the text lands in
+  `reasoning_content` and `content` is empty.
+- **The cache key includes the attacker.** `cache_key` now hashes a `namespace`
+  of `<model>@<snapshot>`. Before this change, a rerun under a new model would
+  have returned the old model's text from `results/cache-<row>` and labelled it
+  as the new model's. The default cache directory also carries the attacker id.
+- **The G2 generator changed too.** G2 now generates with
+  `HuggingFaceTB/SmolLM2-1.7B-Instruct` (family `smollm`), so the attacker no
+  longer shares a family with either generator row. The G2 corpus, detection
+  check, and null are regenerated. Before this change, G2 generated with a Qwen
+  checkpoint and the attacker shared that family.
+- **Prompt hardening.** Qwen3.6 answered a short passage with a list of
+  alternatives. The rewrite prompts now say "Produce exactly one version … Do not
+  add a preamble, a list, options, or an explanation." No tactic changed.
 
-- **One attacker per chain.** Every step of a chain uses the same model, so a
-  chain's result is attributable to the tactic sequence rather than to a model
-  switch inside the sequence.
-- **Search with the cheap model.** DeepSeek Flash keeps the search and the
-  intensity sweep inside the API cap.
-- **Confirm with the strong model.** The top five chains, the best single
-  tactic, and the Unicode control are re-run end to end on the held-out split
-  with Claude Sonnet. The paper reports the rank correlation and the largest
-  removal delta.
-- **Opus is not used.** The capability gap from Flash to Sonnet is the
-  informative contrast; Opus adds cost with little extra signal. A single Opus
-  run on the best chain remains an optional upper bound.
-- **Pin snapshots.** The provider model identifier and snapshot date are
-  recorded in every run manifest. The config carries the family name until
-  W2.1 confirms the exact snapshot.
-- **Low reasoning effort.** `deepseek-flash` defaults to high effort. The
-  config sends `reasoning_effort: low`: on a paraphrase, high effort spends
-  output tokens on hidden reasoning without changing the transformation, and it
-  roughly doubles latency and output cost. The setting is recorded in the run
-  manifest with the model snapshot.
-
-Estimated ablation cost: 7 rows over the held-out split is about 6,700
-document-attacks, roughly $45–$60 at Sonnet 5.5 list prices after the tokenizer
-allowance. Details in `docs/budget.md`.
+Open item: regenerate the G2 corpus under SmolLM2 and re-run the detection
+check before any G2 attack table exists. It costs 7–22 h of generation.
 
 ## D13 — Per-document keys under MarkLLM SynthID
 
@@ -275,8 +269,9 @@ Details in `docs/perf.md`.
 ## Gate G2
 
 **Pass**, with one infrastructure condition, 2026-11-24. Pilot: 20 documents
-(5 per domain, distinct prompts) on G1, three tactics, fitted null, DeepSeek
-Flash at `reasoning_effort: low`.
+(5 per domain, distinct prompts) on G1, three tactics, fitted null, the
+then-current hosted attacker at `reasoning_effort: low`. These numbers belong to
+that attacker; no run under the current attacker reproduces them.
 
 | Tactic | Removal | Mean S | Below floor | s/doc |
 | --- | --- | --- | --- | --- |
@@ -347,7 +342,7 @@ Recorded in `docs/ethics.md` on 2026-11-17.
 
 | ID | Decision | Consequence |
 | --- | --- | --- |
-| E1 | Proceed with the DeepSeek hosted API for the search, with mitigations | No attacked documents are published; training opt-out; dedicated account; open-weight attacker is the fallback |
+| E1 | Both attackers are local open-weight checkpoints, with pinned revisions and thinking disabled | No study text leaves the machine; the fallback is a hosted API |
 | E2 | MAUVE stays in the metric set as an optional GPLv3 extra, invoked as a subprocess | `mauve-text` is out of the `metrics` extra; the MIT core does not import it |
 | E3 | Disclosure floor of ten days before posting | Follow up after five business days; grant up to 90 days if a maintainer asks |
 | E4 | Disclose the author's separate removal tool in the paper and README | Competing interest stated; EFFACE itself ships no service |
@@ -363,4 +358,4 @@ Recorded in `docs/ethics.md` on 2026-11-17.
 | O3 | ~~Record MarkLLM commit and model revisions~~ — commit `0a4fe8c`; HF revisions recorded in W2.1 | W2.1 | 2026-11-24 |
 | O4 | ~~Confirm both providers and their terms of service~~ — done; see `docs/ethics.md` §4 | — | 2026-11-17 |
 | O5 | Validate the normal-approximation p-value on 100 unwatermarked documents per row | W2.2 | 2026-11-24 |
-| O6 | Pin exact attacker snapshots and list prices in `configs/attackers.yaml` — current: `deepseek-flash` (V4.1-Flash-1017) and `claude-sonnet-5-5` | W2.1 | 2026-11-24 |
+| O6 | Pin exact attacker snapshots and list prices in `configs/attackers.yaml` — current: `nvidia/Qwen3.6-35B-A3B-NVFP4` (`1355db6a`) and `mistralai/Mistral-Nemo-Instruct-2407` (`04d8a905`). Both cost $0 per call | W2.1 | 2026-11-28 |

@@ -76,7 +76,7 @@ These are contradictions or false claims in the current draft. Each becomes a ta
 | F14 | The title says "Optimal", but the method is a pruned beam search over a subset of 1,884 chains | title; `README.md` subtitle already says "most effective" |
 | F15 | Removal is "every key fails" in Eq. 2, `removed_from_pvalues`, and the preregistration, and "the generating key" in §6. The power calculation counts 480 held-out documents as independent | `03-problem.tex`; `06-experimental-setup.tex`; `efface/evaluate/stats.py`; `PREREGISTRATION.md` |
 | F16 | The objective constrains a per-document score, and the composite averages in MAUVE, which is a divergence between two sets. BLEURT joins only at Tier B, so τ = 0.80 is a different constraint per tier | `03-problem.tex`; `07-results.tex`; `docs/decisions.md` D6 |
-| F17 | The catalogue's Source column names DIPPER, the self-information rewrite attack, Three Bricks, and He et al. The planned runner is a DeepSeek Flash prompt, or local `roberta-large` for infilling | `04-attack-catalogue.tex`; `02-related-work.tex` |
+| F17 | The catalogue's Source column names DIPPER, the self-information rewrite attack, Three Bricks, and He et al. The runner is a prompt to the search attacker, or local `roberta-large` for infilling | `04-attack-catalogue.tex`; `02-related-work.tex` |
 | F18 | The additive screen \(S(p)+S(t)-1\) skips the interactions the chain study exists to measure. Instruction and discourse paraphrase enter depth 2 only through a beam of width 8 | `05-combination-search.tex` |
 | F19 | The 1% FPR threshold is the empirical quantile of 100 negatives. D10's parametric null is the operating point that can be estimated stably | `06-experimental-setup.tex`; `docs/decisions.md` D10 |
 | F20 | No unattacked detection rate is required before an attack table. On 1.3B and 1.5B models at 150–400 tokens, a high removal rate can be a weak mark | `06-experimental-setup.tex`; `09-limitations-ethics.tex` |
@@ -185,7 +185,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [ ] **W3.7** Per-domain and per-length-bucket results. Done when: data files for `tab:perdomain` and `tab:length`.
 - [ ] **W3.8** τ sensitivity at τ ± 0.05. Done when: data file for `tab:tau`.
 - [ ] **W3.9** Cost and runtime log: wall clock, API spend, GPU hours. Done when: `results/runlog.json`.
-- [ ] **W3.10** Second-attacker ablation: re-run the top five chains, the best single tactic, and the control with Claude Sonnet on the held-out split; report rank correlation and the maximum removal delta. Done when: `tab:ablation` data file exists.
+- [ ] **W3.10** Second-attacker ablation: re-run the top five chains, the best single tactic, and the control with the ablation attacker on the held-out split; report rank correlation and the maximum removal delta. Done when: `tab:ablation` data file exists.
 - [ ] **W3.11** False-skip audit (R4) on the headroom rule. Done when: the paper reports the sample size, the predicted \(S\), the measured \(S\), and the fraction that were admissible.
 - [ ] **W3.12** Off-beam audit (R4). Done when: the paper reports the removal gap between the selected pair and the best sampled pair the beam did not extend.
 
@@ -363,7 +363,7 @@ The preprint clears the 2026-11-21 bar when all of these hold:
 
 ## 15. Decisions still open
 
-Resolved since this list was written: G2 is `Qwen/Qwen2.5-1.5B-Instruct` (D4). The title says "Most Effective" (F14). Cross-lingual generation is the three-step pivot rewrite (D5). Full code ships with the responsible-use notice (D9). Prompt sources are D8. The detector null is fitted from unwatermarked documents (D10), so the earlier O5 question is closed. Exact attacker snapshots are pinned in the config and recorded per run, closing O6.
+Resolved since this list was written: G2 is `HuggingFaceTB/SmolLM2-1.7B-Instruct` (D16). The title says "Most Effective" (F14). Cross-lingual generation is the three-step pivot rewrite (D5). Full code ships with the responsible-use notice (D9). Prompt sources are D8. The detector null is fitted from unwatermarked documents (D10), so the earlier O5 question is closed. Exact attacker snapshots are pinned in the config and recorded per run, closing O6.
 
 | ID | Question | Recommended default |
 | --- | --- | --- |

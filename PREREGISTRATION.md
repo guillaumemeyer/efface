@@ -40,7 +40,7 @@ H3 and H4 are exploratory if the pilot forces Tier A (no depth 3).
 
 | Factor | Value |
 | --- | --- |
-| Generators | `facebook/opt-1.3b` (G1); `Qwen/Qwen2.5-1.5B-Instruct` (G2) |
+| Generators | `facebook/opt-1.3b` (G1); `HuggingFaceTB/SmolLM2-1.7B-Instruct` (G2) |
 | Scheme | MarkLLM SynthID, same configuration for both rows |
 | Domains | News writing, long-form QA, creative writing, MarkMyWords tasks |
 | Prompts per domain | 100 |
@@ -52,8 +52,8 @@ H3 and H4 are exploratory if the pilot forces Tier A (no depth 3).
 | Attack catalogue | 12 tactics plus a Unicode-scrub control |
 | Chain depth | 1 to 3, ordered, repeats allowed |
 | Intensities | Default per tactic in the main sweep; depth-1 intensity sweep |
-| Search attacker | DeepSeek Flash, one model per chain |
-| Ablation attacker | Claude Sonnet on the top five chains, the best single tactic, and the control |
+| Search attacker | Qwen3.6-35B-A3B, local, one model per chain |
+| Ablation attacker | Mistral-Nemo-12B on the top five chains, the best single tactic, and the control |
 | Stochastic repetitions | 3 seeds per document; the mean is scored |
 
 ## 3. Outcomes
@@ -176,3 +176,5 @@ reason, and the affected results.
 | 2026-11-24 | The stored document is the generated continuation, and generation sets `min_new_tokens = 200`; the 150-token floor stays | MarkLLM returned the prompt with the completion, so an attack rewrote the instruction and detection counted prompt positions. About half of the OPT-1.3b generations ended below 150 tokens, which would have left the Tier B corpus too small. No attack or detection result existed when the change was made. Floor, split, and decision rule are unchanged |
 | 2026-11-24 | Prompt sets built: 400 prompts across four domains, 60/40 per domain by prompt id, split digest `7818d75fc2f20a0f6f95c0618aa8512680c5dd62edc22bb9f58af3d64d09541b`. MarkMyWords task text is loaded from `wagner-group/MarkMyWords-tasks` and not redistributed | W2.10 requires the split digest in the preregistration before any run. The composition is 34 book reports, 33 stories, and 33 fake-news tasks, recorded in `data/manifest.json` |
 | 2026-11-26 | Depth-2 and depth-3 search decisions use a fixed 240-document balanced subset: 20 prompts per domain with all three keys (`--docs-per-strategy 240`), recorded as `document_set_sha256` in every measurement. The two generator rows run as separate processes with 32 attack workers. Subset measurements are written to `measurements-<row>-sub240.jsonl`, never to the full-corpus files. Shortlisted chains are re-scored on the full search split, and that difference is reported | Scoring every evaluated chain on the full split costs about 50 h per row; the subset cuts it to about a third. The subset is fixed before any depth-2 result exists, and the depth-1 ordering is checked against the full split by the re-scoring. Floor, split, primary outcome, and decision rule are unchanged |
+| 2026-11-28 | The search attacker is `nvidia/Qwen3.6-35B-A3B-NVFP4`, served locally. The ablation attacker is `mistralai/Mistral-Nemo-Instruct-2407`. Thinking mode is disabled. Temperature stays 0.9. The rewrite prompts add one closing clause that forbids a preamble, a list, options, and markdown | Both attackers are open-weight and free per call, so the cost of the sweep becomes wall clock and every revision is pinned. The ablation keeps a different family, so the transfer test survives. The prompt clause responds to a measured failure: the new attacker answered a short passage with a list of alternatives, and a preamble would be scored as attacked text. No tactic, intensity, floor, split, primary outcome, or decision rule changed |
+| 2026-11-28 | The G2 generator is `HuggingFaceTB/SmolLM2-1.7B-Instruct` (family `smollm`, revision `31b70e2e`). The G2 corpus, its detection check, and its null are regenerated | The search attacker is a Qwen model, and §2 needs an attacker family different from the generator family. G1 (OPT) is unaffected. The generator count, domains, keys, splits, floor, and decision rule are unchanged |

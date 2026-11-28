@@ -25,7 +25,9 @@ External dependencies used by optional extras:
 
 Model weights carry their own licenses. `facebook/opt-1.3b` is distributed
 under the OPT-175B license, for non-commercial research use; the weights are
-not redistributed by this project. `Qwen/Qwen2.5-1.5B-Instruct` is Apache-2.0.
+not redistributed by this project. `HuggingFaceTB/SmolLM2-1.7B-Instruct`,
+`nvidia/Qwen3.6-35B-A3B-NVFP4`, and `mistralai/Mistral-Nemo-Instruct-2407` are
+Apache-2.0.
 
 OPT-175B is licensed under the OPT-175B license, Copyright (c) Meta Platforms,
 Inc. All Rights Reserved.

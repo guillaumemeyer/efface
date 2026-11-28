@@ -133,11 +133,16 @@ Configure the models. Keys live in the environment; `.env` is ignored by git.
 
 | Variable | Purpose |
 | --- | --- |
-| `DEEPSEEK_API_KEY` | Search attacker: paraphrase, translation, synonyms, regeneration |
-| `DEEPSEEK_BASE_URL` | DeepSeek OpenAI-compatible endpoint |
-| `ANTHROPIC_API_KEY` | Ablation attacker (Claude Sonnet) |
+| `QWEN_BASE_URL` | Search attacker endpoint, `http://localhost:8000/v1` |
+| `QWEN_API_KEY` | vLLM key for the search attacker (`$VLLM_API_KEY`) |
+| `MISTRAL_BASE_URL` | Ablation attacker endpoint, `http://localhost:8001/v1` |
+| `MISTRAL_API_KEY` | vLLM key for the ablation attacker |
 | `MARKLLM_DIR` | Path to the MarkLLM checkout used as the detector |
 | `EFFACE_RESULTS_DIR` | Where run reports are written; defaults to `results/` |
+
+Both attackers are local open-weight models served by vLLM. See
+[`docs/models.md`](docs/models.md) for every model in the study. The container
+definitions live in `~/compose.yaml`, outside this repository.
 
 Every model identifier and version is pinned in `configs/`. A run whose config does not record the model version is rejected, so that a hosted-model change cannot silently alter a result.
 
@@ -157,11 +162,12 @@ python -m efface.cli attack --strategy "typo_noise@0.05,random_edits@0.1" \
 ```
 
 The chain executor caches the text after every prefix under `--cache-dir`
-(default `results/cache`), keyed by document, seed, and prefix. A depth-3
-extension of a depth-2 chain therefore skips the first two steps, and a rerun
-reuses paid model calls. Each record's `chain` lists the steps that ran, with
-their measured character edit rate, and `resumed_at` says how many prefixes came
-from the cache.
+(default `results/cache`), keyed by attacker, document, seed, and prefix. A
+depth-3 extension of a depth-2 chain therefore skips the first two steps, and a
+rerun reuses paid model calls. The attacker enters the key, so a rerun under a
+new model never reuses the old model's text. Each record's `chain` lists the
+steps that ran, with their measured character edit rate, and `resumed_at` says
+how many prefixes came from the cache.
 
 # 3. Score removal under each document's generating key
 python -m efface.cli score --input results/docs.jsonl \
@@ -174,7 +180,7 @@ python -m efface.cli score --input results/docs.jsonl \
 
 The catalogue is the unit of comparison. Each tactic has one interface, one intensity parameter, and one implementation. Semantic cost is the expected loss of fidelity at the intensity used in the main sweep. The intensity unit is recorded per tactic in [`configs/tactics.yaml`](configs/tactics.yaml): target rewrite ratio, fraction of word positions, rule set, rewrite strength, pivot count or chain, fraction of content words, character error rate, full generation, or a full scrub.
 
-The Closest relative column names a published system or study, not the system executed. Every model-backed row is a prompt to DeepSeek Flash, except masked infilling, which uses the local `roberta-large` filler; the local rows are deterministic rules. No DIPPER or Three Bricks model is executed, and the He et al. pipelines are not reimplemented. [`docs/attack-catalogue.md`](docs/attack-catalogue.md) gives the operational difference per row.
+The Closest relative column names a published system or study, not the system executed. Every model-backed row is a prompt to Qwen3.6-35B-A3B, except masked infilling, which uses the local `roberta-large` filler; the local rows are deterministic rules. No DIPPER or Three Bricks model is executed, and the He et al. pipelines are not reimplemented. [`docs/attack-catalogue.md`](docs/attack-catalogue.md) gives the operational difference per row.
 
 | Tactic | Family | What it changes | Semantic cost | Closest relative | Implementation |
 | --- | --- | --- | --- | --- | --- |
@@ -219,7 +225,7 @@ Generators and schemes:
 | Row | Model | Scheme | Sampling distribution available |
 | --- | --- | --- | --- |
 | G1 | `facebook/opt-1.3b` | MarkLLM SynthID reimplementation | Yes |
-| G2 | `Qwen/Qwen2.5-1.5B-Instruct` | MarkLLM SynthID reimplementation | Yes |
+| G2 | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | MarkLLM SynthID reimplementation | Yes |
 
 Both rows are local Transformers models run through the same MarkLLM SynthID configuration, so the sampling distribution is available to the scheme. MarkLLM's SynthID is a research reimplementation with its own keying, not Google's reference implementation, and every removal number is relative to it. Google retired text-watermark detection on its API in August 2026, so the study has no vendor tier and makes no claim about production SynthID-Text detection.
 
@@ -227,14 +233,14 @@ Attackers, all from families other than the generator's:
 
 | Role | Model | Used by |
 | --- | --- | --- |
-| Paraphrase and style | DeepSeek Flash | Instruction paraphrase, discourse paraphrase, style normalisation, document rewrite |
-| Translation | DeepSeek Flash | All back-translation tactics |
+| Paraphrase and style | Qwen3.6-35B-A3B | Instruction paraphrase, discourse paraphrase, style normalisation, document rewrite |
+| Translation | Qwen3.6-35B-A3B | All back-translation tactics |
 | Masked infilling | `roberta-large` (local) | Masked-LM infilling |
-| Synonym candidates | DeepSeek Flash | Synonym substitution |
-| Regeneration | DeepSeek Flash | Non-origin regeneration |
-| Second-attacker ablation | Claude Sonnet | Top five chains, best single, control |
+| Synonym candidates | Qwen3.6-35B-A3B | Synonym substitution |
+| Regeneration | Qwen3.6-35B-A3B | Non-origin regeneration |
+| Second-attacker ablation | Mistral-Nemo-12B | Top five chains, best single, control |
 
-One attacker is used per chain, so a chain's result is not confounded by a model switch inside the chain. The search runs on DeepSeek Flash. The top five chains, the best single tactic, and the control are re-run end to end with Claude Sonnet on the held-out split, and the paper reports the rank correlation and the largest removal change.
+One attacker is used per chain, so a chain's result is not confounded by a model switch inside the chain. The search runs on Qwen3.6-35B-A3B, served locally with thinking disabled. The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split, and the paper reports the rank correlation and the largest removal change. Both attackers cost nothing per call, so the ablation buys a second model family rather than a bigger bill.
 
 Data:
 

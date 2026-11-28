@@ -82,7 +82,7 @@ A document of about 270 words (the median in the G1 corpus) takes 20 seconds at
 12 of 300 G1 documents were below 150 tokens, all from degenerate generations
 that `min_new_tokens` cannot repair.
 
-Attack calls are the Week 3 bottleneck: DeepSeek Flash takes 8–11 seconds per
+Attack calls are the Week 3 bottleneck: the archived hosted attacker took 8–11 seconds per
 document for a paraphrase at `reasoning_effort: low`. `efface attack --workers`
 applies documents concurrently and shares one tactic instance across threads.
 

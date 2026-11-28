@@ -77,7 +77,7 @@ and COMET, and appends one measurement row per strategy. Every row carries its
 estimated API cost; a run stops at the configured cap and resumes from the JSONL.
 
 ```sh
-env DEEPSEEK_BASE_URL=https://api.deepseek.com \
+env QWEN_BASE_URL=http://localhost:8000/v1 QWEN_API_KEY="$VLLM_API_KEY" \
   python scripts/run_search.py --row g1 --workers 16 \
   --measurements results/measurements-g1.jsonl
 ```
@@ -118,6 +118,11 @@ The scorer distinguishes two cases. A provider error after the client's five
 attempts marks the document failed and the run continues. HTTP 402 (payment
 required) is raised immediately as `PaymentRequiredError`; the run stops and
 writes its partial log rather than filling with zero-removal rows.
+
+A reply with `reasoning_content` and no `content` raises
+`EmptyCompletionError` and stops the call. That happens when thinking mode is
+on: Qwen3 then puts its text in `reasoning_content`. The config disables
+thinking, so a run that hits this has a config or server problem.
 
 The masked-LM filler bounds its window by tokens and keeps the mask inside it,
 so documents longer than roberta-large's 514 positions no longer fail.

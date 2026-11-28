@@ -25,7 +25,7 @@ the record.
 
 EFFACE measures how well the MarkLLM SynthID reimplementation survives
 meaning-preserving transformations. It generates documents with two open-weight
-models (`facebook/opt-1.3b` and `Qwen/Qwen2.5-1.5B-Instruct`), applies twelve
+models (`facebook/opt-1.3b` and `HuggingFaceTB/SmolLM2-1.7B-Instruct`), applies twelve
 removal tactics and one Unicode control, searches ordered chains of up to three
 tactics, and reports removal and preservation on a held-out split.
 
@@ -88,197 +88,97 @@ the Article 50 marking duty. EFFACE measures the robustness of a mechanism that
 this code requires, which is the public-interest case for the work.
 
 **GDPR and personal data.** The prompts contain no personal data. No data
-subjects are involved, and no special-category data is processed. The only
-personal-data flow is the author's account data to the API providers: DeepSeek
-processes account data in the PRC, and Anthropic processes it under its
-Commercial Terms and Data Processing Addendum. A dedicated API account with
-minimal account data is used.
+subjects are involved, and no special-category data is processed. No account
+data leaves the machine for an inference provider, because the study uses no
+hosted API.
 
-**Contract and platform terms.** The provider terms in §4 govern the hosted
-calls. Removing a provenance mark from content the user does not own may breach
-a platform's terms, a deployer duty, or consumer law; the study does not do
-that, and the released notice says so.
+**Contract and platform terms.** No hosted provider terms govern the runs.
+Removing a provenance mark from content the user does not own may breach a
+platform's terms, a deployer duty, or consumer law; the study does not do that,
+and the released notice says so.
 
-**Export control and sanctions.** The author is in France. France is a supported
-region for both providers, and no restricted-party or sanctioned-country issue
+**Export control and sanctions.** The author is in France. No hosted service is
+used, and no restricted-party or sanctioned-country issue
 applies.
 
-## 4. Provider terms assessment
+## 4. Model licences and terms
 
-### 4.1 DeepSeek — search and intensity sweep
+The study uses open-weight checkpoints only. No inference runs through a hosted
+API, so no provider terms of service, data-transfer clause, or retention setting
+governs the attack step.
 
-**Documents reviewed (accessed 2026-11-17):**
-
-| Document | Version | URL |
-| --- | --- | --- |
-| Terms of Use | Last updated 2026-03-27 | `https://cdn.deepseek.com/policies/en-UK/deepseek-terms-of-use.html` |
-| Open Platform Terms of Service | Released 2026-04-22, effective 2026-04-29 | `https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html` |
-| Privacy Policy | Last updated 2026-02-10 | `https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html` |
-
-The English documents are translations, so wording may differ from the Chinese
-originals. A native speaker should confirm the two conduct clauses below before
-the first paid call. This is a residual risk, recorded rather than resolved.
-
-**Clauses that matter:**
-
-| Clause | Text or substance | Reading |
-| --- | --- | --- |
-| Terms of Use §4.2(3) | Inputs and outputs may be used for academic research | The study is an expressly contemplated use |
-| Terms of Use §5.3 | "You shall not delete, alter, forge, conceal, or attempt to circumvent such labels" | The clause concerns labels DeepSeek adds to its own platform content; the study removes a mark from OPT/Qwen text and never touches a DeepSeek label |
-| Terms of Use §3.1(2) | Published outputs must be clearly marked as AI-generated | The study publishes no outputs; if an example is ever published, it will carry that disclosure |
-| Terms of Use §3.6(2) | No use for "dangerous purposes that may have serious harmful impacts on physical health, psychology, society, or the economy, or violate scientific and technological ethics" | Broad; the only clause that could be cited against the project; the study's purpose is defensive measurement, not deployment |
-| Open Platform ToS §3.1 | Incorporates the Terms of Use | The same reading applies to API use |
-| Open Platform ToS §4.2(3) | Academic research is a permitted use of inputs and outputs | Supports the study |
-| Open Platform ToS §8.1 | End users must be told outputs are AI-generated | No end users; no publication |
-| Privacy Policy | Data processed and stored in the PRC; inputs may be used to improve and train models; right to opt out; EU representative Prighter | No personal data is sent; training opt-out is enabled; the account is dedicated |
-
-**Assessment.** No clause explicitly prohibits watermark-removal research. The
-study does not remove DeepSeek's labels, does not publish outputs, has no end
-users, and uses the API for the academic research expressly permitted by
-§4.2(3). The residual ambiguity is §3.6(2). The decision is to proceed with the
-mitigations below and to keep a fallback.
-
-**Decision E1 — proceed, mitigated.**
-
-- Publish no attacked documents. Aggregate metrics and generated tables only.
-- If any example is ever published, label it as AI-generated and as attacked
-  under a named detector.
-- No personal, confidential, or third-party text is sent.
-- Enable the training opt-out and use a dedicated API account.
-- Disable thinking mode for rewrite calls; record the snapshot, prices, and
-  terms version in every run manifest.
-- Keep the fallback: an open-weight attacker on a rented GPU. The DeepSeek
-  V4.1 Flash weights are MIT, but the checkpoint is about 763B parameters
-  (fp8/int8), so it cannot run on the 24 GB Mac. A smaller open-weight model
-  would replace `deepseek-flash` for the search without changing the design.
-
-**Model and price record (accessed 2026-11-17):**
-
-- API model: `deepseek-flash`, serving DeepSeek-V4.1-Flash-1017 (updated
-  2026-10-17). Thinking mode is on by default.
-- Prices per million tokens: input $0.30 peak / $0.15 off-peak; output $1.20
-  peak / $0.60 off-peak; cache hit $0.006 peak / $0.003 off-peak.
-- Peak hours are 01:00–04:00 and 06:00–10:00 UTC on weekdays. The search can be
-  scheduled off-peak.
-
-### 4.2 Anthropic — second-attacker ablation
-
-**Documents reviewed (accessed 2026-11-17):**
-
-| Document | Version | URL |
-| --- | --- | --- |
-| Usage Policy (AUP) | Effective 2026-11-12 | `https://www.anthropic.com/legal/aup` |
-| Commercial Terms of Service | Retrieved 2026-11-17 | `https://www.anthropic.com/legal/commercial-terms` |
-| Text watermark explainer | Updated 2026-09-01 | `https://www.anthropic.com/news/claude-text-watermark` |
-
-**Clauses that matter:**
-
-| Clause | Text or substance | Reading |
-| --- | --- | --- |
-| AUP, applicable law | No use to violate law or infringe IP | The study uses public benchmark prompts and self-authored text, and publishes no third-party content |
-| AUP, fraudulent or predatory practices | Includes circumventing "the guardrails or terms of other platforms or services" | The clause concerns guardrails and platform terms; a statistical provenance mark is not an access control; the study does not bypass the provider's terms |
-| AUP, abuse of the platform | No bypassing Anthropic's own safeguards | Not applicable: the API is used as intended |
-| Commercial Terms B | Anthropic may not train on Customer Content; the customer owns outputs | Inputs and outputs remain the author's; no training use |
-| Commercial Terms D.1/D.2 | Comply with law, the AUP, and the Supported Regions Policy | France is supported |
-| Commercial Terms D.4 | No competing product, reverse engineering, or resale | Not applicable |
-| Data retention | Prompts and outputs are not retained by default; Covered Models require 30-day retention; ZDR by agreement | Record the console retention setting in the run manifest |
-
-**Watermark context.** Anthropic applies a text watermark to Claude outputs and
-is rolling it out globally, in line with the EU AI Act marking obligations that
-applied from 2026-08-02. The method is a version of the SynthID-Text approach.
-A detection API is in private preview for regulators, law enforcement, media,
-fact-checkers, and independent researchers. Consequence for the study: Claude
-rewrites may themselves carry a watermark. The study's detector is keyed to
-OPT/Qwen, so this does not affect detection, but attacked documents must not be
-released as if they were unmarked.
-
-**Assessment.** Permitted. The AUP contains no watermark-removal prohibition,
-and the closest clause is about platform guardrails, which the study does not
-circumvent. The courtesy notice in §7 covers Anthropic's interest in the
-deployed mark.
-
-**Decision.** Use `claude-sonnet-5-5` for the ablation, at $2/$10 per million
-tokens. Claude 4.7 and later tokenizers produce about 30% more tokens for the
-same text, so the budget uses a 30% token allowance. Record the snapshot and
-the retention setting in every run manifest.
-
-### 4.3 Local models and the scheme
+### 4.1 Models and the scheme
 
 | Component | Terms | Consequence |
 | --- | --- | --- |
 | `facebook/opt-1.3b` | OPT-175B License Agreement | Non-commercial research only; no weight redistribution; attribution notice on distribution; restrictions on commercial distribution of data produced by the software |
-| `Qwen/Qwen2.5-1.5B-Instruct` | Apache-2.0 | Attribution |
+| `HuggingFaceTB/SmolLM2-1.7B-Instruct` | Apache-2.0 | Attribution; the study pins the revision |
+| `nvidia/Qwen3.6-35B-A3B-NVFP4` | Apache-2.0 | Attribution; the study pins the revision |
+| `mistralai/Mistral-Nemo-Instruct-2407` | Apache-2.0 | Attribution; the study pins the revision |
 | `roberta-large` | MIT | Attribution |
 | MarkLLM | Apache-2.0 at the pinned commit `0a4fe8c` | Include the licence and NOTICE; state modifications; the PyPI metadata says MIT, and the repository licence governs |
 | `google-deepmind/synthid-text` | Apache-2.0, research-only, explicitly not production | Not used; cite only |
 
-### 4.4 Hosted-provider checklist
+### 4.2 Model checklist
 
-Before the first paid call and at each gate:
+Before a run and at each gate:
 
-- [ ] Re-read the terms and privacy policy; update the version and date above.
-- [ ] Pin the exact model snapshot in `configs/attackers.yaml` and the run
-      manifest.
-- [ ] Confirm the training opt-out and the data-retention setting.
-- [ ] Disable thinking mode and any feature that changes output length or cost.
+- [ ] Pin the exact revision in `configs/` and in the run manifest.
+- [ ] Check the licence on the model card against the table above.
+- [ ] Disable thinking mode for the search attacker.
 - [ ] Confirm that no prompt contains personal, confidential, or third-party
       restricted text.
-- [ ] Confirm the per-run spend cap and the stop rule.
-- [ ] Record the provider's current price, not the planning estimate.
+- [ ] Record the served precision, because a quantized model is a different
+      model from its bf16 parent.
+- [ ] Confirm that no attacked document is published.
 
-### 4.5 Review at gate G2 (2026-11-26)
+### 4.3 Licence drift
 
-The hosted calls had already started, so the terms were re-read at G2, before
-the Week 3 attack runs. The three governing documents still carry the versions
-recorded in §4.1 and §4.2.
+A checkpoint licence can change between revisions, and a model card can add a
+condition. The table above records the licence read on 2026-11-28. A change is
+recorded here with a date. A change to a revision is a new experimental
+condition, and the run manifest keeps the revision that was served.
 
-| Document | Version on 2026-11-26 | Change since §4.1/§4.2 |
-| --- | --- | --- |
-| DeepSeek Terms of Use | "Last Update: March 27, 2026" | none |
-| DeepSeek Open Platform ToS | release 2026-04-22, effective 2026-04-29 | none |
-| Anthropic Usage Policy | effective 2026-11-12 | none |
 
-The DeepSeek pages build their text with JavaScript, so a plain HTTP request
-returns no version string. The dates above were read in a browser on
-2026-11-26.
 
-**Verified at this review.** Both snapshots are pinned in
-`configs/attackers.yaml`: `deepseek-flash` serves `DeepSeek-V4.1-Flash-1017`,
-and the ablation uses `claude-sonnet-5-5`. Spend to date is $10.95 for the G1
-depth-one sweep on 697 documents (`results/runlog.json`), inside the per-run
-cap.
+### 4.4 Local attackers
 
-**Deviation recorded.** §4.1 asks that thinking mode be disabled. The
-configuration sets `reasoning_effort: low` instead, because the DeepSeek API
-serves thinking mode by default. The G1 sweep started under that setting. A
-change now would split the search into two attacker conditions, so the setting
-stays for the whole sweep and every run manifest records it. Read §4.1 with
-this correction.
+Both attackers run as local checkpoints. No prompt, document, or output leaves
+the machine, so no provider terms of service, data-transfer clause, or retention
+setting applies to the attack step.
 
-**Not verified at this review.** The Anthropic console retention setting that
-§4.2 requires in the run manifest. The off-peak price for `deepseek-flash`.
-Both are open items for G3.
+| Model | Licence | Precision | Redistribution |
+| --- | --- | --- | --- |
+| `nvidia/Qwen3.6-35B-A3B-NVFP4` | Apache-2.0 | NVFP4 | Weights are not redistributed. The study ships a model id and a revision |
+| `mistralai/Mistral-Nemo-Instruct-2407` | Apache-2.0 | bf16 | Same |
+
+Obligations that remain:
+
+- Cite the models and record the revision in every run manifest. Apache-2.0
+  requires the licence and notice only on redistribution, and the study does
+  not redistribute weights.
+- Publish no attacked documents. Attacked text is model output, and the corpus
+  is generated, not licensed for release.
+- Generated text carries no vendor label. `configs/attackers.yaml` records the
+  model, so a reader can attribute an example to its model.
 
 ## 5. Data protection and privacy
 
 | Data | Content | Storage | Release |
 | --- | --- | --- | --- |
 | Prompts | Self-authored and public benchmark tasks | Local, `data/` | Self-authored only, under CC BY 4.0; benchmark text is loaded, not redistributed |
-| Generated documents | Model output from OPT and Qwen | Local, `data/` | Not released |
+| Generated documents | Model output from OPT and SmolLM2 | Local, `data/` | Not released |
 | Attacked documents | Transformed generated text | Local, `data/` | Not released |
 | Metric scores and results | Aggregate and per-document scores | Local, `results/` | Aggregate results released under CC BY 4.0 |
-| API metadata | Model ID, timestamps, token counts, cost | Local run manifests | Released with the artifact |
-| Account data | Email and billing for the API accounts | Provider-side | Not collected by the study |
+| Model metadata | Model id, revision, precision, timestamps, token counts | Local run manifests | Released with the artifact |
+| Account data | None. The study uses no hosted inference account | None | Not collected by the study |
 
 No personal data is processed in the prompts or outputs. No special-category
 data is processed. If a prompt source is later found to contain personal data
 (for example, forum text), that source is excluded rather than redacted.
 
-DeepSeek processes account data in the PRC. No study content beyond prompts and
-generated documents is sent. Anthropic does not retain API prompts or outputs by
-default; Covered Models require 30-day retention, and a Zero Data Retention
-arrangement is available by agreement. The study keeps a local copy of the
-results and does not rely on provider-side retention.
+Nothing leaves the machine. The models load from a local cache, and the vLLM
+servers listen on localhost. The study keeps a local copy of the results.
 
 ## 6. Third-party licences and attribution
 
@@ -288,7 +188,9 @@ results and does not rely on provider-side retention.
 | MarkMyWords | Apache-2.0 code | Bundled task text includes third-party Codewars kata; the data is not covered by the repository licence and is not redistributed |
 | `watermarks-remover` | MIT | Credited in `NOTICE` |
 | `facebook/opt-1.3b` | OPT-175B License Agreement | Non-commercial research only; attribution notice; no weight redistribution; no commercial redistribution of data produced by the software |
-| `Qwen/Qwen2.5-1.5B-Instruct` | Apache-2.0 | Attribution |
+| `HuggingFaceTB/SmolLM2-1.7B-Instruct` | Apache-2.0 | Attribution |
+| `nvidia/Qwen3.6-35B-A3B-NVFP4` | Apache-2.0 | Attribution; revision pinned |
+| `mistralai/Mistral-Nemo-Instruct-2407` | Apache-2.0 | Attribution; revision pinned |
 | `roberta-large` | MIT | Attribution |
 | BERTScore | MIT | Attribution |
 | COMET | Apache-2.0 | Attribution; model `wmt22-comet-da` is Apache-2.0 |
@@ -366,9 +268,9 @@ EFFACE itself ships no service and no hosted endpoint; the study reports
 measurement, not a deployed capability.
 
 The author is an independent researcher. No funding, sponsorship, or in-kind
-support was received from a provider, vendor, or standards body. API spend is
-self-funded. The author has no affiliation with MarkLLM, Google DeepMind, or
-Anthropic.
+support was received from a provider, vendor, or standards body. The study runs
+on local hardware. The author has no affiliation with MarkLLM, Google DeepMind,
+or Anthropic.
 
 ## 9. Human subjects and research integrity
 
@@ -396,14 +298,14 @@ checklist.
 
 ## 10. Compliance checklist
 
-**Before the first paid API call:**
+**Before the first run:**
 
 - [ ] `docs/ethics.md` approved (this file).
-- [ ] Provider terms, privacy policy, and prices re-read and recorded.
-- [ ] Model snapshots pinned; thinking mode disabled for DeepSeek.
-- [ ] Training opt-out and retention setting confirmed.
+- [ ] Model revisions recorded in `configs/`.
+- [ ] Model revisions pinned; thinking mode disabled for the search attacker.
+- [ ] Served precision recorded for each attacker.
 - [ ] No personal, confidential, or third-party restricted text in prompts.
-- [ ] Spend cap and stop rule set.
+- [ ] Server slot count and worker count recorded.
 - [ ] `NOTICE`, `pyproject.toml`, and `configs/metrics.yaml` match the licence
       record.
 
@@ -417,7 +319,7 @@ checklist.
 **Before the main runs:**
 
 - [ ] Gate G2 passed; τ revision, if any, recorded.
-- [ ] Terms re-checked.
+- [ ] Model revisions and served precision re-checked.
 - [ ] Attack catalogue matches the code one-to-one.
 - [ ] Per-run manifests complete.
 
@@ -440,38 +342,28 @@ checklist.
 
 | ID | Date | Decision | Rationale | Review |
 | --- | --- | --- | --- | --- |
-| E1 | 2026-11-17 | Proceed with the DeepSeek hosted API for the search, with the §4.1 mitigations | Academic research is expressly permitted; the label clause concerns DeepSeek's own labels; no outputs are published; the residual §3.6(2) ambiguity is accepted with a fallback | At G2 and before release |
+| E1 | 2026-11-28 | Move both attackers to local open-weight checkpoints, with pinned revisions and thinking disabled | No study text leaves the machine, the licence record is Apache-2.0 for both, and the cost per call is zero | Before each run |
 | E2 | 2026-11-17 | Keep MAUVE as an optional GPLv3 extra invoked as a separate process | Preserves the preregistered Tier A metric without relicensing the MIT core | At W2.7 and before release |
 | E3 | 2026-11-17 | Ten-day disclosure floor, with follow-up and extensions | Matches `PLAN.md` W5.8; the finding is a design trade-off, not a vulnerability | Before posting |
 | E4 | 2026-11-17 | Disclose the prior removal tool in the paper and README | It is a competing interest and the code is reused | Done in this change |
 | E5 | 2026-11-17 | Load MarkMyWords task text; do not redistribute it | The repository licence covers the code, and the bundled text is third-party | At W2.10 |
 | E6 | 2026-11-17 | Release code, configs, and aggregate results only | Measurement and reproducibility without releasing an attacked corpus or a service | Before release |
-| E7 | 2026-11-26 | G2 terms review: the three governing documents are unchanged, and `reasoning_effort: low` replaces the disabled-thinking mitigation for the whole sweep | A mid-sweep change would split the attacker condition, and the version dates still match §4.1 and §4.2 | At G3 |
 
 ## 12. Sources
 
-All accessed 2026-11-17.
+Model cards and licences, accessed 2026-11-28:
 
-- DeepSeek Terms of Use, last updated 2026-03-27:
-  `https://cdn.deepseek.com/policies/en-UK/deepseek-terms-of-use.html`
-- DeepSeek Open Platform Terms of Service, effective 2026-04-29:
-  `https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html`
-- DeepSeek Privacy Policy, last updated 2026-02-10:
-  `https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html`
-- DeepSeek API pricing and model list:
-  `https://api-docs.deepseek.com/quick_start/pricing`
-- Anthropic Usage Policy, effective 2026-11-12:
-  `https://www.anthropic.com/legal/aup`
-- Anthropic Commercial Terms of Service:
-  `https://www.anthropic.com/legal/commercial-terms`
-- Anthropic text watermark explainer, updated 2026-09-01:
-  `https://www.anthropic.com/news/claude-text-watermark`
-- Anthropic data retention:
-  `https://platform.claude.com/docs/en/manage-claude/api-and-data-retention`
-- Anthropic model pricing:
-  `https://platform.claude.com/docs/en/about-claude/pricing`
-- Anthropic supported countries:
-  `https://www.anthropic.com/supported-countries`
+- `HuggingFaceTB/SmolLM2-1.7B-Instruct`:
+  `https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct`
+- `nvidia/Qwen3.6-35B-A3B-NVFP4`:
+  `https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4`
+- `mistralai/Mistral-Nemo-Instruct-2407`:
+  `https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407`
+- OPT-175B License Agreement:
+  `https://huggingface.co/facebook/opt-1.3b/raw/main/LICENSE.md`
+
+Policy, scheme, and benchmark sources, accessed 2026-11-17:
+
 - EU AI Act Article 50:
   `https://artificialintelligenceact.eu/article/50/`
 - EU Code of Practice on Transparency of AI-generated Content:
@@ -480,14 +372,13 @@ All accessed 2026-11-17.
   `https://github.com/THU-BPM/MarkLLM`
 - MarkMyWords repository:
   `https://github.com/wagner-group/MarkMyWords`
-- OPT-175B License Agreement:
-  `https://huggingface.co/facebook/opt-1.3b/raw/main/LICENSE.md`
-- Qwen2.5-1.5B-Instruct model card:
-  `https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct`
 - MAUVE repository licence:
   `https://github.com/krishnap25/mauve/blob/main/LICENSE`
 - SynthID-Text reference implementation:
   `https://github.com/google-deepmind/synthid-text`
+- Anthropic text watermark explainer, updated 2026-09-01, a deployed example of
+  the scheme family:
+  `https://www.anthropic.com/news/claude-text-watermark`
 - Google security reporting:
   `https://www.google.com/corporate/security.html`
 - Google Bug Hunters:

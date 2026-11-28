@@ -52,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--tactic", default=None)
             command.add_argument("--strategy", default=None, help="tactic@intensity,...")
             command.add_argument("--intensity", type=float, default=None)
-            command.add_argument("--attacker", default="deepseek_flash")
+            command.add_argument("--attacker", default=None)
             command.add_argument("--seed", type=int, default=0)
             command.add_argument("--cache-dir", default="results/cache")
             command.add_argument(
@@ -254,6 +254,7 @@ def _build_chat(attacker: str):
         model=config["model"],
         temperature=float(config.get("temperature", 0.9)),
         reasoning_effort=config.get("reasoning_effort"),
+        extra_body=config.get("extra_body"),
     )
 
 
@@ -272,8 +273,12 @@ def _build_attack(args: argparse.Namespace, *, chat=None):
 def _attack(args: argparse.Namespace) -> int:
     from efface.attacks import get
     from efface.chains import ChainExecutor, DiskCache
+    from efface.config import load, search_attacker
     from efface.search.strategy import parse_strategy
     from efface.watermark import read_jsonl, write_jsonl
+
+    args.attacker = args.attacker or search_attacker()
+    config = load("configs/attackers.yaml")["attackers"][args.attacker]
 
     if not args.input:
         print("attack needs --input", file=sys.stderr)
@@ -303,6 +308,7 @@ def _attack(args: argparse.Namespace) -> int:
         lambda name: _build_attack(argparse.Namespace(**{**vars(args), "tactic": name})),
         cache=DiskCache(args.cache_dir),
         seed=args.seed,
+        namespace=f"{config['model']}@{config.get('snapshot', 'unpinned')}",
     )
 
     def one(record: dict) -> dict:

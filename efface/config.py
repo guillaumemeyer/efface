@@ -35,6 +35,24 @@ def digest(path: str | Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def attacker_manifest(attacker_id: str, entry: dict[str, Any]) -> dict[str, Any]:
+    """The attacker fields every run summary must record."""
+    return {
+        "id": attacker_id,
+        "model": entry["model"],
+        "snapshot": entry.get("snapshot"),
+        "precision": entry.get("precision"),
+        "temperature": float(entry.get("temperature", 0.9)),
+        "extra_body": entry.get("extra_body"),
+    }
+
+
+def search_attacker(directory: str | Path = "configs") -> str:
+    """The attacker id the search roles point at."""
+    roles = load(Path(directory) / "attackers.yaml")["roles"]
+    return str(roles["paraphrase"])
+
+
 def load_all(directory: str | Path) -> dict[str, dict[str, Any]]:
     config_dir = Path(directory)
     return {path.stem: load(path) for path in sorted(config_dir.glob("*.yaml"))}

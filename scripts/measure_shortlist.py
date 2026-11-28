@@ -20,7 +20,7 @@ from efface.attacks import build, needs_model
 from efface.attacks.client import OpenAICompatibleChat
 from efface.attacks.mlm import RobertaFiller
 from efface.chains import ChainExecutor, DiskCache
-from efface.config import load
+from efface.config import attacker_manifest, load, search_attacker
 from efface.detect import MarkLLMDetector, NullModel
 from efface.evaluate.preservation import BertScore, Comet
 from efface.search.runner import CorpusScorer, Document
@@ -56,7 +56,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--metric-device", default="mps")
     parser.add_argument("--comet-gpus", type=int, default=1)
     parser.add_argument("--min-tokens", type=int, default=150)
-    parser.add_argument("--attacker", default="deepseek_flash")
+    parser.add_argument("--attacker", default=search_attacker())
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--cache-dir", default=None)
     return parser.parse_args()
@@ -121,6 +121,7 @@ def main() -> int:
         model=attacker["model"],
         temperature=float(attacker.get("temperature", 0.9)),
         reasoning_effort=attacker.get("reasoning_effort"),
+        extra_body=attacker.get("extra_body"),
     )
     tactic_settings = load("configs/tactics.yaml").get("tactics", {})
     filler = RobertaFiller()
@@ -135,8 +136,9 @@ def main() -> int:
 
     executor = ChainExecutor(
         make_attack,
-        cache=DiskCache(args.cache_dir or f"results/cache-{args.row}"),
+        cache=DiskCache(args.cache_dir or f"results/cache-{args.row}-{args.attacker}"),
         seed=args.seed,
+        namespace=f"{attacker['model']}@{attacker.get('snapshot', 'unpinned')}",
     )
     pricing = attacker["pricing_usd_per_mtok"]
     scorer = CorpusScorer(
@@ -191,7 +193,12 @@ def main() -> int:
                 "n_documents": measurement.n_documents,
             }
         )
-    report = {"row": args.row, "n_documents": len(documents), "chains": rows}
+    report = {
+        "row": args.row,
+        "attacker": attacker_manifest(args.attacker, attacker),
+        "n_documents": len(documents),
+        "chains": rows,
+    }
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     header = (

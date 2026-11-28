@@ -61,11 +61,13 @@ class ChainExecutor:
         cache: Cache | None = None,
         seed: int = 0,
         max_depth: int = 3,
+        namespace: str = "",
     ) -> None:
         self.build_attack = build_attack
         self.cache = cache or MemoryCache()
         self.seed = seed
         self.max_depth = max_depth
+        self.namespace = namespace
         self._attacks: dict[str, Any] = {}
         self._build_lock = threading.Lock()
 
@@ -87,6 +89,7 @@ class ChainExecutor:
             seed=self.seed,
             source_digest=digest,
             prefix=strategy_slug(prefix),
+            namespace=self.namespace,
         )
 
     def run(self, text: str, steps: Sequence[Step], *, doc_id: str = "") -> ChainResult:

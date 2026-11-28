@@ -28,7 +28,7 @@ from efface.attacks import build, needs_model
 from efface.attacks.client import OpenAICompatibleChat, PaymentRequiredError
 from efface.attacks.mlm import RobertaFiller
 from efface.chains import ChainExecutor, DiskCache
-from efface.config import load
+from efface.config import attacker_manifest, load, search_attacker
 from efface.detect import MarkLLMDetector, NullModel
 from efface.evaluate.preservation import BertScore, Comet
 from efface.search import SearchEngine, load_settings, write_log
@@ -96,7 +96,7 @@ def parse_args() -> argparse.Namespace:
         help="measure the unicode_scrub control row before the search",
     )
     parser.add_argument("--max-cost-usd", type=float, default=None)
-    parser.add_argument("--attacker", default="deepseek_flash")
+    parser.add_argument("--attacker", default=search_attacker())
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--cache-dir", default=None)
     return parser.parse_args()
@@ -217,6 +217,7 @@ def main() -> int:
         model=attacker["model"],
         temperature=float(attacker.get("temperature", 0.9)),
         reasoning_effort=attacker.get("reasoning_effort"),
+        extra_body=attacker.get("extra_body"),
     )
     tactic_settings = load(args.tactics_config).get("tactics", {})
     filler = RobertaFiller()
@@ -231,8 +232,9 @@ def main() -> int:
 
     executor = ChainExecutor(
         make_attack,
-        cache=DiskCache(args.cache_dir or f"results/cache-{args.row}"),
+        cache=DiskCache(args.cache_dir or f"results/cache-{args.row}-{args.attacker}"),
         seed=args.seed,
+        namespace=f"{attacker['model']}@{attacker.get('snapshot', 'unpinned')}",
     )
     pricing = attacker["pricing_usd_per_mtok"]
     scorer = CorpusScorer(
@@ -304,6 +306,7 @@ def main() -> int:
     summary = engine.summary() if result is None else result.summary()
     summary["stop_reason"] = stop
     summary["estimated_cost_usd"] = round(scorer.spent_usd, 4)
+    summary["attacker"] = attacker_manifest(args.attacker, attacker)
     Path(summary_path).parent.mkdir(parents=True, exist_ok=True)
     Path(summary_path).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     recommended = summary.get("recommended")

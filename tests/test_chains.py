@@ -108,8 +108,24 @@ def test_cache_key_depends_on_every_component():
         ("seed", 1),
         ("source_digest", text_digest("u")),
         ("prefix", "b"),
+        ("namespace", "qwen"),
     ]:
         assert cache_key(**{**base, field: value}) != cache_key(**base)
+
+
+def test_different_attacker_namespace_does_not_reuse():
+    counter = {}
+    steps = parse_strategy("typo_noise@0.02")
+    text = "The council approved the transit plan."
+    cache = MemoryCache()
+    ChainExecutor(factory(counter), cache=cache, namespace="attacker-a").run(
+        text, steps, doc_id="d"
+    )
+    second = ChainExecutor(
+        factory(counter), cache=cache, namespace="qwen3.6-35b-a3b"
+    ).run(text, steps, doc_id="d")
+    assert second.resumed_at == 0
+    assert counter["typo_noise"] == 2
 
 
 def test_concurrent_documents_share_one_tactic_instance_and_keep_results():

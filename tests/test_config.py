@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from efface.config import digest, load, load_all
+from efface.config import attacker_manifest, digest, load, load_all
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 
@@ -26,12 +26,39 @@ def test_digest_is_stable():
 
 def test_attacker_roles_and_ablation():
     attackers = load(CONFIG_DIR / "attackers.yaml")
-    assert set(attackers["attackers"]) == {"deepseek_flash", "sonnet"}
-    assert attackers["roles"]["paraphrase"] == "deepseek_flash"
-    assert attackers["roles"]["translation"] == "deepseek_flash"
+    assert set(attackers["attackers"]) == {"qwen36_a3b", "mistral_nemo"}
+    for role in ("paraphrase", "translation", "synonyms", "regeneration"):
+        assert attackers["roles"][role] in attackers["attackers"]
     assert attackers["roles"]["infill"]["local"] is True
-    assert attackers["ablation"]["attacker"] == "sonnet"
+    assert attackers["ablation"]["attacker"] in attackers["attackers"]
+    assert attackers["ablation"]["attacker"] != attackers["roles"]["paraphrase"]
     assert attackers["ablation"]["top_chains"] == 5
+
+
+def test_search_attacker_is_pinned_and_disables_thinking():
+    attackers = load(CONFIG_DIR / "attackers.yaml")
+    entry = attackers["attackers"]["qwen36_a3b"]
+    assert entry["model"] == "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    assert len(entry["snapshot"]) == 40
+    assert entry["extra_body"]["chat_template_kwargs"]["enable_thinking"] is False
+    assert set(entry["pricing_usd_per_mtok"]) >= {"input", "output"}
+
+
+def test_ablation_attacker_is_a_different_family():
+    attackers = load(CONFIG_DIR / "attackers.yaml")
+    search = attackers["attackers"][attackers["roles"]["paraphrase"]]
+    ablation = attackers["attackers"][attackers["ablation"]["attacker"]]
+    assert ablation["family"] != search["family"]
+
+
+def test_attacker_manifest_records_the_pin():
+    entry = load(CONFIG_DIR / "attackers.yaml")["attackers"]["qwen36_a3b"]
+    manifest = attacker_manifest("qwen36_a3b", entry)
+    assert manifest["id"] == "qwen36_a3b"
+    assert manifest["model"] == entry["model"]
+    assert manifest["snapshot"] == entry["snapshot"]
+    assert manifest["precision"] == "nvfp4"
+    assert manifest["extra_body"]["chat_template_kwargs"] == {"enable_thinking": False}
 
 
 def test_non_mapping_is_rejected(tmp_path):

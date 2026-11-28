@@ -11,12 +11,30 @@ from efface.attacks.model import (
     CrosslingualGeneration,
     SynonymSubstitution,
 )
+from efface.attacks.prompts import PROMPTS
 from efface.search.strategy import REMOVAL_TACTICS
 
 SAMPLE = (
     "In order to reduce costs, the city will utilize a new transit plan. "
     "It is important to note that the vote passed 7 to 4."
 )
+
+
+def test_rewrite_prompts_forbid_preamble_and_options():
+    for name in (
+        "instruction_paraphrase",
+        "discourse_paraphrase",
+        "document_rewrite",
+        "regeneration",
+        "rewrite_in_pivot",
+    ):
+        rendered = PROMPTS[name].format(
+            text=SAMPLE,
+            language="French",
+            intensity="Change roughly 70% of the wording.",
+        )
+        assert "Do not add a preamble" in rendered
+        assert rendered.rstrip().endswith(SAMPLE)
 
 
 class FakeChat:

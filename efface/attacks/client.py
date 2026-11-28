@@ -13,10 +13,15 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from typing import Any
 
 
 class PaymentRequiredError(RuntimeError):
     """The provider account cannot pay for more calls (HTTP 402)."""
+
+
+class EmptyCompletionError(RuntimeError):
+    """The provider returned no text. Thinking mode is the usual cause."""
 
 
 @dataclass
@@ -28,6 +33,7 @@ class OpenAICompatibleChat:
     timeout: float = 120.0
     system: str | None = None
     reasoning_effort: str | None = None
+    extra_body: dict[str, Any] | None = None
     retries: int = 5
 
     def __post_init__(self) -> None:
@@ -48,12 +54,17 @@ class OpenAICompatibleChat:
         if self.system:
             messages.append({"role": "system", "content": self.system})
         messages.append({"role": "user", "content": prompt})
-        payload = {
+        payload: dict[str, Any] = {
             "model": self.model,
             "messages": messages,
             "temperature": self.temperature,
             "seed": seed,
         }
+        if self.extra_body:
+            for reserved in ("model", "messages"):
+                if reserved in self.extra_body:
+                    raise ValueError(f"extra_body must not set {reserved!r}")
+            payload.update(self.extra_body)
         if self.reasoning_effort:
             payload["reasoning_effort"] = self.reasoning_effort
         body = json.dumps(payload).encode("utf-8")
@@ -71,8 +82,15 @@ class OpenAICompatibleChat:
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
                     data = json.loads(response.read().decode("utf-8"))
-                content = data["choices"][0]["message"]["content"]
+                message = data["choices"][0]["message"]
+                content = message.get("content")
                 if not content or not content.strip():
+                    if message.get("reasoning_content"):
+                        raise EmptyCompletionError(
+                            "empty completion: the provider returned"
+                            " reasoning_content only. Disable thinking mode"
+                            " with extra_body."
+                        )
                     raise ValueError("empty completion")
                 return content
             except urllib.error.HTTPError as error:

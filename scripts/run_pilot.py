@@ -5,11 +5,11 @@ Measures what G2 needs: wall time per attack, API tokens and cost per document,
 removal under the fitted null, and the preservation composite with its reported
 columns. Writes per-document JSONL and `results/pilot/report.md`.
 
-The attacker is DeepSeek Flash. Only the tactics named on the command line are
-applied, so a pilot run stays inside a few dollars.
+The attacker is set in `configs/attackers.yaml`. Only the tactics named on the
+command line are applied, so a pilot run stays short.
 
 Usage:
-    DEEPSEEK_BASE_URL=https://api.deepseek.com python scripts/run_pilot.py \
+    QWEN_BASE_URL=http://localhost:8000/v1 QWEN_API_KEY=local python scripts/run_pilot.py \
       --corpus results/detection/corpus-g1.jsonl --documents 20
 """
 
@@ -25,7 +25,7 @@ from typing import Any
 from efface.attacks import build, needs_model
 from efface.attacks.client import OpenAICompatibleChat
 from efface.attacks.mlm import RobertaFiller
-from efface.config import load
+from efface.config import load, search_attacker
 from efface.evaluate import is_removed
 from efface.evaluate.preservation import BertScore, Comet, composite, length_ratio
 from efface.watermark import read_jsonl, write_jsonl
@@ -55,7 +55,7 @@ def parse_args() -> argparse.Namespace:
         "--tactics",
         default="instruction_paraphrase,backtranslate_single,typo_noise",
     )
-    parser.add_argument("--attacker", default="deepseek_flash")
+    parser.add_argument("--attacker", default=search_attacker())
     parser.add_argument("--null", default="results/detection/null-g1.json")
     parser.add_argument("--out-dir", default="results/pilot")
     parser.add_argument("--seed", type=int, default=0)
@@ -102,6 +102,7 @@ def build_chat(attacker: str) -> OpenAICompatibleChat:
         model=config["model"],
         temperature=float(config.get("temperature", 0.9)),
         reasoning_effort=config.get("reasoning_effort"),
+        extra_body=config.get("extra_body"),
     )
 
 

@@ -21,13 +21,22 @@ class Cache(Protocol):
     def put(self, key: str, text: str) -> None: ...
 
 
-def cache_key(*, doc_id: str, seed: int, source_digest: str, prefix: str) -> str:
-    """Key for one (document, seed, prefix) triple.
+def cache_key(
+    *,
+    doc_id: str,
+    seed: int,
+    source_digest: str,
+    prefix: str,
+    namespace: str = "",
+) -> str:
+    """Key for one (attacker, document, seed, prefix) tuple.
 
+    ``namespace`` separates attackers. Without it, a rerun under a new model
+    silently reuses the old model's text.
     ``source_digest`` keeps two different source texts with the same id apart;
     ``doc_id`` namespaces records that share a source.
     """
-    material = f"{doc_id}\x1f{seed}\x1f{source_digest}\x1f{prefix}"
+    material = f"{namespace}\x1f{doc_id}\x1f{seed}\x1f{source_digest}\x1f{prefix}"
     return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
 

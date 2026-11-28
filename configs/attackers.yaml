@@ -1,57 +1,69 @@
 # Attacker models.
 #
-# One attacker is used per chain. The search uses a low-cost model; the
-# top chains are re-run end to end with a stronger model to test whether the
-# ranking transfers. Mixing models inside a chain would confound the result.
+# One attacker is used per chain. The search uses a local open-weight model; the
+# top chains are re-run end to end with a second local model to test whether the
+# ranking transfers across attacker capability. Mixing models inside a chain
+# would confound the result.
 #
-# Model snapshots and list prices were checked on 2026-11-17. Re-check at W2.1
-# and record the exact snapshot and terms version in every run manifest.
+# Both attackers run in vLLM on one GB10. They cost nothing per call, so the API
+# cap in configs/search.yaml does not bind. The price fields stay at zero so the
+# cost accounting records the real spend.
+#
+# Snapshots were pinned on 2026-11-28 from the Hugging Face API. Record the
+# served revision in every run manifest. See docs/models.md.
+
 attackers:
-  deepseek_flash:
-    family: deepseek
+  qwen36_a3b:
+    family: qwen
     provider:
       kind: openai-compatible
-      base_url_env: DEEPSEEK_BASE_URL
-      api_key_env: DEEPSEEK_API_KEY
-    model: deepseek-flash
-    snapshot: DeepSeek-V4.1-Flash-1017
-    reasoning_effort: low
+      base_url_env: QWEN_BASE_URL
+      api_key_env: QWEN_API_KEY
+    model: nvidia/Qwen3.6-35B-A3B-NVFP4
+    snapshot: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+    precision: nvfp4
     temperature: 0.9
+    # Qwen3 thinks by default. Thinking puts the answer in reasoning_content and
+    # leaves content empty, which the client treats as a failure.
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+      top_p: 0.8
     pricing_usd_per_mtok:
-      input: 0.30
-      output: 1.20
-      input_off_peak: 0.15
-      output_off_peak: 0.60
-      input_cache_hit: 0.006
-      output_cache_hit: 0.003
+      input: 0.0
+      output: 0.0
     pin_required: true
 
-  sonnet:
-    family: anthropic
+  mistral_nemo:
+    family: mistral
     provider:
-      kind: anthropic
-      base_url_env: ANTHROPIC_BASE_URL
-      api_key_env: ANTHROPIC_API_KEY
-    model: claude-sonnet-5-5
+      kind: openai-compatible
+      base_url_env: MISTRAL_BASE_URL
+      api_key_env: MISTRAL_API_KEY
+    model: mistralai/Mistral-Nemo-Instruct-2407
+    snapshot: 04d8a90549d23fc6bd7f642064003592df51e9b3
+    precision: bf16
     temperature: 0.9
+    # Nemo does not think. The French and German pivots need a multilingual
+    # model, and this one covers both.
     pricing_usd_per_mtok:
-      input: 2.00
-      output: 10.00
+      input: 0.0
+      output: 0.0
     pin_required: true
 
 # Role -> attacker mapping for the search sweep.
 roles:
-  paraphrase: deepseek_flash
-  translation: deepseek_flash
-  synonyms: deepseek_flash
-  regeneration: deepseek_flash
+  paraphrase: qwen36_a3b
+  translation: qwen36_a3b
+  synonyms: qwen36_a3b
+  regeneration: qwen36_a3b
   infill:
     local: true
     model: roberta-large
 
 # Second-attacker ablation. Runs after the search, on the held-out split.
 ablation:
-  attacker: sonnet
+  attacker: mistral_nemo
   top_chains: 5
   include_best_single: true
   include_control: true

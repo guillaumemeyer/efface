@@ -13,8 +13,10 @@ rows:
     keys: [3, 42, 1234]
     key_seed: 20261117
   g2:
-    model: Qwen/Qwen2.5-1.5B-Instruct
-    family: qwen
+    model: HuggingFaceTB/SmolLM2-1.7B-Instruct
+    # Pinned so the corpus can be rebuilt byte for byte.
+    revision: 31b70e2e869a7173562077fd711b654946d38674
+    family: smollm
     scheme: markllm-synthid
     max_new_tokens: 400
     min_new_tokens: 200

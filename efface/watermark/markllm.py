@@ -47,6 +47,15 @@ def derive_keys(
     ]
 
 
+def pick_device(*, cuda: bool, mps: bool) -> str:
+    """The first available accelerator, else the CPU."""
+    if cuda:
+        return "cuda"
+    if mps:
+        return "mps"
+    return "cpu"
+
+
 class Backend(Protocol):
     """Anything that can turn a prompt into watermarked text under a key."""
 
@@ -92,7 +101,10 @@ class MarkLLMBackend:
         from utils.transformers_config import TransformersConfig
         from watermark.synthid.synthid import SynthID, SynthIDConfig
 
-        self._device = self.device or ("mps" if torch.backends.mps.is_available() else "cpu")
+        self._device = self.device or pick_device(
+            cuda=torch.cuda.is_available(),
+            mps=torch.backends.mps.is_available(),
+        )
         self._tokenizer = AutoTokenizer.from_pretrained(self.model, revision=self.revision)
         model = AutoModelForCausalLM.from_pretrained(self.model, revision=self.revision)
         model.to(self._device)

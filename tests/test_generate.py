@@ -11,6 +11,7 @@ from efface.watermark import (
     requests_for_row,
     write_jsonl,
 )
+from efface.watermark.markllm import pick_device
 
 ROW = {
     "model": "facebook/opt-1.3b",
@@ -179,3 +180,9 @@ def test_batches_group_documents_by_key_and_record_the_batch_size():
     ]
     assert keys_by_batch == [{"3"}, {"42"}, {"1234"}]
     assert {record["manifest"]["batch_size"] for record in records} == {2}
+
+
+def test_pick_device_prefers_cuda_then_mps_then_cpu():
+    assert pick_device(cuda=True, mps=True) == "cuda"
+    assert pick_device(cuda=False, mps=True) == "mps"
+    assert pick_device(cuda=False, mps=False) == "cpu"

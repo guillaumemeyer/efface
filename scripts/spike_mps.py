@@ -47,7 +47,12 @@ def main() -> int:
     from utils.transformers_config import TransformersConfig
     from watermark.synthid.synthid import SynthID
 
-    device = args.device or ("mps" if torch.backends.mps.is_available() else "cpu")
+    from efface.watermark.markllm import pick_device
+
+    device = args.device or pick_device(
+        cuda=torch.cuda.is_available(),
+        mps=torch.backends.mps.is_available(),
+    )
 
     start = time.perf_counter()
     tokenizer = AutoTokenizer.from_pretrained(args.model)

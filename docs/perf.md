@@ -106,3 +106,47 @@ The G1 detection corpus (300 documents, batch 8) took 35 minutes, and the G2
 corpus took 65 minutes, both including model load. That is 7.0 and 13.0 seconds
 per document, matching the benchmark. The same corpora took 93 and about 150
 minutes when generated one document at a time.
+
+## GB10 run (2026-11-28)
+
+**Machine:** NVIDIA GB10, 128 GB unified memory, driver 580.173.02, CUDA 13.0.
+**Python:** 3.11.15. **torch:** 2.14.1+cu130. **transformers:** 4.57.6.
+**MarkLLM:** `0a4fe8c`.
+
+The wheel lists `sm_80` to `sm_120` and no `sm_121` entry. The GB10 reports
+compute capability 12.1 and runs the `sm_120` code through CUDA minor-version
+compatibility. A matmul and a full generation both ran on the GPU.
+
+| Model | Load (s) | Generate (s) | Tokens | Tokens/s | Detect (s) | Score |
+| --- | --- | --- | --- | --- | --- | --- |
+| `facebook/opt-1.3b` | 140.7 | 8.31 | 330 | 39.7 | 0.054 | 0.5554 |
+| `HuggingFaceTB/SmolLM2-1.7B-Instruct` | 156.9 | 2.21 | 32 | 14.5 | 0.031 | 0.5012 |
+
+The SmolLM2 row is not a throughput measure. `scripts/spike_mps.py` does not
+apply `min_new_tokens`, so the instruct model stopped at 32 tokens. The row
+settings force 200 tokens. With them, each document held 229 to 337 words. All
+six documents of the smoke sample stayed detected under their generating key.
+
+### Corpus
+
+| Row | Documents | Wall clock | Seconds per document | Median tokens | Below 150 tokens |
+| --- | --- | --- | --- | --- | --- |
+| G1 | 1,200 | 50.5 min | 2.53 | 398 | 8 |
+
+### Metric stack
+
+The ten-pair fixture scored `S = 0.90503507` against the stored `0.90503500`, a
+difference of 7e-8. The values reproduce across devices.
+
+### Host overrides
+
+Two host paths belong to root, because the vLLM container mounts them. Host runs
+use separate directories.
+
+| Variable | Value | Why |
+| --- | --- | --- |
+| `HF_HOME` | `$HOME/.cache/huggingface-efface` | `~/.cache/huggingface` is root-owned |
+| `TRITON_CACHE_DIR` | `$HOME/.cache/triton-efface` | `~/.triton/cache` is root-owned |
+
+Host runs also unset `PYTHONPATH`. The agent environment exports a Python 3.14
+site-packages path, and that path breaks the 3.11 venv.

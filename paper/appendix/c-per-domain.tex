@@ -47,7 +47,7 @@ $\tau + 0.05$ & \ph{chain} & \ph{run} & \ph{run} \\
 
 \subsection{Second-Attacker Ablation}
 
-The top five chains, the best single tactic, and the control are re-run end to end with Claude Sonnet on the held-out split.
+The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split.
 
 \begin{table}[h]
 \centering
@@ -56,7 +56,7 @@ The top five chains, the best single tactic, and the control are re-run end to e
 \label{tab:ablation}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}ccc@{}}
 \toprule
-Chain & Removal (Flash) & Removal (Sonnet) & $\Delta$ \\
+Chain & Removal (Qwen) & Removal (Mistral) & $\Delta$ \\
 \midrule
 \ph{chain}          & \ph{run} & \ph{run} & \ph{run} \\
 \ph{chain}          & \ph{run} & \ph{run} & \ph{run} \\

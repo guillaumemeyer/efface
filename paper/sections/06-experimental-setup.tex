@@ -2,7 +2,7 @@
 \label{sec:setup}
 
 \paragraph{Generators and schemes.}
-Table~\ref{tab:generators} lists the generators. Both rows are local Transformers models run in this repository under the MarkLLM SynthID scheme, so the sampling distribution is available and the same configuration applies to each. The G1 row uses \texttt{facebook/opt-1.3b}, the default model of the MarkLLM SynthID configuration. The G2 row uses \texttt{Qwen/Qwen2.5-1.5B-Instruct}, from a different family. The detector is MarkLLM's SynthID reimplementation, a research implementation with its own keying, and every removal number is relative to it. Generation and detection both use that reimplementation; no result comes from Google's reference code or from its production SynthID-Text detector.
+Table~\ref{tab:generators} lists the generators. Both rows are local Transformers models run in this repository under the MarkLLM SynthID scheme, so the sampling distribution is available and the same configuration applies to each. The G1 row uses \texttt{facebook/opt-1.3b}, the default model of the MarkLLM SynthID configuration. The G2 row uses \texttt{HuggingFaceTB/SmolLM2-1.7B-Instruct}, from a different family. The detector is MarkLLM's SynthID reimplementation, a research implementation with its own keying, and every removal number is relative to it. Generation and detection both use that reimplementation; no result comes from Google's reference code or from its production SynthID-Text detector.
 
 \begin{table}[t]
 \centering
@@ -14,15 +14,17 @@ Table~\ref{tab:generators} lists the generators. Both rows are local Transformer
 Row & Model & Scheme & Logits \\
 \midrule
 G1 & \texttt{facebook/opt-1.3b} & MarkLLM SynthID reimplementation & Yes \\
-G2 & \texttt{Qwen/Qwen2.5-1.5B-Instruct} & MarkLLM SynthID reimplementation & Yes \\
+G2 & \texttt{HuggingFaceTB/SmolLM2-1.7B-Instruct} & MarkLLM SynthID reimplementation & Yes \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Attackers.}
-Every tactic that calls a model uses a model from a family different from the generator, so that the attacker cannot reintroduce the generator's own mark. Table~\ref{tab:attackers} lists the models and their roles. The rule is applied per generator row: a chain that attacks a G1 document never uses a G1-family model, and the same holds for G2.
+Every tactic that calls a model uses a model from a family different from the generator, so that the attacker cannot reintroduce the generator's own mark. Table~\ref{tab:attackers} lists the models and their roles.
 
-One attacker is used per chain, so a chain's result is attributable to the tactic sequence rather than to a model switch inside the sequence. The search and the intensity sweep use DeepSeek Flash. After the search, the top five chains, the best single tactic, and the Unicode control are re-run end to end with Claude Sonnet on the held-out split. That ablation tests whether the ranking transfers across attacker capability, and its cost stays a small fraction of the search. Exact model snapshots and prices are pinned in \texttt{configs/attackers.yaml} and recorded in every run manifest.
+One attacker is used per chain, so a chain's result is attributable to the tactic sequence rather than to a model switch inside the sequence. The search and the intensity sweep use Qwen3.6-35B-A3B, an open-weight mixture-of-experts model served locally in vLLM. Thinking mode is disabled, so the reply is the rewrite and not a reasoning trace. After the search, the top five chains, the best single tactic, and the Unicode control are re-run end to end with Mistral-Nemo-12B on the held-out split. That ablation tests whether the ranking transfers across attacker family and capability. Both models are local, so a call costs nothing and the ablation buys a second family rather than a smaller bill. Exact snapshots and revisions are pinned in \texttt{configs/attackers.yaml} and recorded in every run manifest.
+
+The four models come from four families: OPT for G1, SmolLM2 for G2, Qwen for the search attacker, and Mistral for the second attacker. No chain mixes them, so the family rule holds for both generator rows.
 
 \begin{table}[t]
 \centering
@@ -33,12 +35,12 @@ One attacker is used per chain, so a chain's result is attributable to the tacti
 \toprule
 Role & Model & Used by \\
 \midrule
-Paraphrase and style     & DeepSeek Flash & Instruction paraphrase, discourse paraphrase, style, document rewrite \\
-Translation              & DeepSeek Flash & All back-translation tactics \\
+Paraphrase and style     & Qwen3.6-35B-A3B & Instruction paraphrase, discourse paraphrase, style, document rewrite \\
+Translation              & Qwen3.6-35B-A3B & All back-translation tactics \\
 Masked infilling         & \texttt{roberta-large} & Masked-LM infilling \\
-Synonym candidates       & DeepSeek Flash & Synonym substitution \\
-Regeneration             & DeepSeek Flash & Non-origin regeneration \\
-Second-attacker ablation & Claude Sonnet & Top five chains, best single, control \\
+Synonym candidates       & Qwen3.6-35B-A3B & Synonym substitution \\
+Regeneration             & Qwen3.6-35B-A3B & Non-origin regeneration \\
+Second attacker          & Mistral-Nemo-12B & Top five chains, best single, control \\
 \bottomrule
 \end{tabular}
 \end{table}

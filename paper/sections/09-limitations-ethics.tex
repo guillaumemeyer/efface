@@ -24,8 +24,12 @@ A chain that satisfies the floor on average can still fail badly on individual d
 \paragraph{Length effects.}
 Detector power grows with the number of tokens. The stored documents have a median of 397 tokens on G1 and 400 on G2, so a removal rate measured at about 400 tokens does not transfer to a paragraph. We report results by length bucket in Appendix~\ref{app:perdomain}, and we do not extrapolate beyond the buckets we measured.
 
-\paragraph{Model and API drift.}
-Hosted models change without notice, and a rewrite produced by DeepSeek Flash (snapshot \texttt{DeepSeek-V4.1-Flash-1017}) or by Claude Sonnet in November 2026 may not be reproducible later. We record model identifiers and dates for every call, pin open-weight checkpoints by revision, and treat a hosted-model change as a new experimental condition. The open-weight generator rows keep a reproducible anchor.
+\paragraph{Model drift.}
+The attacker weights are pinned by revision, and a pinned checkpoint is
+reproducible exactly. The generator checkpoints and the metric models are
+pinned the same way. A change to a revision is a new experimental condition,
+and the study treats it as one. The archive keeps the revision of every model
+in each run manifest.
 
 \paragraph{Language coverage.}
 The evaluation is English-centric, with pivot languages chosen for translation quality. \citet{cwra} show that watermark strength varies across languages, so a chain that works in English may behave differently when the source is not English. We treat cross-lingual generalisation as future work.

@@ -23,6 +23,9 @@ attackers:
     snapshot: 1355db6a052410cfd62085d94b58866fd0f2c3c5
     precision: nvfp4
     temperature: 0.9
+    # A rewrite of a 400-token document can run long. The client aborts at this
+    # many seconds, so keep it above the slowest observed completion.
+    timeout: 300
     # Qwen3 thinks by default. Thinking puts the answer in reasoning_content and
     # leaves content empty, which the client treats as a failure.
     extra_body:
@@ -44,6 +47,7 @@ attackers:
     snapshot: 04d8a90549d23fc6bd7f642064003592df51e9b3
     precision: bf16
     temperature: 0.9
+    timeout: 300
     # Nemo does not think. The French and German pivots need a multilingual
     # model, and this one covers both.
     pricing_usd_per_mtok:

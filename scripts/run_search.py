@@ -216,6 +216,7 @@ def main() -> int:
         api_key_env=provider["api_key_env"],
         model=attacker["model"],
         temperature=float(attacker.get("temperature", 0.9)),
+        timeout=float(attacker.get("timeout", 120.0)),
         reasoning_effort=attacker.get("reasoning_effort"),
         extra_body=attacker.get("extra_body"),
     )

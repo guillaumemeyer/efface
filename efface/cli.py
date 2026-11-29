@@ -253,6 +253,7 @@ def _build_chat(attacker: str):
         api_key_env=provider["api_key_env"],
         model=config["model"],
         temperature=float(config.get("temperature", 0.9)),
+        timeout=float(config.get("timeout", 120.0)),
         reasoning_effort=config.get("reasoning_effort"),
         extra_body=config.get("extra_body"),
     )

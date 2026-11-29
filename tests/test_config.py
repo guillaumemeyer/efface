@@ -51,6 +51,12 @@ def test_ablation_attacker_is_a_different_family():
     assert ablation["family"] != search["family"]
 
 
+def test_attackers_carry_a_client_timeout_long_enough_for_long_documents():
+    attackers = load(CONFIG_DIR / "attackers.yaml")
+    for name, entry in attackers["attackers"].items():
+        assert entry["timeout"] >= 300, name
+
+
 def test_attacker_manifest_records_the_pin():
     entry = load(CONFIG_DIR / "attackers.yaml")["attackers"]["qwen36_a3b"]
     manifest = attacker_manifest("qwen36_a3b", entry)
@@ -58,6 +64,7 @@ def test_attacker_manifest_records_the_pin():
     assert manifest["model"] == entry["model"]
     assert manifest["snapshot"] == entry["snapshot"]
     assert manifest["precision"] == "nvfp4"
+    assert manifest["timeout"] == 300
     assert manifest["extra_body"]["chat_template_kwargs"] == {"enable_thinking": False}
 
 

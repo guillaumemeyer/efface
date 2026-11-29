@@ -80,3 +80,19 @@ def test_reasoning_only_reply_fails_fast_and_names_thinking(monkeypatch):
         _client(retries=5).complete("hello")
 
     assert sleeps == []
+
+
+def test_max_tokens_caps_a_runaway_rewrite(monkeypatch):
+    seen: dict = {}
+
+    def fake_urlopen(request, timeout=None):
+        seen["body"] = json.loads(request.data.decode("utf-8"))
+        return _FakeResponse(_reply("ok"))
+
+    monkeypatch.setattr(chat_client.urllib.request, "urlopen", fake_urlopen)
+
+    _client(max_tokens=4096).complete("hello")
+    assert seen["body"]["max_tokens"] == 4096
+
+    _client().complete("hello")
+    assert "max_tokens" not in seen["body"]

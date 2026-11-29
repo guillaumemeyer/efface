@@ -26,6 +26,9 @@ attackers:
     # A rewrite of a 400-token document can run long. The client aborts at this
     # many seconds, so keep it above the slowest observed completion.
     timeout: 300
+    # A runaway rewrite can loop for thousands of tokens. Every cached output
+    # sits below 2,600 tokens, so this cap changes none of them.
+    max_tokens: 4096
     # Qwen3 thinks by default. Thinking puts the answer in reasoning_content and
     # leaves content empty, which the client treats as a failure.
     extra_body:
@@ -48,6 +51,7 @@ attackers:
     precision: bf16
     temperature: 0.9
     timeout: 300
+    max_tokens: 4096
     # Nemo does not think. The French and German pivots need a multilingual
     # model, and this one covers both.
     pricing_usd_per_mtok:

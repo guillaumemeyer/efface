@@ -55,6 +55,7 @@ def test_attackers_carry_a_client_timeout_long_enough_for_long_documents():
     attackers = load(CONFIG_DIR / "attackers.yaml")
     for name, entry in attackers["attackers"].items():
         assert entry["timeout"] >= 300, name
+        assert entry["max_tokens"] >= 4096, name
 
 
 def test_attacker_manifest_records_the_pin():
@@ -65,6 +66,7 @@ def test_attacker_manifest_records_the_pin():
     assert manifest["snapshot"] == entry["snapshot"]
     assert manifest["precision"] == "nvfp4"
     assert manifest["timeout"] == 300
+    assert manifest["max_tokens"] == 4096
     assert manifest["extra_body"]["chat_template_kwargs"] == {"enable_thinking": False}
 
 

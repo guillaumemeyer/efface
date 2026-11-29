@@ -44,6 +44,7 @@ def attacker_manifest(attacker_id: str, entry: dict[str, Any]) -> dict[str, Any]
         "precision": entry.get("precision"),
         "temperature": float(entry.get("temperature", 0.9)),
         "timeout": float(entry.get("timeout", 120.0)),
+        "max_tokens": entry.get("max_tokens"),
         "extra_body": entry.get("extra_body"),
     }
 

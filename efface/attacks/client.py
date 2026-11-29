@@ -34,6 +34,7 @@ class OpenAICompatibleChat:
     system: str | None = None
     reasoning_effort: str | None = None
     extra_body: dict[str, Any] | None = None
+    max_tokens: int | None = None
     retries: int = 5
 
     def __post_init__(self) -> None:
@@ -67,6 +68,8 @@ class OpenAICompatibleChat:
             payload.update(self.extra_body)
         if self.reasoning_effort:
             payload["reasoning_effort"] = self.reasoning_effort
+        if self.max_tokens is not None:
+            payload["max_tokens"] = int(self.max_tokens)
         body = json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(
             f"{self.base_url}/chat/completions",

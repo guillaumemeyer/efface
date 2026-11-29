@@ -254,6 +254,7 @@ def _build_chat(attacker: str):
         model=config["model"],
         temperature=float(config.get("temperature", 0.9)),
         timeout=float(config.get("timeout", 120.0)),
+        max_tokens=config.get("max_tokens"),
         reasoning_effort=config.get("reasoning_effort"),
         extra_body=config.get("extra_body"),
     )

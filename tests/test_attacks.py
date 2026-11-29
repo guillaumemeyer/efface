@@ -99,6 +99,11 @@ def test_unicode_scrub_removes_invisible_characters():
     assert out == "Hello world with marks here."
 
 
+def test_unicode_scrub_keeps_line_structure():
+    text = "First line.\n\nSecond line.\n  Indented."
+    assert UnicodeScrub().apply(text) == text
+
+
 def test_random_edits_is_deterministic_and_seeded():
     first = RandomEdits().apply(SAMPLE, intensity=0.3, seed=7)
     second = RandomEdits().apply(SAMPLE, intensity=0.3, seed=7)

@@ -165,8 +165,10 @@ class UnicodeScrub:
     """Remove invisible characters and normalise exotic spaces.
 
     This is the control row. A sampling-time mark lives in token choice, so
-    this scrub should leave the detector score unchanged; a change means the
-    measurement is picking up an edit-based carrier.
+    this scrub must leave the detector score unchanged. It therefore keeps
+    ASCII whitespace exactly: newlines and indentation are part of the token
+    sequence. An earlier version mapped every space character to a single
+    blank, which flattened 1,184 of 1,200 documents and moved the mark.
     """
 
     name = "unicode_scrub"
@@ -178,10 +180,8 @@ class UnicodeScrub:
             category = unicodedata.category(character)
             if category == "Cf":
                 continue
-            if character.isspace():
+            if category == "Zs" and character != " ":
                 kept.append(" ")
                 continue
             kept.append(character)
-        result = "".join(kept)
-        result = re.sub(r" {2,}", " ", result)
-        return result
+        return "".join(kept)

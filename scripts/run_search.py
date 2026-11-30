@@ -69,6 +69,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--summary", default=None)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--metrics-batch", type=int, default=32)
+    parser.add_argument(
+        "--mlm-device", default="cpu", choices=["cpu", "cuda"],
+        help="device for the roberta-large masked-LM filler",
+    )
     parser.add_argument("--metric-device", default="mps")
     parser.add_argument(
         "--comet-gpus",
@@ -222,7 +226,7 @@ def main() -> int:
         extra_body=attacker.get("extra_body"),
     )
     tactic_settings = load(args.tactics_config).get("tactics", {})
-    filler = RobertaFiller()
+    filler = RobertaFiller(device=args.mlm_device)
 
     def make_attack(name: str):
         return build(

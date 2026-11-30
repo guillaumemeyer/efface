@@ -47,11 +47,15 @@ class RobertaFiller:
                 return
             from transformers import pipeline
 
-            # CPU only. With the detector and the metrics already on MPS,
+            # CPU by default. With the detector and the metrics already on MPS,
             # `pipeline` can pick MPS and then fail copying a lazily loaded
-            # (meta) model onto the device.
+            # (meta) model onto the device. CUDA has no such failure, so a
+            # caller may opt in explicitly.
             self._pipeline = pipeline(
-                "fill-mask", model=self.model_name, device=-1, top_k=1
+                "fill-mask",
+                model=self.model_name,
+                device=0 if self.device == "cuda" else -1,
+                top_k=1,
             )
 
     def fill(self, texts: list[str]) -> list[str]:

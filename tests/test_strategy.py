@@ -4,6 +4,7 @@ from efface.search.strategy import (
     CONTROL_TACTIC,
     REMOVAL_TACTICS,
     normalize_strategy,
+    parse_slug,
     parse_strategy,
     strategy_key,
     strategy_slug,
@@ -12,6 +13,16 @@ from efface.search.strategy import (
 
 def test_parse_single_step():
     assert parse_strategy("typo_noise@0.05") == (("typo_noise", 0.05),)
+
+
+def test_slug_round_trip():
+    chain = parse_strategy("instruction_paraphrase@1,synonym_substitution@0.4")
+    assert parse_slug(strategy_slug(chain)) == chain
+
+
+def test_slug_rejects_unknown_tactic():
+    with pytest.raises(ValueError, match="unknown tactic"):
+        parse_slug("instruction_paraphrase@1+teleport@0.5")
 
 
 def test_parse_ordered_chain():

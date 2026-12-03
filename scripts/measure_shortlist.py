@@ -24,7 +24,7 @@ from efface.config import attacker_manifest, load, search_attacker
 from efface.detect import MarkLLMDetector, NullModel
 from efface.evaluate.preservation import BertScore, Comet
 from efface.search.runner import CorpusScorer, Document
-from efface.search.strategy import parse_strategy, strategy_key, strategy_slug
+from efface.search.strategy import parse_slug, strategy_key, strategy_slug
 from efface.watermark import MarkLLMBackend, read_jsonl
 
 CALLS_PER_TACTIC = {
@@ -86,7 +86,7 @@ def main() -> int:
     )
 
     summary = json.loads(summary_path.read_text())
-    strategies = [parse_strategy(entry["strategy"]) for entry in summary["shortlist"]]
+    strategies = [parse_slug(entry["strategy"]) for entry in summary["shortlist"]]
     if not strategies:
         raise SystemExit("the summary has no shortlist")
 

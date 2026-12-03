@@ -69,6 +69,11 @@ def parse_strategy(
     return tuple(steps)
 
 
+def parse_slug(slug: str, *, max_steps: int = DEFAULT_MAX_STEPS) -> Strategy:
+    """Parse ``strategy_slug`` output, for example ``a@0.5+b@1``."""
+    return parse_strategy(slug.replace("+", ","), max_steps=max_steps)
+
+
 def normalize_strategy(steps: Sequence[Step]) -> Strategy:
     """Round intensities so that equivalent strategies share a cache key."""
     return tuple((tactic, round(float(level), 4)) for tactic, level in steps)

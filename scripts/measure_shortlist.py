@@ -39,7 +39,7 @@ CALLS_PER_TACTIC = {
 }
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--row", required=True)
     parser.add_argument("--config", default="configs/generators.yaml")
@@ -55,23 +55,35 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--metrics-batch", type=int, default=32)
     parser.add_argument("--metric-device", default="mps")
     parser.add_argument("--comet-gpus", type=int, default=1)
+    parser.add_argument(
+        "--split", default="search", choices=["search", "holdout"],
+        help="prompt split to score the shortlist on",
+    )
+    parser.add_argument(
+        "--mlm-device", default="cpu", choices=["cpu", "cuda"],
+        help="device for the roberta-large masked-LM filler",
+    )
     parser.add_argument("--min-tokens", type=int, default=150)
     parser.add_argument("--attacker", default=search_attacker())
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--cache-dir", default=None)
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def main() -> int:
     args = parse_args()
     row = load(args.config)["rows"][args.row]
     corpus = args.corpus or f"results/corpus-{args.row}-full.jsonl"
-    summary_path = Path(args.summary or f"results/search-summary-{args.row}-sub240.json")
+    summary_path = Path(args.summary or f"results/search-summary-{args.row}.json")
     subset_path = Path(
-        args.subset_measurements or f"results/measurements-{args.row}-sub240.jsonl"
+        args.subset_measurements or f"results/measurements-{args.row}.jsonl"
     )
-    output = Path(args.output or f"results/shortlist-full-{args.row}.jsonl")
-    report_path = Path(args.report or f"results/shortlist-delta-{args.row}.json")
+    output = Path(
+        args.output or f"results/shortlist-{args.split}-{args.row}.jsonl"
+    )
+    report_path = Path(
+        args.report or f"results/shortlist-{args.split}-delta-{args.row}.json"
+    )
 
     summary = json.loads(summary_path.read_text())
     strategies = [parse_strategy(entry["strategy"]) for entry in summary["shortlist"]]
@@ -90,7 +102,7 @@ def main() -> int:
     )
     documents = []
     for record in read_jsonl(corpus):
-        if splits.get(str(record["prompt_id"]), "") != "search":
+        if splits.get(str(record["prompt_id"]), "") != args.split:
             continue
         tokenizer = backend.scheme_for(int(record["key"])).config.generation_tokenizer
         tokens = len(tokenizer(record["text"], add_special_tokens=False)["input_ids"])
@@ -105,7 +117,7 @@ def main() -> int:
                 text=str(record["text"]),
             )
         )
-    print(f"full split: {len(documents)} documents")
+    print(f"{args.split} split: {len(documents)} documents")
 
     null = NullModel.analytic()
     null_path = Path(args.null or f"results/detection/null-{args.row}.json")
@@ -126,7 +138,7 @@ def main() -> int:
         extra_body=attacker.get("extra_body"),
     )
     tactic_settings = load("configs/tactics.yaml").get("tactics", {})
-    filler = RobertaFiller()
+    filler = RobertaFiller(device=args.mlm_device)
 
     def make_attack(name: str):
         return build(
@@ -197,6 +209,7 @@ def main() -> int:
         )
     report = {
         "row": args.row,
+        "split": args.split,
         "attacker": attacker_manifest(args.attacker, attacker),
         "n_documents": len(documents),
         "chains": rows,

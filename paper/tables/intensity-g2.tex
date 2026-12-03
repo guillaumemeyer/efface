@@ -1,0 +1,41 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Depth-1 intensity sweep. Rows are grouped by tactic and sorted by intensity within each group; the Unicode scrub is the control and is separated at the foot. Removal is the fraction of documents whose mark is removed at $\alpha = 0.05$. $S$ is the unweighted mean of BERTScore-F1 and COMET. A dash marks a quantity the run did not record.}
+\label{tab:intensity}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.8cm}cccc@{}}
+\toprule
+Tactic & Intensity & Removal $\uparrow$ & $S$ $\uparrow$ & Failed docs \\
+\midrule
+Cross-lingual generation & 1 & 0.800 & 0.894 & 0 \\
+Discourse paraphrase & 0.3 & 0.533 & 0.914 & 0 \\
+Discourse paraphrase & 0.6 & 0.804 & 0.894 & 0 \\
+Discourse paraphrase & 1 & 0.879 & 0.876 & 0 \\
+Document rewrite & 0.5 & 0.892 & 0.864 & 0 \\
+Document rewrite & 0.8 & 0.879 & 0.875 & 0 \\
+Document rewrite & 1 & 0.887 & 0.872 & 0 \\
+Instruction paraphrase & 0.3 & 0.729 & 0.915 & 0 \\
+Instruction paraphrase & 0.6 & 0.850 & 0.901 & 0 \\
+Instruction paraphrase & 1 & 0.908 & 0.885 & 0 \\
+Masked-LM infilling & 0.05 & 0.008 & 0.953 & 0 \\
+Masked-LM infilling & 0.15 & 0.013 & 0.944 & 0 \\
+Masked-LM infilling & 0.3 & 0.042 & 0.932 & 0 \\
+Multi-hop back-translation & 1 & 0.471 & 0.927 & 0 \\
+Non-origin regeneration & 1 & 0.117 & 0.929 & 0 \\
+Random word edits & 0.05 & 0.008 & 0.904 & 0 \\
+Random word edits & 0.1 & 0.033 & 0.859 & 0 \\
+Random word edits & 0.2 & 0.292 & 0.781 & 0 \\
+Single-pivot back-translation & 1 & 0.258 & 0.932 & 0 \\
+Style normalisation & 1 & 0.004 & 0.969 & 0 \\
+Synonym substitution & 0.1 & 0.004 & 0.953 & 0 \\
+Synonym substitution & 0.2 & 0.008 & 0.941 & 0 \\
+Synonym substitution & 0.4 & 0.242 & 0.917 & 0 \\
+Typo and noise injection & 0.01 & 0.008 & 0.913 & 0 \\
+Typo and noise injection & 0.05 & 0.329 & 0.797 & 0 \\
+Typo and noise injection & 0.1 & 0.812 & 0.695 & 0 \\
+\midrule
+Unicode scrub (control) & 1 & 0.004 & 0.969 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

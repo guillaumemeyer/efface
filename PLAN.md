@@ -9,7 +9,7 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
-**Status 2026-11-26:** Week 3 is open. W3.1 is done. G2b passes on both rows: the unattacked true-positive rate at α = 0.05 is 0.976 on G1 and 1.000 on G2, with Wilson lower bounds 0.951 and 0.987. The G1 depth-1 sweep is running under 12 workers. The control removes 0.024 against 0.024 expected. The strongest singles are discourse paraphrase (0.805 at S 0.831), instruction paraphrase (0.802 at S 0.877), and cross-lingual generation (0.700 at S 0.872). On 2026-11-26 the paper gained its data sources, token counts, hardware line, and checklist answers, and the terms review went into `docs/ethics.md` §4.5. The citation gate waits on DBLP and Semantic Scholar.
+**Status 2026-12-03:** Both generator rows are rerun end to end on a GB10. Every removal number in the draft predates this rerun and must be replaced. G2b passes: unattacked TPR at α = 0.05 is **0.855** on G1 (Wilson 0.810–0.890) and **0.993** on G2 (0.976–0.998). The control removes 0.139 and 0.004, within 0.05 of one minus those rates. G1 recommends instruction paraphrase plus synonyms (0.908 at S 0.798). G2 recommends cross-lingual generation plus document rewrite (0.954 at S 0.854). The searches evaluated 138 chains on G1 and 242 on G2. Held-out evaluation, the two audits, and every paper table remain open. The paper gained its data sources, token counts, hardware line, and checklist answers on 2026-11-26, and the terms review is in `docs/ethics.md` §4.5. The citation gate waits on DBLP and Semantic Scholar.
 
 ---
 
@@ -19,7 +19,7 @@ As of 2026-11-26, every Week 2 task is complete:
 
 - **Built:** generation adapter (`watermark/markllm.py`, `records.py`, `runner.py`), detector adapter (`detect/markllm.py`) with a fitted null, thirteen tactics (`attacks/`), the chain executor with prefix caching (`chains/`), and the preservation metrics (`evaluate/preservation.py`).
 - **Built:** every Week 2 item. The three-pass search (W2.9), the prompt sets and manifest (W2.10), the pilot (W2.11), the detection curve (W2.13), and the related-work update (W2.14) are built and run. G2b passed on both rows.
-- **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`). The full corpus holds 1,200 documents per row at batch 8: G1 has 39 below the 150-token floor, G2 none. Detection corpora, nulls, and the pilot are in `results/`. G2b passed on both rows. No attack result exists yet.
+- **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`). The corpus holds 1,200 documents per row at batch 8: G1 has 8 below the 150-token floor, G2 none. Detection corpora, nulls, and both searches are in `results/`. G2b passed on both rows. Removal results exist now, from the December rerun.
 - **Paper:** result tables, the frontier figure, and the findings paragraph are still `\ph{}` placeholders. The author affiliation is Independent researcher (D15). The paper describes the protocol and reports no removal result.
 - **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` carries no provisional flag (W2.15).
 - **Environment:** the `metrics` extra installs and runs. It pins `unbabel-comet>=2.2,<3` and `setuptools<81`, and it downgraded `transformers` from 5.23.0 to 4.57.6; generation was re-verified under 4.57.6, so `docs/perf.md`'s version line is one release stale.
@@ -41,6 +41,11 @@ These were implementation defects, not paper claims. They are recorded because e
 | I7 | The adapter wrote request settings to `config.max_new_tokens` and friends, but MarkLLM generation reads `config.gen_kwargs`, so every request used the load-time defaults | Write the settings into `gen_kwargs` | W2 batch |
 | I8 | MarkLLM returns the prompt followed by the completion, so an attack rewrote the instruction and the detector counted prompt positions | Decode only the new tokens; the stored document is the continuation | W2 batch |
 | I9 | MarkLLM's SynthID logits processor keeps its tournament context and repetition history on the scheme instance, so document *n* was conditioned on the tail of document *n-1* | Reset the processor state per generation and per batch; regenerate the watermarked corpora | W2 batch |
+| I10 | The attack client aborted at 120 s. 36 documents timed out and 12 depth-1 rows became invalid | Raise the client timeout to 300 s and record it in the run manifest | `a867705` |
+| I11 | A runaway rewrite can loop for thousands of tokens and outlast any timeout | Cap `max_tokens` at 4096. Every cached output sat below 2,530 tokens, so the cap changed no existing text | `5e27b86` |
+| I12 | `UnicodeScrub` mapped every whitespace character to a space and flattened 1,184 of 1,200 documents. The control removed 0.206 against 0.139 expected | Keep ASCII whitespace and drop only invisible format characters. Re-measure the control row | `60da8ac` |
+| I13 | The masked-LM filler ran on the CPU and dominated every MLM row | Add `--mlm-device`. A probe returned identical text on CPU and CUDA, so no row needed re-measuring | `20b6791` |
+| I14 | vLLM served 4 sequences, so the sweep ran at 36 minutes per strategy | Raise `--max-num-seqs` to 16 in `~/compose.yaml`. The file is outside the repo | none |
 
 Consequence to track: I3–I6 changed the environment. Any result produced before 2026-11-21 came from a different metric stack, so no earlier number is comparable.
 
@@ -82,6 +87,26 @@ These are contradictions or false claims in the current draft. Each becomes a ta
 | F20 | No unattacked detection rate is required before an attack table. On 1.3B and 1.5B models at 150–400 tokens, a high removal rate can be a weak mark | `06-experimental-setup.tex`; `09-limitations-ethics.tex` |
 | F21 | Related work misses the closest 2025–2026 neighbours: SynGuard's SynthID-Text attack suite (arXiv:2508.20228), Diaa et al. adaptive paraphrasers (ICML 2025, arXiv:2410.02440), and cross-lingual summarization removal (arXiv:2510.24789) | `02-related-work.tex` |
 | F22 | `PREREGISTRATION.sha256` was recomputed after the 2026-11-21 deviation, so the hash attests to the revised protocol | `PREREGISTRATION.sha256` |
+
+### Results of the December rerun
+
+The GB10 rerun regenerated both corpora and re-ran both searches. Every removal number written before 2026-12-01 came from a different corpus, detector fit, and attacker client, so none is comparable.
+
+| Quantity | G1 (OPT-1.3b) | G2 (SmolLM2-1.7B) |
+| --- | --- | --- |
+| Unattacked TPR at α = 0.05 | 0.855 (Wilson 0.810–0.890) | 0.993 (0.976–0.998) |
+| Corpus documents | 1,200 | 1,200 |
+| Below the 150-token floor | 8 | 0 |
+| Control removal | 0.139 (expected 0.145) | 0.004 (expected 0.007) |
+| Best single | instruction paraphrase, 0.845 at S 0.821 | instruction paraphrase, 0.908 at S 0.885 |
+| Recommended chain | instruction paraphrase + synonyms, 0.908 at S 0.798 | cross-lingual + document rewrite 0.5, 0.954 at S 0.854 |
+| Chains evaluated | 138 | 242 |
+
+Three consequences for the paper:
+
+1. The G1 mark is weaker than the Mac run measured (0.976). §7 must print 0.855 above the singles table.
+2. The G1 recommendation sits below τ and is admissible only through the 0.02 tolerance. The text must say so, and the alternative at S 0.806 removes 0.042 less.
+3. Document rewrite has an operating intensity on G2 (0.5) and none on G1, where every level falls below the floor. The two rows therefore select from different tactic sets.
 
 ## 3a. Accept bar from the 2026-11-21 review
 
@@ -177,14 +202,14 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 ### Week 3 — main runs (11-24 to 11-30, moved up)
 
 - [x] **W3.1** Generate the corpus: one document per prompt per key, both generator rows, discarded documents counted. Done 2026-11-25: 1,200 records per row at batch 8, `results/corpus-manifest.json` with sha256, token distribution, domain and key counts, and the discard count (G1 39, G2 0). Each record stores its generating key and the run manifest.
-- [x] **W3.2** Singles at operating intensity, plus the control row. G1 done 2026-11-25: `results/singles-g1.{json,md}`. The control removes 0.024, exactly one minus the G1 unattacked TPR; G2 follows its depth-1 sweep. In progress: the depth-1 sweep measures every swept level and the Unicode control on the G1 search split. First results (2026-11-25, 697 documents): the control removes 0.024, exactly one minus the G1 unattacked TPR (0.976), and `instruction_paraphrase@0.3` removes 0.211 at S = 0.926. Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
-- [ ] **W3.3** Intensity sweep at depth 1. Done when: intensity table exists.
-- [ ] **W3.4** Depth-2 beam search on the search split. Done when: ranked chain list with search-split metrics.
-- [ ] **W3.5** Depth-3 beam search on the search split. Done when: ranked chain list, with the marginal gain over each best prefix.
+- [x] **W3.2** Singles at operating intensity, plus the control row. Rerun 2026-12-01 for both rows: `results/singles-g1.{json,md}` and `results/singles-g2.{json,md}`. The control removes 0.139 on G1 (expected 0.145) and 0.004 on G2 (expected 0.007). Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
+- [x] **W3.3** Intensity sweep at depth 1. Done 2026-12-01: 26 swept rows plus the control per row in `results/measurements-g{1,2}.jsonl` and `paper/tables/intensity-g{1,2}.tex`.
+- [x] **W3.4** Depth-2 beam search on the search split. Done 2026-12-01: eight beam members per row; 138 chains evaluated on G1 and 242 on G2, with 98 and 0 skipped.
+- [x] **W3.5** Depth-3 beam search on the search split. Done 2026-12-02: eight beam members and six shortlist entries per row, with the marginal gain over each best prefix in `results/search-log-g{1,2}.json`.
 - [ ] **W3.6** Held-out evaluation of the top chains, both splits reported. Done when: held-out file separate from the search file.
 - [ ] **W3.7** Per-domain and per-length-bucket results. Done when: data files for `tab:perdomain` and `tab:length`.
 - [ ] **W3.8** τ sensitivity at τ ± 0.05. Done when: data file for `tab:tau`.
-- [ ] **W3.9** Cost and runtime log: wall clock, API spend, GPU hours. Done when: `results/runlog.json`.
+- [x] **W3.9** Cost and runtime log. Done 2026-12-03: `results/runlog-g1.json` and `runlog-g2.json` record 55.3 h and 48.3 h of wall clock and $0.00 of API spend.
 - [ ] **W3.10** Second-attacker ablation: re-run the top five chains, the best single tactic, and the control with the ablation attacker on the held-out split; report rank correlation and the maximum removal delta. Done when: `tab:ablation` data file exists.
 - [ ] **W3.11** False-skip audit (R4) on the headroom rule. Done when: the paper reports the sample size, the predicted \(S\), the measured \(S\), and the fraction that were admissible.
 - [ ] **W3.12** Off-beam audit (R4). Done when: the paper reports the removal gap between the selected pair and the best sampled pair the beam did not extend.
@@ -273,7 +298,7 @@ Counted 2026-11-26 with `grep -o '\ph{' <file> | wc -l`:
 - [x] **F17** — Catalogue column and §4 name the system that runs; `docs/attack-catalogue.md` gives the per-row difference.
 - [ ] **F18** — False-skip rate and off-beam gap reported (R4); waits on W2.9 and the audits in W3.11–W3.12.
 - [x] **F19** — Both operating points use the parametric null; `tpr_at_fpr_parametric` and the fitted `NullModel` are in place. R6 is implemented.
-- [x] **F20** — §7 prints the unattacked detection rate above `tab:singles`: 0.976 on G1 (lower bound 0.951) and 1.000 on G2 (lower bound 0.987).
+- [x] **F20** — §7 prints the unattacked detection rate above `tab:singles`: 0.855 on G1 (lower bound 0.810) and 0.993 on G2 (lower bound 0.976).
 - [x] **F21** — §2 cites `synguard`, `diaaadaptive`, and `clsa`, names the three out-of-scope families, and states the remaining gap (B7).
 - [ ] **F22** — Still open. `PREREGISTRATION.sha256` holds `99630c5a…`, which is the digest of the revised working copy, not of the frozen bytes. On 2026-11-26 `git show 818ccf9:PREREGISTRATION.md | shasum -a 256` returned `c4b6c253…`, so the frozen digest is still recoverable from git. The file needs a digest history: the 2026-11-17 bytes, then each dated deviation.
 
@@ -314,10 +339,10 @@ Counted 2026-11-26 with `grep -o '\ph{' <file> | wc -l`:
 
 | Item | Estimate | Basis |
 | --- | --- | --- |
-| Generation, Tier B | 15–25 h wall clock | 2 models × 4 domains × 100 prompts × 3 keys at 20–40 s per document on MPS |
-| Detection, search | 10–20 h | ~290 chains × 720 documents at 0.1–0.3 s per pass |
-| Attack API | $150–$500 | ~200k calls at 300–600 tokens with a cheap model; prefix caching keeps this down |
-| Metric scoring | 8–15 h (measured 2026-11-25: about 20 h) | 200k pairs at 0.37 s/pair on MPS; BERTScore 0.09 and COMET 0.28. A per-call model reload made the first estimate three times too high. See `docs/search.md` |
+| Generation, Tier B | 50 min per row (measured 2026-12-01 on the GB10); the MPS estimate was 15–25 h | 1,200 documents at 2.53 s per document, batch 8 |
+| Detection, search | 55.3 h (G1) and 48.3 h (G2), measured 2026-12-03 | 139 and 243 strategies × 240 documents, 16 client workers and 16 vLLM slots. Includes one 30 h run that was stopped and resumed |
+| Attack API | $0.00 | Both attackers run locally; the cost is wall clock |
+| Metric scoring | 2.2 min per strategy with no attacker step, measured 2026-12-01 | 240 pairs per strategy at about 0.55 s per pair on CUDA, against 0.37 s on MPS. A per-call model reload made the first estimate three times too high. See `docs/search.md` |
 | Engineering | 65–75 h | Port, five new tactics, document-level metrics, three-pass search, prompt-clustered statistics, tests |
 | Detection gate and search audits | 8–12 h | 200+ unattacked documents per row, 30 false-skip extensions, 20 off-beam pairs |
 | Metric stack install and first download | 1 h | `roberta-large` and the COMET checkpoint, once per machine |

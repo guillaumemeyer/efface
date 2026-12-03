@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Single tactics at their operating intensity, the setting each tactic carries into the search. Removal is the fraction of documents whose mark is removed at $\alpha = 0.05$. $S$ is the unweighted mean of BERTScore-F1 and COMET; the per-metric decomposition is emitted by the evaluation artifact. Failed docs counts documents the attacker or detector could not score.}
+\label{tab:singles}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}ccc@{}}
+\toprule
+Tactic & Removal $\uparrow$ & $S$ $\uparrow$ & Failed docs \\
+\midrule
+Instruction paraphrase & 0.908 & 0.885 & 0 \\
+Document rewrite & 0.892 & 0.864 & 0 \\
+Discourse paraphrase & 0.879 & 0.876 & 0 \\
+Cross-lingual generation & 0.800 & 0.894 & 0 \\
+Multi-hop back-translation & 0.471 & 0.927 & 0 \\
+Typo and noise injection & 0.329 & 0.797 & 0 \\
+Random word edits & 0.292 & 0.781 & 0 \\
+Single-pivot back-translation & 0.258 & 0.932 & 0 \\
+Synonym substitution & 0.242 & 0.917 & 0 \\
+Non-origin regeneration & 0.117 & 0.929 & 0 \\
+Masked-LM infilling & 0.042 & 0.932 & 0 \\
+Style normalisation & 0.004 & 0.969 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

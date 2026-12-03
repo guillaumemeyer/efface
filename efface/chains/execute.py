@@ -18,14 +18,26 @@ from typing import Any
 from efface.chains.cache import Cache, MemoryCache, cache_key, text_digest
 from efface.search.strategy import Step, strategy_slug
 
+# difflib is quadratic. Cap the comparison so a runaway rewrite cannot stall a
+# worker for minutes.
+MAX_EDIT_WORDS = 2000
+
 AttackFactory = Callable[[str], Any]
 
 
 def edit_rate(before: str, after: str) -> float:
-    """Fraction of characters changed, as ``1 - similarity``."""
-    if not before and not after:
+    """Fraction of word tokens changed, as ``1 - similarity``.
+
+    Measured on word tokens, capped at ``MAX_EDIT_WORDS`` per side.
+    ``difflib`` is quadratic: a runaway 4,096-token rewrite is about 16,000
+    characters, and three workers stalled for ten minutes inside
+    ``SequenceMatcher`` on exactly that input.
+    """
+    left = before.split()[:MAX_EDIT_WORDS]
+    right = after.split()[:MAX_EDIT_WORDS]
+    if not left and not right:
         return 0.0
-    return 1.0 - difflib.SequenceMatcher(a=before, b=after, autojunk=False).ratio()
+    return 1.0 - difflib.SequenceMatcher(a=left, b=right).ratio()
 
 
 @dataclass

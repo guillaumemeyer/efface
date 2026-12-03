@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from efface.attacks import build
@@ -96,8 +98,16 @@ def test_depth_limit():
 
 def test_edit_rate_bounds():
     assert edit_rate("same", "same") == 0.0
-    assert edit_rate("abc", "xyz") > 0.9
-    assert 0.0 < edit_rate("abc", "abd") < 1.0
+    assert edit_rate("alpha beta", "gamma delta") == 1.0
+    assert 0.0 < edit_rate("alpha beta gamma", "alpha beta delta") < 1.0
+
+
+def test_edit_rate_stays_cheap_on_runaway_rewrites():
+    text = "word " * 100_000
+    started = time.monotonic()
+    value = edit_rate(text, text.replace("word", "term", 1000))
+    assert 0.0 <= value <= 1.0
+    assert time.monotonic() - started < 5.0
 
 
 def test_cache_key_depends_on_every_component():

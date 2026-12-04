@@ -4,8 +4,8 @@ Plan for turning the current draft into a preprint that would clear the empirica
 
 **Target:** arXiv preprint whose claims, estimand, and artifact would survive that review. Venue conversion stays a follow-on (D1).
 **Window:** five weeks, full-time, starting 2026-11-17. The accept-bar work below is inserted at the start of Week 2, before any attack is scored.
-**Hardware:** this Mac (Apple Silicon, MPS).
-**API budget:** more than $500 for hosted attackers.
+**Hardware:** a GB10 box (Blackwell, CUDA) since 2026-11-29. The pilot timings of 2026-11-17 were on an Apple Silicon Mac (MPS).
+**API budget:** $0. Both attackers run locally on vLLM.
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
@@ -20,10 +20,10 @@ As of 2026-11-26, every Week 2 task is complete:
 - **Built:** generation adapter (`watermark/markllm.py`, `records.py`, `runner.py`), detector adapter (`detect/markllm.py`) with a fitted null, thirteen tactics (`attacks/`), the chain executor with prefix caching (`chains/`), and the preservation metrics (`evaluate/preservation.py`).
 - **Built:** every Week 2 item. The three-pass search (W2.9), the prompt sets and manifest (W2.10), the pilot (W2.11), the detection curve (W2.13), and the related-work update (W2.14) are built and run. G2b passed on both rows.
 - **Data:** 400 prompts across four domains with a 60/40 split (`data/manifest.json`). The corpus holds 1,200 documents per row at batch 8: G1 has 8 below the 150-token floor, G2 none. Detection corpora, nulls, and both searches are in `results/`. G2b passed on both rows. Removal results exist now, from the December rerun.
-- **Paper:** result tables, the frontier figure, and the findings paragraph are still `\ph{}` placeholders. The author affiliation is Independent researcher (D15). The paper describes the protocol and reports no removal result.
+- **Paper:** the result tables and the frontier figures are generated from `results/` for both rows. The prose still carries 37 `\ph{}` placeholders, and `sections/07-results.tex` prints pre-rerun numbers (0.976, 1.000, 0.024) that the December run replaced. The author affiliation is Independent researcher (D15).
 - **Configuration:** `configs/search.yaml` now carries the three-pass settings, the audit samples, and the detection gate. `configs/generators.yaml` carries no provisional flag (W2.15).
 - **Environment:** the `metrics` extra installs and runs. It pins `unbabel-comet>=2.2,<3` and `setuptools<81`, and it downgraded `transformers` from 5.23.0 to 4.57.6; generation was re-verified under 4.57.6, so `docs/perf.md`'s version line is one release stale.
-- **Preregistration:** frozen bytes at `818ccf9` with digest `c4b6c253…`. The 2026-11-21 deviations are logged: removal unit, selecting composite, detection check, detector null, key derivation, and the two audits.
+- **Preregistration:** frozen bytes at `818ccf9` with digest `c4b6c253…`. The 2026-11-21 deviations are logged: removal unit, selecting composite, detection check, detector null, key derivation, and the two audits. Five later entries cover the 300 s timeout with a 4,096-token cap, the control fix, the CUDA filler, the 16 vLLM slots, and the subset file naming.
 - A full read of the draft against the code, on an empirical-track bar, is still a reject until §3a holds.
 
 ## 1a. Defects found and fixed during Week 2
@@ -58,7 +58,7 @@ Consequence to track: I3–I6 changed the environment. Any result produced befor
 | D2 | Use the MarkLLM SynthID reimplementation | Title, abstract, §6, §9, README, and citations must stop claiming the Google reference implementation |
 | D3 | Drop human ratings | Edits across abstract, §2, §7, §9, Appendix A, README |
 | D4 | Full design as the target, with a tier ladder | Scope is fixed after the Week 1 throughput measurement |
-| D5 | One Mac with MPS; more than $500 in API budget | Generation and metric scoring are the schedule risk, not the API spend |
+| D5 | One Mac with MPS; more than $500 in API budget. Changed on 2026-11-29: the runs use a GB10 box, and API spend is $0 because both attackers run locally | Generation and metric scoring are the schedule risk, not the API spend |
 
 ## 3. Findings that force paper changes
 
@@ -106,7 +106,7 @@ The GB10 rerun regenerated both corpora and re-ran both searches. Every removal 
 Three consequences for the paper:
 
 1. The G1 mark is weaker than the Mac run measured (0.976). §7 must print 0.855 above the singles table.
-2. The G1 recommendation sits below τ and is admissible only through the 0.02 tolerance. The text must say so, and the alternative at S 0.806 removes 0.042 less.
+2. The G1 recommendation sits below τ on the search split and is admissible only through the 0.02 tolerance. On holdout it reaches `S` 0.812, so the tolerance is not needed there. The text must say which split each number comes from.
 3. Document rewrite has an operating intensity on G2 (0.5) and none on G1, where every level falls below the floor. The two rows therefore select from different tactic sets.
 
 ### Holdout re-score (W3.6)
@@ -179,6 +179,8 @@ The full design is the target. Scope drops in the order listed if a gate fails.
 
 **G3, end of Week 3:** singles and depth-2 results exist, the control row matches the unattacked detection rate within the minimum detectable difference, and the false-skip sample has been scored. If depth 3 has no survivor, the preprint reports singles and pairs and says so in the abstract.
 
+**G3 status 2026-12-04:** singles, depth-2, depth-3, and the holdout re-score exist for both rows. The control matches within 0.007 (G1) and 0.003 (G2). The gate is open on one item: the false-skip sample (W3.11) has not been scored.
+
 ## 5. Phase plan
 
 ### Week 1 — decisions, skeleton, measurement (2026-11-17 to 11-23)
@@ -226,7 +228,7 @@ W2.0 blocks W2.1. Attack scores computed before R1–R6 are in the preregistrati
 
 Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2. W2.9 can proceed in parallel; it needs no corpus until the pilot. Measured on 2026-11-24: generation is about 20 s per document with the 200-token minimum, so a row needs roughly 100 minutes for 300 watermarked documents and 70 minutes for 200 calibration documents. The per-row script is `scripts/run_detection.py`; `scripts/decide_detection.py` writes the G2b decision.
 
-### Week 3 — main runs (11-24 to 11-30, moved up)
+### Week 3 — main runs (11-24 to 12-04)
 
 - [x] **W3.1** Generate the corpus: one document per prompt per key, both generator rows, discarded documents counted. Done 2026-11-25: 1,200 records per row at batch 8, `results/corpus-manifest.json` with sha256, token distribution, domain and key counts, and the discard count (G1 39, G2 0). Each record stores its generating key and the run manifest.
 - [x] **W3.2** Singles at operating intensity, plus the control row. Rerun 2026-12-01 for both rows: `results/singles-g1.{json,md}` and `results/singles-g2.{json,md}`. The control removes 0.139 on G1 (expected 0.145) and 0.004 on G2 (expected 0.007). Done when: `tab:singles` data file exists, and the control removal rate is within 0.05 of one minus the unattacked detection rate.
@@ -246,7 +248,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 ### Week 4 — analysis, figures, writing (12-08 to 12-14)
 
 - [ ] **W4.1** Generate all LaTeX tables from result files; no manual transcription. Done when: `make tables` rewrites the `.tex` fragments.
-- [ ] **W4.2** Pareto frontier figure as vector PDF, colourblind-safe, floor drawn. Done when: `paper/figures/frontier.pdf` exists.
+- [x] **W4.2** Pareto frontier figure as vector PDF, colourblind-safe, floor drawn. Done 2026-12-04: `paper/figures/frontier-g1.pdf` (139 rows) and `frontier-g2.pdf` (243 rows).
 - [ ] **W4.3** Fill every `\ph{}` placeholder from a result file, or delete the sentence. `grep -rn '\\ph{' paper` is empty. Done when: zero placeholders, and no empty cell was replaced with a qualitative claim.
 - [ ] **W4.4** Rewrite abstract, introduction findings, discussion, and conclusion from the held-out tables. The conclusion describes a frontier only after `fig:pareto` exists. Quantitative agreement with DIPPER, He et al., or MarkMyWords is stated only where scheme, length, detector, and attacker match; otherwise the sentence stays directional. Done when: numbers match the tables exactly.
 - [ ] **W4.5** Order-effect analysis: same pair in both orders. Done when: one table or paragraph with the measured asymmetry.
@@ -293,16 +295,18 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 
 ## 7. Placeholder inventory
 
-Counted 2026-11-26 with `grep -o '\ph{' <file> | wc -l`:
+Counted 2026-12-04 with `grep -rc '\\ph{' paper --include=*.tex`, 37 in total:
 
 | File | Count | What it needs |
 | --- | --- | --- |
-| `sections/07-results.tex` | 65 | τ value and justification, 13 single-tactic rows × 5 columns, 5+5 chain rows, the frontier figure, 4 per-domain rows |
-| `appendix/c-per-domain.tex` | 51 | 3 length buckets × 5 columns, 3 τ rows, failure-case list, ablation table |
+| `sections/07-results.tex` | 15 | Held-out singles, pairs, triples, and per-domain rows. It also prints pre-rerun numbers (0.976, 1.000, 0.024) that must become 0.855, 0.993, 0.139 and 0.004 |
+| `appendix/c-per-domain.tex` | 14 | Three length buckets × 5 columns, 3 τ rows, the failure-case list, and the ablation table |
 | `sections/08-discussion.tex` | 4 | Composition value, order asymmetry, literature comparison, turning point |
-| `sections/01-introduction.tex` | 4 | Document and chain counts, findings paragraph |
-| `sections/06-experimental-setup.tex` | 3 | Wall-clock time, attacker cost share, detector cost share |
-| `sections/00-abstract.tex`, `02`, `03`, `04`, `05`, `09`, `10`, `appendix/a`, `appendix/b`, `appendix/d` | 0 | Filled or never present |
+| `sections/01-introduction.tex` | 2 | Document and chain counts, findings paragraph |
+| `sections/06-experimental-setup.tex` | 1 | Wall-clock time |
+| `appendix/d-checklist.tex` | 1 | The last "yes" answer |
+
+The tables and the figure are no longer placeholders: `paper/tables/singles-g{1,2}.tex`, `intensity-g{1,2}.tex`, and `paper/figures/frontier-g{1,2}.pdf` are generated from `results/`.
 
 ## 8. Known defects to close
 
@@ -315,7 +319,7 @@ Counted 2026-11-26 with `grep -o '\ph{' <file> | wc -l`:
 - [x] **F7** — Formalise the constraint as an expectation with a reported violation rate.
 - [x] **F8** — Rename the column "Residual TPR@1%FPR" and keep the down arrow.
 - [x] **F9** — Name the evaluation package consistently (`efface/evaluate/`).
-- [x] **F10** — Create `paper/figures/` with the generated PDF, or remove the reference.
+- [x] **F10** — `paper/figures/` holds the generated frontier PDFs for both rows (2026-12-04).
 - [x] **F11** — Affiliation in `main.tex` and `CITATION.cff` is Independent researcher (D15, 2026-11-24).
 - [x] **F12** — Add a `clean` target that does not need `latexmk`, and make `tectonic` the default.
 - [x] **F13** — Define cross-lingual generation operationally or drop it.

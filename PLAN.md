@@ -9,7 +9,7 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Scheme:** MarkLLM SynthID reimplementation.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
-**Status 2026-12-03:** Both generator rows are rerun end to end on a GB10. Every removal number in the draft predates this rerun and must be replaced. G2b passes: unattacked TPR at α = 0.05 is **0.855** on G1 (Wilson 0.810–0.890) and **0.993** on G2 (0.976–0.998). The control removes 0.139 and 0.004, within 0.05 of one minus those rates. G1 recommends instruction paraphrase plus synonyms (0.908 at S 0.798). G2 recommends cross-lingual generation plus document rewrite (0.954 at S 0.854). The searches evaluated 138 chains on G1 and 242 on G2. Held-out evaluation, the two audits, and every paper table remain open. The paper gained its data sources, token counts, hardware line, and checklist answers on 2026-11-26, and the terms review is in `docs/ethics.md` §4.5. The citation gate waits on DBLP and Semantic Scholar.
+**Status 2026-12-04:** Both generator rows are rerun end to end on a GB10. Every removal number in the draft predates this rerun and must be replaced. G2b passes: unattacked TPR at α = 0.05 is **0.855** on G1 (Wilson 0.810–0.890) and **0.993** on G2 (0.976–0.998). The control removes 0.139 and 0.004, within 0.05 of one minus those rates. G1 recommends instruction paraphrase plus synonyms (0.908 at S 0.798). G2 recommends cross-lingual generation plus document rewrite (0.954 at S 0.854). The searches evaluated 138 chains on G1 and 242 on G2. The holdout re-score is done: the G1 pair stays first at 0.878 and S 0.812 on unseen prompts. On G2 the top three pairs tie within 0.008, so the paper must report the holdout ranking and name a near-tie. The two audits, the per-domain and τ tables, the second-attacker ablation, and every paper table are the remaining work. The paper gained its data sources, token counts, hardware line, and checklist answers on 2026-11-26, and the terms review is in `docs/ethics.md` §4.5. The citation gate waits on DBLP and Semantic Scholar.
 
 ---
 
@@ -46,6 +46,7 @@ These were implementation defects, not paper claims. They are recorded because e
 | I12 | `UnicodeScrub` mapped every whitespace character to a space and flattened 1,184 of 1,200 documents. The control removed 0.206 against 0.139 expected | Keep ASCII whitespace and drop only invisible format characters. Re-measure the control row | `60da8ac` |
 | I13 | The masked-LM filler ran on the CPU and dominated every MLM row | Add `--mlm-device`. A probe returned identical text on CPU and CUDA, so no row needed re-measuring | `20b6791` |
 | I14 | vLLM served 4 sequences, so the sweep ran at 36 minutes per strategy | Raise `--max-num-seqs` to 16 in `~/compose.yaml`. The file is outside the repo | none |
+| I15 | `edit_rate` compared whole documents with character-level `difflib`, which is quadratic. Workers stalled for minutes on a 4,096-token rewrite | Measure word tokens, capped at 2,000 per side. The metric is reported only, and no decision reads it | `8aab67a` |
 
 Consequence to track: I3–I6 changed the environment. Any result produced before 2026-11-21 came from a different metric stack, so no earlier number is comparable.
 
@@ -107,6 +108,32 @@ Three consequences for the paper:
 1. The G1 mark is weaker than the Mac run measured (0.976). §7 must print 0.855 above the singles table.
 2. The G1 recommendation sits below τ and is admissible only through the 0.02 tolerance. The text must say so, and the alternative at S 0.806 removes 0.042 less.
 3. Document rewrite has an operating intensity on G2 (0.5) and none on G1, where every level falls below the floor. The two rows therefore select from different tactic sets.
+
+### Holdout re-score (W3.6)
+
+The shortlist re-scored on the 40% of prompts the search never touched: 476 G1 documents and 480 G2 documents.
+
+| Row | Chain | Search removal | Holdout removal | Holdout S |
+| --- | --- | --- | --- | --- |
+| G1 | instruction + synonyms | 0.908 | 0.878 | 0.812 |
+| G1 | instruction + MLM | 0.908 | 0.847 | 0.808 |
+| G1 | multi-hop back-translation + cross-lingual | 0.870 | 0.809 | 0.788 |
+| G1 | MLM + instruction | 0.866 | 0.845 | 0.811 |
+| G1 | style + MLM + instruction | 0.857 | 0.838 | 0.814 |
+| G1 | instruction alone | 0.845 | 0.809 | 0.834 |
+| G2 | cross-lingual + document rewrite 0.5 | 0.954 | 0.917 | 0.858 |
+| G2 | style + regeneration + discourse | 0.950 | 0.892 | 0.864 |
+| G2 | document rewrite 0.5 + discourse | 0.946 | 0.925 | 0.856 |
+| G2 | single-pivot back-translation + document rewrite | 0.942 | 0.912 | 0.864 |
+| G2 | single-pivot back-translation + discourse | 0.938 | 0.917 | 0.873 |
+| G2 | instruction alone | 0.908 | 0.867 | 0.888 |
+
+Four findings:
+
+1. Every chain loses 0.02–0.06 removal on unseen prompts and gains 0.00–0.02 `S`. That is the expected search-split optimism, and it is uniform.
+2. The G1 pair stays first on holdout, at removal 0.878 and `S` 0.812. It clears the floor there without the 0.02 tolerance.
+3. The G2 ordering changes. `document rewrite + discourse` leads at 0.925, and two pairs tie at 0.917. The 0.008 gap is below the two-proportion standard error of 0.018 at 480 documents, so the paper names a near-tie, not a winner.
+4. One chain fails the floor on holdout: G1's multi-hop back-translation + cross-lingual pair falls to `S` 0.788.
 
 ## 3a. Accept bar from the 2026-11-21 review
 
@@ -206,7 +233,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [x] **W3.3** Intensity sweep at depth 1. Done 2026-12-01: 26 swept rows plus the control per row in `results/measurements-g{1,2}.jsonl` and `paper/tables/intensity-g{1,2}.tex`.
 - [x] **W3.4** Depth-2 beam search on the search split. Done 2026-12-01: eight beam members per row; 138 chains evaluated on G1 and 242 on G2, with 98 and 0 skipped.
 - [x] **W3.5** Depth-3 beam search on the search split. Done 2026-12-02: eight beam members and six shortlist entries per row, with the marginal gain over each best prefix in `results/search-log-g{1,2}.json`.
-- [ ] **W3.6** Held-out evaluation of the top chains, both splits reported. Done when: held-out file separate from the search file.
+- [x] **W3.6** Held-out evaluation of the top chains, both splits reported. Done 2026-12-04: `results/shortlist-holdout-{g1,g2}.jsonl` and `-delta-{g1,g2}.json`, scored on 476 and 480 unseen-prompt documents. The G1 pair stays first. The G2 top three tie within 0.008.
 - [ ] **W3.7** Per-domain and per-length-bucket results. Done when: data files for `tab:perdomain` and `tab:length`.
 - [ ] **W3.8** τ sensitivity at τ ± 0.05. Done when: data file for `tab:tau`.
 - [x] **W3.9** Cost and runtime log. Done 2026-12-03: `results/runlog-g1.json` and `runlog-g2.json` record 55.3 h and 48.3 h of wall clock and $0.00 of API spend.

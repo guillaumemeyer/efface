@@ -295,14 +295,14 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 
 ## 7. Placeholder inventory
 
-Counted 2026-12-04 with `grep -rc '\\ph{' paper --include=*.tex`, 27 in total after the per-domain, length, and floor tables were generated:
+Counted 2026-12-04 with `grep -rc '\\ph{' paper --include=*.tex`, 17 in total after the per-domain, length, floor, pair, and triple tables were generated:
 
 | File | Count | What it needs |
 | --- | --- | --- |
-| `sections/07-results.tex` | 11 | Five pairs, five triples, and the ablation sentence. It also prints pre-rerun numbers (0.976, 1.000, 0.024) that must become 0.855, 0.993, 0.139 and 0.004 |
 | `appendix/c-per-domain.tex` | 8 | The failure-case list and the seven-row ablation table |
 | `sections/08-discussion.tex` | 4 | Composition value, order asymmetry, literature comparison, turning point |
 | `sections/01-introduction.tex` | 2 | Document and chain counts, findings paragraph |
+| `sections/07-results.tex` | 1 | The ablation sentence. It also prints pre-rerun numbers (0.976, 1.000, 0.024) that must become 0.855, 0.993, 0.139 and 0.004 |
 | `sections/06-experimental-setup.tex` | 1 | Wall-clock time |
 | `appendix/d-checklist.tex` | 1 | The last "yes" answer |
 

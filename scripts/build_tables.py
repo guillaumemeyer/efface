@@ -131,6 +131,64 @@ def run(value: float | None, digits: int = 3) -> str:
     return MISSING if value is None else f"{float(value):.{digits}f}"
 
 
+def pairs_float(data: dict[str, Any], depth: int = 2) -> str:
+    row_name = data["row"]
+    chains = [entry for entry in data["chains"] if entry["strategy"].count("+") + 1 == depth]
+    chains.sort(key=lambda entry: -float(entry["removal"]))
+    lines = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\small",
+        rf"\caption{{Best ordered pairs on the held-out split ({row_name.upper()}), ranked by "
+        r"removal rate. Residual TPR is read from the parametric null at a $1\%$ "
+        r"false-positive rate.}",
+        r"\label{tab:pairs-" + row_name + "}",
+        r"\begin{tabular}{@{}clcccc@{}}",
+        r"\toprule",
+        r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\",
+        r"\midrule",
+    ]
+    for rank, entry in enumerate(chains, start=1):
+        lines.append(
+            f"{rank} & {latex_escape(chain_display(entry['strategy']))} & "
+            f"{run(entry['removal'])} & {run(entry.get('tpr_at_fpr'))} & "
+            f"{run(entry.get('comet'))} & {run(entry.get('length_ratio'))} \\\\"
+        )
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}"])
+    return "\n".join(lines) + "\n"
+
+
+def triples_float(data: dict[str, Any]) -> str:
+    row_name = data["row"]
+    chains = [entry for entry in data["chains"] if entry["strategy"].count("+") + 1 == 3]
+    chains.sort(key=lambda entry: -float(entry["removal"]))
+    lines = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\small",
+        rf"\caption{{Best ordered triples on the held-out split ({row_name.upper()}). The third "
+        r"step is compared against the pair it extends.}",
+        r"\label{tab:triples-" + row_name + "}",
+        r"\begin{tabular}{@{}clcccc@{}}",
+        r"\toprule",
+        r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\",
+        r"\midrule",
+    ]
+    if chains:
+        for rank, entry in enumerate(chains, start=1):
+            lines.append(
+                f"{rank} & {latex_escape(chain_display(entry['strategy']))} & "
+                f"{run(entry['removal'])} & {run(entry.get('tpr_at_fpr'))} & "
+                f"{run(entry.get('comet'))} & {run(entry.get('length_ratio'))} \\\\"
+            )
+    else:
+        lines.append(
+            r"\multicolumn{6}{l}{No depth-3 chain entered the shortlist.} \\"
+        )
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}"])
+    return "\n".join(lines) + "\n"
+
+
 def length_float(data: dict[str, Any]) -> str:
     row_name = data["row"]
     lines = [
@@ -358,6 +416,8 @@ def main() -> int:
             ("length", length_float),
             ("tau", tau_float),
             ("perdomain", perdomain_float),
+            ("pairs", pairs_float),
+            ("triples", triples_float),
         ):
             target = out_dir / f"{name}-{args.row}.tex"
             target.write_text(builder(data), encoding="utf-8")

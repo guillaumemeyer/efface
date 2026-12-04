@@ -28,43 +28,15 @@ Table~\ref{tab:intensity} reports each depth-1 setting at every intensity the ta
 
 \subsection{Pairs and Triples}
 
-Tables~\ref{tab:pairs} and~\ref{tab:triples} report the best chains at each depth on the held-out split, ordered by removal rate among chains that satisfy the semantic floor. The full ranked list is released with the results archive.
+Tables~\ref{tab:pairs-g1},~\ref{tab:pairs-g2},~\ref{tab:triples-g1}, and~\ref{tab:triples-g2} report the best chains at each depth on the held-out split, ordered by removal rate among chains that satisfy the semantic floor. The full ranked list is released with the results archive.
 
-\begin{table}[t]
-\centering
-\small
-\caption{Best ordered pairs. Ranks are by removal rate among admissible chains.}
-\label{tab:pairs}
-\begin{tabular}{@{}clcccc@{}}
-\toprule
-Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\
-\midrule
-1 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-2 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-3 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-4 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-5 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{tables/pairs-g1}
 
-\begin{table}[t]
-\centering
-\small
-\caption{Best ordered triples. The third step is compared against the pair it extends.}
-\label{tab:triples}
-\begin{tabular}{@{}clcccc@{}}
-\toprule
-Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\
-\midrule
-1 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-2 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-3 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-4 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-5 & \ph{chain} & \ph{run} & \ph{run} & \ph{run} & \ph{run} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{tables/pairs-g2}
+
+\input{tables/triples-g1}
+
+\input{tables/triples-g2}
 
 \subsection{Frontier}
 

@@ -122,6 +122,23 @@ def test_document_subsample_keeps_whole_prompts_balanced_across_domains():
     } == {domain: 60 for domain in domains}
 
 
+def test_document_output_records_one_row_per_document(tmp_path):
+    instance, _ = scorer(tmp_path, document_output=tmp_path / "documents.jsonl")
+    instance(STRATEGY)
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / "documents.jsonl").read_text().splitlines()
+        if line.strip()
+    ]
+    assert len(rows) == 3
+    assert [row["doc_id"] for row in rows] == ["d1", "d2", "d3"]
+    assert rows[0]["removed"] is True
+    assert rows[2]["removed"] is False
+    assert rows[0]["S"] == pytest.approx(0.9)
+    assert rows[0]["domain"] == "news"
+    assert rows[0]["length_ratio"] > 0
+
+
 def test_payment_required_stops_the_run_instead_of_marking_documents_failed(tmp_path):
     from efface.attacks.client import PaymentRequiredError
 

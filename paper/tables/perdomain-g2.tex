@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Recommended chain per domain on held-out documents (G2), with the search-split chain fixed at $\tau$.}
+\label{tab:perdomain-g2}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Domain & Recommended chain & Removal $\uparrow$ & COMET $\uparrow$ \\
+\midrule
+Creative writing & Cross-lingual generation + Document rewrite 0.5 & 0.975 & 0.827 \\
+Long-form QA & Document rewrite 0.5 + Discourse paraphrase & 0.967 & 0.850 \\
+MarkMyWords tasks & Document rewrite 0.5 + Discourse paraphrase & 0.925 & 0.806 \\
+News writing & Single-pivot back-translation + Document rewrite 0.5 & 0.925 & 0.834 \\
+\bottomrule
+\end{tabular}
+\end{table}

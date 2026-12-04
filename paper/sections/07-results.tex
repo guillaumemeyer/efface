@@ -83,21 +83,8 @@ The top five chains, the best single tactic, and the control are re-run end to e
 
 \subsection{Per-Domain Results}
 
-Table~\ref{tab:perdomain} repeats the recommended chain per domain. Domain effects are expected: news writing constrains entities and numbers, question answering constrains facts, and creative writing leaves more room for paraphrase.
+Tables~\ref{tab:perdomain-g1} and~\ref{tab:perdomain-g2} repeat the selection within each domain. Domain effects are expected: news writing constrains entities and numbers, question answering constrains facts, and creative writing leaves more room for paraphrase.
 
-\begin{table}[t]
-\centering
-\small
-\caption{Recommended chain per domain at the same floor $\tau$.}
-\label{tab:perdomain}
-\begin{tabular}{@{}llcc@{}}
-\toprule
-Domain & Recommended chain & Removal $\uparrow$ & COMET $\uparrow$ \\
-\midrule
-News writing              & \ph{chain} & \ph{run} & \ph{run} \\
-Long-form QA              & \ph{chain} & \ph{run} & \ph{run} \\
-Creative writing          & \ph{chain} & \ph{run} & \ph{run} \\
-MarkMyWords tasks         & \ph{chain} & \ph{run} & \ph{run} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{tables/perdomain-g1}
+
+\input{tables/perdomain-g2}

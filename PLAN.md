@@ -236,8 +236,8 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [x] **W3.4** Depth-2 beam search on the search split. Done 2026-12-01: eight beam members per row; 138 chains evaluated on G1 and 242 on G2, with 98 and 0 skipped.
 - [x] **W3.5** Depth-3 beam search on the search split. Done 2026-12-02: eight beam members and six shortlist entries per row, with the marginal gain over each best prefix in `results/search-log-g{1,2}.json`.
 - [x] **W3.6** Held-out evaluation of the top chains, both splits reported. Done 2026-12-04: `results/shortlist-holdout-{g1,g2}.jsonl` and `-delta-{g1,g2}.json`, scored on 476 and 480 unseen-prompt documents. The G1 pair stays first. The G2 top three tie within 0.008.
-- [ ] **W3.7** Per-domain and per-length-bucket results. Done when: data files for `tab:perdomain` and `tab:length`.
-- [ ] **W3.8** τ sensitivity at τ ± 0.05. Done when: data file for `tab:tau`.
+- [x] **W3.7** Per-domain and per-length-bucket results. Done 2026-12-04: `results/breakdown-g{1,2}.json` and `paper/tables/{length,perdomain}-g{1,2}.tex`, rebuilt from 2,856 and 2,880 held-out documents with `scripts/build_breakdowns.py`. Length buckets split at 250 and 350 tokens.
+- [x] **W3.8** τ sensitivity at τ ± 0.05. Done 2026-12-04: `results/breakdown-g{1,2}.json` and `paper/tables/tau-g{1,2}.tex`. The chain is selected on the search split at each floor and reported on holdout. G1 has no admissible chain at τ + 0.05.
 - [x] **W3.9** Cost and runtime log. Done 2026-12-03: `results/runlog-g1.json` and `runlog-g2.json` record 55.3 h and 48.3 h of wall clock and $0.00 of API spend.
 - [ ] **W3.10** Second-attacker ablation: re-run the top five chains, the best single tactic, and the control with the ablation attacker on the held-out split; report rank correlation and the maximum removal delta. Done when: `tab:ablation` data file exists.
 - [ ] **W3.11** False-skip audit (R4) on the headroom rule. Done when: the paper reports the sample size, the predicted \(S\), the measured \(S\), and the fraction that were admissible.
@@ -281,13 +281,13 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [ ] **`04-attack-catalogue.tex`** — One row per implemented module. Column name "Closest published relative". Operational difference for DIPPER, the self-information infill policy, Three Bricks, and He et al. Intensity units, plus a pointer to the achieved-edit-rate column. Cross-lingual generation matches D5.
 - [ ] **`05-combination-search.tex`** — Beam width, prefix caching, pruning margins, chains evaluated, chains skipped, false-skip rate, off-beam gap. The additive screen is described as a budget rule whose error is measured.
 - [ ] **`06-experimental-setup.tex`** — Generator rows, attacker table, and data rows are filled, and the hardware line landed 2026-11-26. Still open: wall-clock time and the two cost shares.
-- [ ] **`07-results.tex`** — Fill singles, pairs, triples, per-domain, and the frontier from generated tables. State which \(S\) selected the chain. Report MAUVE, BLEURT, length ratio, and achieved edit rate beside \(S\). Include the unattacked detection rate in the singles table or directly above it.
+- [ ] **`07-results.tex`** — Fill pairs, triples, and the ablation sentence from generated tables. State which \(S\) selected the chain. Report MAUVE, BLEURT, length ratio, and achieved edit rate beside \(S\). Include the unattacked detection rate in the singles table or directly above it. The per-domain tables are generated (`tables/perdomain-g{1,2}`).
 - [ ] **`08-discussion.tex`** — Fill composition value, order effects, literature comparison, turning point; remove the human check.
 - [ ] **`09-limitations-ethics.tex`** — Remove the human sample; add the reimplementation caveat; fill length and model-drift fields; keep the disclosure promise.
 - [ ] **`10-conclusion.tex`** — Describe a frontier only after the figure exists. Match the held-out recommendation and its cost in \(S\).
 - [ ] **`appendix/a-prompts.tex`** — Delete the rating protocol; keep the attack prompts; add the regeneration prompt.
 - [ ] **`appendix/b-hyperparameters.tex`** — Fill all 13 rows, search settings, detector settings.
-- [ ] **`appendix/c-per-domain.tex`** — Fill length buckets, τ sensitivity, failure cases.
+- [ ] **`appendix/c-per-domain.tex`** — Length buckets and τ sensitivity are generated (`tables/length-g{1,2}`, `tables/tau-g{1,2}`). Still open: the failure-case list and the ablation table.
 - [ ] **`appendix/d-checklist.tex`** — The `eval/` path is fixed, and the data link, runtime, and infrastructure answers landed 2026-11-26. Still open: make every "yes" true of the final tables.
 - [ ] **`paper/README.md`** — Remove the missing `figures/` reference; document `make tectonic` as the default.
 - [ ] **`README.md`** — Rewrite status, setup, catalogue, experiment tables, results, reproduction table, checklist, citations.
@@ -295,12 +295,12 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 
 ## 7. Placeholder inventory
 
-Counted 2026-12-04 with `grep -rc '\\ph{' paper --include=*.tex`, 37 in total:
+Counted 2026-12-04 with `grep -rc '\\ph{' paper --include=*.tex`, 27 in total after the per-domain, length, and floor tables were generated:
 
 | File | Count | What it needs |
 | --- | --- | --- |
-| `sections/07-results.tex` | 15 | Held-out singles, pairs, triples, and per-domain rows. It also prints pre-rerun numbers (0.976, 1.000, 0.024) that must become 0.855, 0.993, 0.139 and 0.004 |
-| `appendix/c-per-domain.tex` | 14 | Three length buckets × 5 columns, 3 τ rows, the failure-case list, and the ablation table |
+| `sections/07-results.tex` | 11 | Five pairs, five triples, and the ablation sentence. It also prints pre-rerun numbers (0.976, 1.000, 0.024) that must become 0.855, 0.993, 0.139 and 0.004 |
+| `appendix/c-per-domain.tex` | 8 | The failure-case list and the seven-row ablation table |
 | `sections/08-discussion.tex` | 4 | Composition value, order asymmetry, literature comparison, turning point |
 | `sections/01-introduction.tex` | 2 | Document and chain counts, findings paragraph |
 | `sections/06-experimental-setup.tex` | 1 | Wall-clock time |

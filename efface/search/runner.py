@@ -23,9 +23,9 @@ from pathlib import Path
 from typing import Any
 
 from efface.attacks.client import PaymentRequiredError
-from efface.chains import ChainExecutor
+from efface.chains import ChainExecutor, edit_rate
 from efface.evaluate import is_removed
-from efface.evaluate.preservation import composite
+from efface.evaluate.preservation import composite, length_ratio
 from efface.search.passes import Measurement
 from efface.search.strategy import Strategy, strategy_key, strategy_slug
 
@@ -41,6 +41,7 @@ class Document:
     domain: str
     key: int
     text: str
+    tokens: int | None = None
 
 
 def batched_scores(metric: Any, pairs: Sequence[tuple[str, str]], batch_size: int) -> list[float]:
@@ -125,6 +126,7 @@ class CorpusScorer:
         calls_per_tactic: dict[str, int] | None = None,
         max_new_measurements: int | None = None,
         max_cost_usd: float | None = None,
+        document_output: str | Path | None = None,
         log: Callable[[str], None] = print,
     ) -> None:
         if not documents:
@@ -145,6 +147,9 @@ class CorpusScorer:
         self.calls_per_tactic = calls_per_tactic or {}
         self.max_new_measurements = max_new_measurements
         self.max_cost_usd = max_cost_usd
+        self.document_output = Path(document_output) if document_output else None
+        if self.document_output is not None:
+            self.document_output.parent.mkdir(parents=True, exist_ok=True)
         self.log = log
         self.document_set_sha256 = hashlib.sha256(
             "\n".join(sorted(document.doc_id for document in self.documents)).encode()
@@ -213,20 +218,30 @@ class CorpusScorer:
                 {"bertscore": bert_value, "comet": min(1.0, max(0.0, comet_value))}
             )
         removed: list[bool] = []
+        pvalues: list[float | None] = []
+        detector_scores: list[float | None] = []
         failed = len(texts) - len(usable)
         usable_set = set(usable)
         for index, (document, text) in enumerate(zip(self.documents, texts, strict=True)):
             if index not in usable_set:
                 removed.append(False)
+                pvalues.append(None)
+                detector_scores.append(None)
                 continue
             try:
-                pvalue = self.detector.score(text, document.key).pvalue
+                score = self.detector.score(text, document.key)
             except Exception as error:  # noqa: BLE001 - a degenerate text is a failed document
                 self.log(f"detection failed for {document.doc_id}: {error}")
                 failed += 1
                 removed.append(False)
+                pvalues.append(None)
+                detector_scores.append(None)
                 continue
-            removed.append(is_removed(pvalue, alpha=self.alpha))
+            removed.append(is_removed(score.pvalue, alpha=self.alpha))
+            pvalues.append(float(score.pvalue))
+            detector_scores.append(
+                float(score.score) if getattr(score, "score", None) is not None else None
+            )
         cost = self._estimate_cost([text or "" for text in texts], sources, strategy)
         measurement = Measurement(
             strategy=strategy,
@@ -253,7 +268,72 @@ class CorpusScorer:
             self._rows[strategy_key(strategy)] = measurement
             self._new += 1
             self._spent += cost
+        if self.document_output is not None:
+            self._write_documents(
+                strategy,
+                texts,
+                usable_set,
+                preservation,
+                removed,
+                pvalues,
+                detector_scores,
+                bert_scores,
+                comet_scores,
+            )
         return measurement
+
+    def _write_documents(
+        self,
+        strategy: Strategy,
+        texts: Sequence[str | None],
+        usable: set[int],
+        preservation: Sequence[float],
+        removed: Sequence[bool],
+        pvalues: Sequence[float | None],
+        detector_scores: Sequence[float | None],
+        bert_scores: Sequence[float],
+        comet_scores: Sequence[float],
+    ) -> None:
+        """Append one row per document, so slices can be rebuilt without a rerun."""
+        target = self.document_output
+        if target is None:
+            return
+        bert_by_index = dict(zip(usable, bert_scores, strict=True))
+        comet_by_index = dict(zip(usable, comet_scores, strict=True))
+        slug = strategy_slug(strategy)
+        with self._write_lock:
+            with target.open("a", encoding="utf-8") as handle:
+                for index, document in enumerate(self.documents):
+                    ok = index in usable
+                    attacked = texts[index]
+                    handle.write(
+                        json.dumps(
+                            {
+                                "strategy": slug,
+                                "doc_id": document.doc_id,
+                                "prompt_id": document.prompt_id,
+                                "domain": document.domain,
+                                "key": document.key,
+                                "tokens": document.tokens,
+                                "removed": bool(removed[index]),
+                                "pvalue": pvalues[index],
+                                "detector_score": detector_scores[index],
+                                "bertscore": bert_by_index.get(index),
+                                "comet": comet_by_index.get(index),
+                                "S": preservation[index] if ok else None,
+                                "length_ratio": (
+                                    length_ratio(document.text, attacked)
+                                    if ok and attacked
+                                    else None
+                                ),
+                                "edit_rate": (
+                                    edit_rate(document.text, attacked) if ok and attacked else None
+                                ),
+                            },
+                            ensure_ascii=False,
+                        )
+                        + "\n"
+                    )
 
     def __call__(self, strategy: Strategy) -> Measurement:
         cached = self._rows.get(strategy_key(strategy))

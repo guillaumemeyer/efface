@@ -1,0 +1,204 @@
+{
+  "row": "g2",
+  "split": "holdout",
+  "tau": 0.8,
+  "epsilon": 0.02,
+  "fpr": 0.01,
+  "n_documents": 480,
+  "recommended": {
+    "strategy": "crosslingual_generation@1+document_rewrite@0.5",
+    "removal": 0.9166666666666666,
+    "S": 0.8576149354067941,
+    "search_removal": 0.9541666666666667,
+    "search_S": 0.8536524838147064,
+    "n": 480,
+    "tpr_at_fpr": 0.01875,
+    "comet": 0.8254636339222391,
+    "bertscore": 0.8897662368913491,
+    "length_ratio": 0.6730889301737923,
+    "edit_rate": 0.7650247975944534
+  },
+  "below_floor_fraction": 0.09166666666666666,
+  "chains": [
+    {
+      "strategy": "document_rewrite@0.5+discourse_paraphrase@1",
+      "removal": 0.925,
+      "S": 0.8560664507870873,
+      "search_removal": 0.9458333333333333,
+      "search_S": 0.853034799763312,
+      "n": 480,
+      "tpr_at_fpr": 0.01875,
+      "comet": 0.8242229135086139,
+      "bertscore": 0.8879099880655607,
+      "length_ratio": 0.7171579683394298,
+      "edit_rate": 0.7781790590285943
+    },
+    {
+      "strategy": "crosslingual_generation@1+document_rewrite@0.5",
+      "removal": 0.9166666666666666,
+      "S": 0.8576149354067941,
+      "search_removal": 0.9541666666666667,
+      "search_S": 0.8536524838147064,
+      "n": 480,
+      "tpr_at_fpr": 0.01875,
+      "comet": 0.8254636339222391,
+      "bertscore": 0.8897662368913491,
+      "length_ratio": 0.6730889301737923,
+      "edit_rate": 0.7650247975944534
+    },
+    {
+      "strategy": "backtranslate_single@1+discourse_paraphrase@1",
+      "removal": 0.9166666666666666,
+      "S": 0.8732246113630633,
+      "search_removal": 0.9375,
+      "search_S": 0.8745373338771363,
+      "n": 480,
+      "tpr_at_fpr": 0.029166666666666667,
+      "comet": 0.8453070379172762,
+      "bertscore": 0.9011421848088503,
+      "length_ratio": 0.8382805954872781,
+      "edit_rate": 0.7974860095506414
+    },
+    {
+      "strategy": "backtranslate_single@1+document_rewrite@0.5",
+      "removal": 0.9125,
+      "S": 0.8643620047407846,
+      "search_removal": 0.9416666666666667,
+      "search_S": 0.862116645462811,
+      "n": 480,
+      "tpr_at_fpr": 0.027083333333333334,
+      "comet": 0.8337028242026766,
+      "bertscore": 0.8950211852788925,
+      "length_ratio": 0.6514270686381135,
+      "edit_rate": 0.755866265322203
+    },
+    {
+      "strategy": "style_normalisation@1+regeneration@1+discourse_paraphrase@1",
+      "removal": 0.8916666666666667,
+      "S": 0.863926988778015,
+      "search_removal": 0.95,
+      "search_S": 0.8632255086675287,
+      "n": 480,
+      "tpr_at_fpr": 0.04375,
+      "comet": 0.8335784376909335,
+      "bertscore": 0.8942755398650964,
+      "length_ratio": 0.7258034922213731,
+      "edit_rate": 0.7913477767673078
+    },
+    {
+      "strategy": "instruction_paraphrase@1",
+      "removal": 0.8666666666666667,
+      "S": 0.887965824517111,
+      "search_removal": 0.9083333333333333,
+      "search_S": 0.885011849552393,
+      "n": 480,
+      "tpr_at_fpr": 0.06875,
+      "comet": 0.8590820650259654,
+      "bertscore": 0.9168495840082566,
+      "length_ratio": 0.8408681691781426,
+      "edit_rate": 0.7594921723045908
+    }
+  ],
+  "tau_sensitivity": [
+    {
+      "tau": 0.75,
+      "chain": "crosslingual_generation@1+document_rewrite@0.5",
+      "search_S": 0.8536524838147064,
+      "removal": 0.9166666666666666,
+      "S": 0.8576149354067941,
+      "comet": 0.8254636339222391,
+      "below_floor_fraction": 0.035416666666666666
+    },
+    {
+      "tau": 0.8,
+      "chain": "crosslingual_generation@1+document_rewrite@0.5",
+      "search_S": 0.8536524838147064,
+      "removal": 0.9166666666666666,
+      "S": 0.8576149354067941,
+      "comet": 0.8254636339222391,
+      "below_floor_fraction": 0.09166666666666666
+    },
+    {
+      "tau": 0.85,
+      "chain": "crosslingual_generation@1+document_rewrite@0.5",
+      "search_S": 0.8536524838147064,
+      "removal": 0.9166666666666666,
+      "S": 0.8576149354067941,
+      "comet": 0.8254636339222391,
+      "below_floor_fraction": 0.29375
+    }
+  ],
+  "domains": [
+    {
+      "domain": "creative_writing",
+      "n": 720,
+      "chain": "crosslingual_generation@1+document_rewrite@0.5",
+      "removal": 0.975,
+      "S": 0.8603910531848669,
+      "comet": 0.8268906789521376,
+      "tpr_at_fpr": 0.0
+    },
+    {
+      "domain": "long_form_qa",
+      "n": 720,
+      "chain": "document_rewrite@0.5+discourse_paraphrase@1",
+      "removal": 0.9666666666666667,
+      "S": 0.871189791460832,
+      "comet": 0.8501696765422821,
+      "tpr_at_fpr": 0.0
+    },
+    {
+      "domain": "markmywords",
+      "n": 720,
+      "chain": "document_rewrite@0.5+discourse_paraphrase@1",
+      "removal": 0.925,
+      "S": 0.8452560796091954,
+      "comet": 0.8064776015778382,
+      "tpr_at_fpr": 0.025
+    },
+    {
+      "domain": "news",
+      "n": 720,
+      "chain": "backtranslate_single@1+document_rewrite@0.5",
+      "removal": 0.925,
+      "S": 0.8644029460847378,
+      "comet": 0.8340760702888171,
+      "tpr_at_fpr": 0.025
+    }
+  ],
+  "length": [
+    {
+      "bucket": "150-249",
+      "n": 25,
+      "removal": 1.0,
+      "tpr_at_fpr": 0.0,
+      "comet": 0.774120945930481,
+      "bertscore": 0.8902340340614319,
+      "S": 0.8321774899959564,
+      "length_ratio": 0.686049496110364,
+      "edit_rate": 0.7955213885829618
+    },
+    {
+      "bucket": "250-349",
+      "n": 53,
+      "removal": 0.9245283018867925,
+      "tpr_at_fpr": 0.03773584905660377,
+      "comet": 0.8021772605068279,
+      "bertscore": 0.8919828669080194,
+      "S": 0.8470800637074236,
+      "length_ratio": 0.5814115348098174,
+      "edit_rate": 0.7646948382576948
+    },
+    {
+      "bucket": "350+",
+      "n": 402,
+      "removal": 0.9104477611940298,
+      "tpr_at_fpr": 0.017412935323383085,
+      "comet": 0.8317266811630619,
+      "bertscore": 0.8894449027616587,
+      "S": 0.8605857919623603,
+      "length_ratio": 0.6843697456112957,
+      "edit_rate": 0.7631717455301138
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Recommended chain per domain on held-out documents (G1), with the search-split chain fixed at $\tau$.}
+\label{tab:perdomain-g1}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Domain & Recommended chain & Removal $\uparrow$ & COMET $\uparrow$ \\
+\midrule
+Creative writing & Instruction paraphrase + Synonym substitution 0.4 & 0.900 & 0.732 \\
+Long-form QA & Instruction paraphrase + Synonym substitution 0.4 & 0.883 & 0.752 \\
+MarkMyWords tasks & Masked-LM infilling 0.3 + Instruction paraphrase & 0.880 & 0.746 \\
+News writing & Instruction paraphrase + Synonym substitution 0.4 & 0.891 & 0.746 \\
+\bottomrule
+\end{tabular}
+\end{table}

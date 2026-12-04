@@ -67,6 +67,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--attacker", default=search_attacker())
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--cache-dir", default=None)
+    parser.add_argument(
+        "--document-output",
+        default=None,
+        help="optional JSONL path for one row per document (domain, length, S, removal)",
+    )
+    parser.add_argument(
+        "--control",
+        action="store_true",
+        help="also measure the unicode_scrub control row",
+    )
     return parser.parse_args(argv)
 
 
@@ -87,6 +97,8 @@ def main() -> int:
 
     summary = json.loads(summary_path.read_text())
     strategies = [parse_slug(entry["strategy"]) for entry in summary["shortlist"]]
+    if args.control:
+        strategies.insert(0, (("unicode_scrub", 1.0),))
     if not strategies:
         raise SystemExit("the summary has no shortlist")
 
@@ -115,6 +127,7 @@ def main() -> int:
                 domain=str(record.get("domain", "")),
                 key=int(record["key"]),
                 text=str(record["text"]),
+                tokens=tokens,
             )
         )
     print(f"{args.split} split: {len(documents)} documents")
@@ -172,6 +185,7 @@ def main() -> int:
         price_in_per_mtok=float(pricing["input"]),
         price_out_per_mtok=float(pricing["output"]),
         calls_per_tactic=CALLS_PER_TACTIC,
+        document_output=args.document_output,
     )
 
     subset = {}

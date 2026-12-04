@@ -32,6 +32,13 @@ DISPLAY_NAMES = {
     "unicode_scrub": "Unicode scrub",
 }
 
+DOMAIN_NAMES = {
+    "news": "News writing",
+    "long_form_qa": "Long-form QA",
+    "creative_writing": "Creative writing",
+    "markmywords": "MarkMyWords tasks",
+}
+
 CONTROL_TACTIC = "unicode_scrub"
 CONTROL_LABEL = "Unicode scrub (control)"
 MISSING = "--"
@@ -70,6 +77,11 @@ def parse_args() -> argparse.Namespace:
         default="paper/tables",
         help="directory for the generated fragments",
     )
+    parser.add_argument(
+        "--breakdown",
+        default=None,
+        help="default: results/breakdown-{row}.json",
+    )
     return parser.parse_args()
 
 
@@ -98,6 +110,104 @@ def single_tactic(row: dict[str, Any]) -> tuple[str, float] | None:
 def format_failed(row: dict[str, Any]) -> str:
     value = row.get("failed_documents")
     return MISSING if value is None else str(int(value))
+
+
+def chain_display(slug: str | None) -> str:
+    if not slug:
+        return "none admissible"
+    parts = []
+    for step in slug.split("+"):
+        tactic, _, level = step.partition("@")
+        text = display_name(tactic)
+        if level:
+            value = float(level)
+            if abs(value - 1.0) > 1e-9:
+                text = f"{text} {value:g}"
+        parts.append(text)
+    return " + ".join(parts)
+
+
+def run(value: float | None, digits: int = 3) -> str:
+    return MISSING if value is None else f"{float(value):.{digits}f}"
+
+
+def length_float(data: dict[str, Any]) -> str:
+    row_name = data["row"]
+    lines = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\small",
+        rf"\caption{{Removal and preservation by length bucket for the recommended "
+        rf"chain on {row_name.upper()}. TPR at a $1\%$ false-positive rate comes from "
+        r"the parametric null.}",
+        r"\label{tab:length-" + row_name + "}",
+        r"\begin{tabular}{@{}lcccc@{}}",
+        r"\toprule",
+        r"Bucket (tokens) & Documents & Removal $\uparrow$ & TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ \\",
+        r"\midrule",
+    ]
+    for entry in data["length"]:
+        lines.append(
+            f"{latex_escape(entry['bucket'])} & {int(entry.get('n', 0))} & "
+            f"{run(entry.get('removal'))} & {run(entry.get('tpr_at_fpr'))} & "
+            f"{run(entry.get('comet'))} \\\\"
+        )
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}"])
+    return "\n".join(lines) + "\n"
+
+
+def tau_float(data: dict[str, Any]) -> str:
+    row_name = data["row"]
+    labels = {
+        round(data["tau"] - 0.05, 4): r"$\tau - 0.05$",
+        round(data["tau"], 4): r"$\tau$",
+        round(data["tau"] + 0.05, 4): r"$\tau + 0.05$",
+    }
+    lines = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\small",
+        rf"\caption{{Recommended chain at three semantic floors on {row_name.upper()}. "
+        r"The chain is selected on the search split at each floor, with the same "
+        r"$0.02$ tolerance, and the removal and COMET columns are held-out values.}",
+        r"\label{tab:tau-" + row_name + "}",
+        r"\begin{tabular}{@{}lccc@{}}",
+        r"\toprule",
+        r"Floor & Recommended chain & Removal $\uparrow$ & COMET $\uparrow$ \\",
+        r"\midrule",
+    ]
+    for entry in data["tau_sensitivity"]:
+        label = labels.get(round(float(entry["tau"]), 4), f"{entry['tau']:.2f}")
+        lines.append(
+            f"{label} & {latex_escape(chain_display(entry['chain']))} & "
+            f"{run(entry.get('removal'))} & {run(entry.get('comet'))} \\\\"
+        )
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}"])
+    return "\n".join(lines) + "\n"
+
+
+def perdomain_float(data: dict[str, Any]) -> str:
+    row_name = data["row"]
+    lines = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\small",
+        rf"\caption{{Recommended chain per domain on held-out documents ({row_name.upper()}), "
+        r"with the search-split chain fixed at $\tau$.}",
+        r"\label{tab:perdomain-" + row_name + "}",
+        r"\begin{tabular}{@{}llcc@{}}",
+        r"\toprule",
+        r"Domain & Recommended chain & Removal $\uparrow$ & COMET $\uparrow$ \\",
+        r"\midrule",
+    ]
+    for entry in data["domains"]:
+        domain = DOMAIN_NAMES.get(str(entry["domain"]), str(entry["domain"]))
+        lines.append(
+            f"{latex_escape(domain)} & {latex_escape(chain_display(entry['chain']))} & "
+            f"{run(entry.get('removal'))} & {run(entry.get('comet'))} \\\\"
+        )
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}"])
+    return "\n".join(lines) + "\n"
 
 
 def singles_float(rows: list[dict[str, Any]]) -> str:
@@ -237,10 +347,22 @@ def main() -> int:
     singles_out.write_text(singles_float(selected), encoding="utf-8")
     intensity_out.write_text(intensity_float(sweep, control), encoding="utf-8")
 
-    print(
-        f"{singles_out}: {len(selected)} tactic rows; "
-        f"{intensity_out}: {len(sweep)} sweep rows plus control"
-    )
+    written = [
+        f"{singles_out}: {len(selected)} tactic rows",
+        f"{intensity_out}: {len(sweep)} sweep rows plus control",
+    ]
+    breakdown_path = Path(args.breakdown or f"results/breakdown-{args.row}.json")
+    if breakdown_path.exists():
+        data = json.loads(breakdown_path.read_text(encoding="utf-8"))
+        for name, builder in (
+            ("length", length_float),
+            ("tau", tau_float),
+            ("perdomain", perdomain_float),
+        ):
+            target = out_dir / f"{name}-{args.row}.tex"
+            target.write_text(builder(data), encoding="utf-8")
+            written.append(str(target))
+    print("; ".join(written))
     return 0
 
 

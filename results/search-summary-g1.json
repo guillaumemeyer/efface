@@ -1,0 +1,125 @@
+{
+  "recommended": {
+    "strategy": "instruction_paraphrase@1+synonym_substitution@0.4",
+    "depth": 2,
+    "removal": 0.907563,
+    "preservation": 0.798177,
+    "n_documents": 238,
+    "n_prompts": 80
+  },
+  "shortlist": [
+    {
+      "strategy": "instruction_paraphrase@1+synonym_substitution@0.4",
+      "depth": 2,
+      "removal": 0.907563,
+      "preservation": 0.798177,
+      "n_documents": 238,
+      "n_prompts": 80
+    },
+    {
+      "strategy": "instruction_paraphrase@1+mlm_infill@0.3",
+      "depth": 2,
+      "removal": 0.907563,
+      "preservation": 0.794701,
+      "n_documents": 238,
+      "n_prompts": 80
+    },
+    {
+      "strategy": "backtranslate_multi@1+crosslingual_generation@1",
+      "depth": 2,
+      "removal": 0.869748,
+      "preservation": 0.784898,
+      "n_documents": 238,
+      "n_prompts": 80
+    },
+    {
+      "strategy": "mlm_infill@0.3+instruction_paraphrase@1",
+      "depth": 2,
+      "removal": 0.865546,
+      "preservation": 0.805939,
+      "n_documents": 238,
+      "n_prompts": 80
+    },
+    {
+      "strategy": "style_normalisation@1+mlm_infill@0.3+instruction_paraphrase@1",
+      "depth": 3,
+      "removal": 0.857143,
+      "preservation": 0.798317,
+      "n_documents": 238,
+      "n_prompts": 80
+    },
+    {
+      "strategy": "instruction_paraphrase@1",
+      "depth": 1,
+      "removal": 0.844538,
+      "preservation": 0.821276,
+      "n_documents": 238,
+      "n_prompts": 80
+    }
+  ],
+  "beams": {
+    "1": [
+      "instruction_paraphrase@1",
+      "crosslingual_generation@1",
+      "discourse_paraphrase@0.6",
+      "backtranslate_multi@1",
+      "style_normalisation@1",
+      "mlm_infill@0.3",
+      "backtranslate_single@1",
+      "regeneration@1"
+    ],
+    "2": [
+      "instruction_paraphrase@1+synonym_substitution@0.4",
+      "instruction_paraphrase@1+mlm_infill@0.3",
+      "backtranslate_multi@1+crosslingual_generation@1",
+      "mlm_infill@0.3+instruction_paraphrase@1",
+      "style_normalisation@1+mlm_infill@0.3",
+      "style_normalisation@1+synonym_substitution@0.4",
+      "mlm_infill@0.3+backtranslate_multi@1",
+      "backtranslate_multi@1+synonym_substitution@0.4"
+    ],
+    "3": [
+      "style_normalisation@1+mlm_infill@0.3+instruction_paraphrase@1",
+      "mlm_infill@0.3+backtranslate_multi@1+mlm_infill@0.3",
+      "style_normalisation@1+synonym_substitution@0.4+instruction_paraphrase@1",
+      "style_normalisation@1+synonym_substitution@0.4+discourse_paraphrase@0.6",
+      "style_normalisation@1+synonym_substitution@0.4+mlm_infill@0.3",
+      "style_normalisation@1+mlm_infill@0.3+synonym_substitution@0.4",
+      "style_normalisation@1+mlm_infill@0.3+backtranslate_multi@1",
+      "style_normalisation@1+synonym_substitution@0.4+regeneration@1"
+    ]
+  },
+  "operating_intensity": {
+    "instruction_paraphrase": 1.0,
+    "discourse_paraphrase": 0.6,
+    "mlm_infill": 0.3,
+    "style_normalisation": 1.0,
+    "document_rewrite": null,
+    "backtranslate_single": 1.0,
+    "backtranslate_multi": 1.0,
+    "crosslingual_generation": 1.0,
+    "synonym_substitution": 0.4,
+    "random_edits": 0.1,
+    "typo_noise": 0.01,
+    "regeneration": 1.0
+  },
+  "evaluated": 138,
+  "skipped": 98,
+  "stop_reason": null,
+  "estimated_cost_usd": 0.0,
+  "attacker": {
+    "id": "qwen36_a3b",
+    "model": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+    "snapshot": "1355db6a052410cfd62085d94b58866fd0f2c3c5",
+    "precision": "nvfp4",
+    "temperature": 0.9,
+    "timeout": 300.0,
+    "max_tokens": 4096,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "top_p": 0.8
+    }
+  }
+}

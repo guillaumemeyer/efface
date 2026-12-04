@@ -1,0 +1,36 @@
+{
+  "row": "g1",
+  "model": "facebook/opt-1.3b",
+  "scheme": "markllm-synthid",
+  "generated_documents": 300,
+  "scored_documents": 296,
+  "discarded_short": 4,
+  "min_tokens": 150,
+  "alpha": 0.05,
+  "detected": 253,
+  "tpr_at_alpha": 0.8547297297297297,
+  "wilson_lower": 0.8100423950329668,
+  "wilson_upper": 0.8903277299856033,
+  "calibration_documents": 220,
+  "tpr_at_1pct_fpr_parametric": 0.8547297297297297,
+  "empirical_calibration_quantile": 0.5242424242424243,
+  "empirical_tpr_at_1pct": 0.8412162162162162,
+  "null": {
+    "mean": 0.5005321288508785,
+    "variance_scale": 0.23455054561815997,
+    "n_documents": 220,
+    "source": "empirical"
+  },
+  "gate": {
+    "passes": true,
+    "observed_floor": 0.8,
+    "lower_bound_floor": 0.7,
+    "min_documents": 200
+  },
+  "domains": {
+    "creative_writing": 74,
+    "long_form_qa": 75,
+    "markmywords": 73,
+    "news": 74
+  }
+}

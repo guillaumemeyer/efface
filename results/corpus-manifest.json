@@ -1,0 +1,39 @@
+{
+  "min_tokens": 150,
+  "rows": {
+    "g2": {
+      "path": "results/corpus-g2-full.jsonl",
+      "sha256": "fb606b1df5a40604d1a7fb347c710664283eb0b6189a7b12f2d48469a7826707",
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "scheme": "markllm-synthid",
+      "records": 1200,
+      "unique_doc_ids": 1200,
+      "prompts": 400,
+      "keys": {
+        "3": 400,
+        "42": 400,
+        "1234": 400
+      },
+      "domains": {
+        "news": 300,
+        "long_form_qa": 300,
+        "creative_writing": 300,
+        "markmywords": 300
+      },
+      "batch_sizes": [
+        8
+      ],
+      "efface_sha": [
+        "20b67917fbab0bd4e2afc565f6e2692855522094"
+      ],
+      "tokens": {
+        "min": 198,
+        "median": 398.0,
+        "max": 401,
+        "below_minimum": 0,
+        "minimum": 150
+      },
+      "usable_documents": 1200
+    }
+  }
+}

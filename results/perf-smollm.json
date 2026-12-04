@@ -1,0 +1,17 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "device": "cuda",
+  "torch": "2.14.1+cu130",
+  "load_seconds": 156.852,
+  "generate_seconds": 2.212,
+  "detect_seconds": 0.031,
+  "tokens": 32,
+  "tokens_per_second": 14.47,
+  "peak_mps_gb": null,
+  "detection": {
+    "is_watermarked": false,
+    "score": 0.5011904761904762
+  },
+  "prompt": "Write a 300-word news report about a city council approving a new public transit plan. Include the vote, the cost, and two quotes.",
+  "text_chars": 130
+}

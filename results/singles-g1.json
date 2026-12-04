@@ -1,0 +1,114 @@
+{
+  "row": "g1",
+  "unattacked_tpr": 0.8547297297297297,
+  "expected_control_removal": 0.14527027027027029,
+  "control": {
+    "tactic": "unicode_scrub@1",
+    "removal": 0.13865546218487396,
+    "preservation": 0.9706973062843836,
+    "n_documents": 238
+  },
+  "control_gap": 0.006614808085396329,
+  "control_passes": true,
+  "singles": [
+    {
+      "tactic": "instruction_paraphrase",
+      "intensity": 1.0,
+      "removal": 0.8445378151260504,
+      "preservation": 0.8212756688291786,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "crosslingual_generation",
+      "intensity": 1.0,
+      "removal": 0.8277310924369747,
+      "preservation": 0.7842780634635637,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "discourse_paraphrase",
+      "intensity": 0.6,
+      "removal": 0.7689075630252101,
+      "preservation": 0.7870489660681796,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "backtranslate_multi",
+      "intensity": 1.0,
+      "removal": 0.5966386554621849,
+      "preservation": 0.8361330447139359,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "backtranslate_single",
+      "intensity": 1.0,
+      "removal": 0.4957983193277311,
+      "preservation": 0.8444157321350414,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "regeneration",
+      "intensity": 1.0,
+      "removal": 0.29831932773109243,
+      "preservation": 0.8313747703903863,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "random_edits",
+      "intensity": 0.1,
+      "removal": 0.29411764705882354,
+      "preservation": 0.8245743486811133,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "synonym_substitution",
+      "intensity": 0.4,
+      "removal": 0.2857142857142857,
+      "preservation": 0.9074883472268321,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "mlm_infill",
+      "intensity": 0.3,
+      "removal": 0.25630252100840334,
+      "preservation": 0.908384747991041,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "typo_noise",
+      "intensity": 0.01,
+      "removal": 0.18907563025210083,
+      "preservation": 0.8984269930535004,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    },
+    {
+      "tactic": "style_normalisation",
+      "intensity": 1.0,
+      "removal": 0.14285714285714285,
+      "preservation": 0.9672897605835891,
+      "n_documents": 238,
+      "failed_documents": 0,
+      "control": false
+    }
+  ]
+}

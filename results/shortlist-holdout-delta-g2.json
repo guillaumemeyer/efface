@@ -1,0 +1,82 @@
+{
+  "row": "g2",
+  "split": "holdout",
+  "attacker": {
+    "id": "qwen36_a3b",
+    "model": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+    "snapshot": "1355db6a052410cfd62085d94b58866fd0f2c3c5",
+    "precision": "nvfp4",
+    "temperature": 0.9,
+    "timeout": 300.0,
+    "max_tokens": 4096,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "top_p": 0.8
+    }
+  },
+  "n_documents": 480,
+  "chains": [
+    {
+      "strategy": "crosslingual_generation@1+document_rewrite@0.5",
+      "full_removal": 0.9166666666666666,
+      "full_preservation": 0.8576149354067941,
+      "subset_removal": 0.9541666666666667,
+      "subset_preservation": 0.8536524838147064,
+      "removal_delta": -0.03750000000000009,
+      "preservation_delta": 0.003962451592087746,
+      "n_documents": 480
+    },
+    {
+      "strategy": "style_normalisation@1+regeneration@1+discourse_paraphrase@1",
+      "full_removal": 0.8916666666666667,
+      "full_preservation": 0.863926988778015,
+      "subset_removal": 0.95,
+      "subset_preservation": 0.8632255086675287,
+      "removal_delta": -0.05833333333333324,
+      "preservation_delta": 0.0007014801104863189,
+      "n_documents": 480
+    },
+    {
+      "strategy": "document_rewrite@0.5+discourse_paraphrase@1",
+      "full_removal": 0.925,
+      "full_preservation": 0.8560664507870873,
+      "subset_removal": 0.9458333333333333,
+      "subset_preservation": 0.853034799763312,
+      "removal_delta": -0.02083333333333326,
+      "preservation_delta": 0.003031651023775339,
+      "n_documents": 480
+    },
+    {
+      "strategy": "backtranslate_single@1+document_rewrite@0.5",
+      "full_removal": 0.9125,
+      "full_preservation": 0.8643620047407846,
+      "subset_removal": 0.9416666666666667,
+      "subset_preservation": 0.862116645462811,
+      "removal_delta": -0.029166666666666674,
+      "preservation_delta": 0.0022453592779736464,
+      "n_documents": 480
+    },
+    {
+      "strategy": "backtranslate_single@1+discourse_paraphrase@1",
+      "full_removal": 0.9166666666666666,
+      "full_preservation": 0.8732246113630633,
+      "subset_removal": 0.9375,
+      "subset_preservation": 0.8745373338771363,
+      "removal_delta": -0.02083333333333337,
+      "preservation_delta": -0.0013127225140729948,
+      "n_documents": 480
+    },
+    {
+      "strategy": "instruction_paraphrase@1",
+      "full_removal": 0.8666666666666667,
+      "full_preservation": 0.887965824517111,
+      "subset_removal": 0.9083333333333333,
+      "subset_preservation": 0.885011849552393,
+      "removal_delta": -0.04166666666666663,
+      "preservation_delta": 0.0029539749647180535,
+      "n_documents": 480
+    }
+  ]
+}

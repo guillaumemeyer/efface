@@ -1,0 +1,8 @@
+{
+  "row": "g2",
+  "strategy": "unicode_scrub@1",
+  "removal": 0.004166666666666667,
+  "preservation": 0.9693289266278347,
+  "n_documents": 240,
+  "n_prompts": 80
+}

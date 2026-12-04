@@ -1,0 +1,36 @@
+{
+  "row": "g2",
+  "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "scheme": "markllm-synthid",
+  "generated_documents": 300,
+  "scored_documents": 300,
+  "discarded_short": 0,
+  "min_tokens": 150,
+  "alpha": 0.05,
+  "detected": 298,
+  "tpr_at_alpha": 0.9933333333333333,
+  "wilson_lower": 0.9760224167496929,
+  "wilson_upper": 0.998169851642088,
+  "calibration_documents": 220,
+  "tpr_at_1pct_fpr_parametric": 1.0,
+  "empirical_calibration_quantile": 0.5117443868739205,
+  "empirical_tpr_at_1pct": 1.0,
+  "null": {
+    "mean": 0.5001805194798622,
+    "variance_scale": 0.26386763397721147,
+    "n_documents": 220,
+    "source": "empirical"
+  },
+  "gate": {
+    "passes": true,
+    "observed_floor": 0.8,
+    "lower_bound_floor": 0.7,
+    "min_documents": 200
+  },
+  "domains": {
+    "creative_writing": 75,
+    "long_form_qa": 75,
+    "markmywords": 75,
+    "news": 75
+  }
+}

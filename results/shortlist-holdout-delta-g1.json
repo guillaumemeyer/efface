@@ -1,0 +1,82 @@
+{
+  "row": "g1",
+  "split": "holdout",
+  "attacker": {
+    "id": "qwen36_a3b",
+    "model": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+    "snapshot": "1355db6a052410cfd62085d94b58866fd0f2c3c5",
+    "precision": "nvfp4",
+    "temperature": 0.9,
+    "timeout": 300.0,
+    "max_tokens": 4096,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "top_p": 0.8
+    }
+  },
+  "n_documents": 476,
+  "chains": [
+    {
+      "strategy": "instruction_paraphrase@1+synonym_substitution@0.4",
+      "full_removal": 0.8781512605042017,
+      "full_preservation": 0.8124519821976414,
+      "subset_removal": 0.907563025210084,
+      "subset_preservation": 0.7981773969255576,
+      "removal_delta": -0.02941176470588236,
+      "preservation_delta": 0.014274585272083806,
+      "n_documents": 476
+    },
+    {
+      "strategy": "instruction_paraphrase@1+mlm_infill@0.3",
+      "full_removal": 0.8466386554621849,
+      "full_preservation": 0.8075047125022451,
+      "subset_removal": 0.907563025210084,
+      "subset_preservation": 0.7947005398195832,
+      "removal_delta": -0.060924369747899165,
+      "preservation_delta": 0.012804172682661874,
+      "n_documents": 476
+    },
+    {
+      "strategy": "backtranslate_multi@1+crosslingual_generation@1",
+      "full_removal": 0.8088235294117647,
+      "full_preservation": 0.7877080976775214,
+      "subset_removal": 0.8697478991596639,
+      "subset_preservation": 0.7848979145476297,
+      "removal_delta": -0.060924369747899165,
+      "preservation_delta": 0.0028101831298916746,
+      "n_documents": 476
+    },
+    {
+      "strategy": "mlm_infill@0.3+instruction_paraphrase@1",
+      "full_removal": 0.8445378151260504,
+      "full_preservation": 0.8106476510053172,
+      "subset_removal": 0.865546218487395,
+      "subset_preservation": 0.8059393737872108,
+      "removal_delta": -0.021008403361344574,
+      "preservation_delta": 0.004708277218106405,
+      "n_documents": 476
+    },
+    {
+      "strategy": "style_normalisation@1+mlm_infill@0.3+instruction_paraphrase@1",
+      "full_removal": 0.8382352941176471,
+      "full_preservation": 0.8135035514299359,
+      "subset_removal": 0.8571428571428571,
+      "subset_preservation": 0.7983170414672178,
+      "removal_delta": -0.018907563025210017,
+      "preservation_delta": 0.015186509962718087,
+      "n_documents": 476
+    },
+    {
+      "strategy": "instruction_paraphrase@1",
+      "full_removal": 0.8088235294117647,
+      "full_preservation": 0.8341097657044395,
+      "subset_removal": 0.8445378151260504,
+      "subset_preservation": 0.8212756688291786,
+      "removal_delta": -0.0357142857142857,
+      "preservation_delta": 0.012834096875260936,
+      "n_documents": 476
+    }
+  ]
+}

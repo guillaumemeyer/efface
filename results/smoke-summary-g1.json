@@ -1,0 +1,23 @@
+{
+  "recommended": null,
+  "shortlist": [],
+  "beams": {},
+  "operating_intensity": {},
+  "evaluated": 1,
+  "skipped": 0,
+  "stop_reason": "measured 1 new strategies, the limit for this run",
+  "estimated_cost_usd": 0.0,
+  "attacker": {
+    "id": "qwen36_a3b",
+    "model": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+    "snapshot": "1355db6a052410cfd62085d94b58866fd0f2c3c5",
+    "precision": "nvfp4",
+    "temperature": 0.9,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "top_p": 0.8
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-03T10:19:13+00:00",
+  "sources": [
+    "results/measurements-g2.jsonl",
+    "results/search-summary-g2.json",
+    "results/control-g2.json"
+  ],
+  "row": "g2",
+  "documents": {
+    "n_documents": 240,
+    "n_prompts": 80,
+    "failed_document_attacks": 1,
+    "document_set_sha256": "102ae311b57a6574cfcb9efaa13414f89684f986f54f3a1d6113ad0351bcbcbb"
+  },
+  "measurements": 243,
+  "evaluated": 242,
+  "estimated_cost_usd": 0.0,
+  "summary_estimated_cost_usd": 0.0,
+  "cost_difference_usd": 0.0,
+  "cost_matches_summary": true,
+  "control": {
+    "strategy": "unicode_scrub@1",
+    "removal": 0.004166666666666667,
+    "preservation": 0.9693289266278347,
+    "n_documents": 240
+  },
+  "wall_clock_seconds": 173701.0,
+  "notes": [
+    "One row carries one document that MarkLLM cannot score; it is not in the shortlist."
+  ]
+}

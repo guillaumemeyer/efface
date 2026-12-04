@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-03T10:19:13+00:00",
+  "sources": [
+    "results/measurements-g1.jsonl",
+    "results/search-summary-g1.json",
+    "results/control-g1.json"
+  ],
+  "row": "g1",
+  "documents": {
+    "n_documents": 238,
+    "n_prompts": 80,
+    "failed_document_attacks": 7,
+    "document_set_sha256": "8b5c84bc81b20e4af16dc946c2b8ee090edef10717d97407a4677801aad92342"
+  },
+  "measurements": 139,
+  "evaluated": 138,
+  "estimated_cost_usd": 0.0,
+  "summary_estimated_cost_usd": 0.0,
+  "cost_difference_usd": 0.0,
+  "cost_matches_summary": true,
+  "control": {
+    "strategy": "unicode_scrub@1",
+    "removal": 0.13865546218487396,
+    "preservation": 0.9706973062843836,
+    "n_documents": 238
+  },
+  "wall_clock_seconds": 199120.0,
+  "notes": [
+    "Six rows carry seven documents that MarkLLM cannot score; none is in the shortlist."
+  ]
+}

@@ -49,7 +49,15 @@ credentials.json
 .cache/
 
 # Local configuration and results
-results/
+results/*
+# Compact evidence stays in the repo. Corpora, caches, and logs do not.
+!results/*.json
+!results/measurements-*.jsonl
+!results/scores-*.jsonl
+!results/shortlist-*.jsonl
+!results/detection/
+results/detection/corpus-*.jsonl
+results/detection/calibration-*.jsonl
 config.local.*
 *.local.yaml
 *.local.yml
@@ -74,3 +82,4 @@ skills-lock.json
 data/sources/
 data/prompts/markmywords.jsonl
 data/prompts/all.jsonl
+results/search-summary-*-depth1.json

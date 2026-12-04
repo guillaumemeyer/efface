@@ -1,0 +1,1339 @@
+{
+  "null": {
+    "mean": 0.5005321288508785,
+    "variance_scale": 0.23455054561815997,
+    "n_documents": 220,
+    "source": "empirical"
+  },
+  "documents": [
+    {
+      "doc_id": "null-news-008-s0-k3",
+      "key": 3,
+      "score": 0.4958057395143488,
+      "n_eff": 4530
+    },
+    {
+      "doc_id": "null-news-010-s0-k42",
+      "key": 42,
+      "score": 0.5059523809523809,
+      "n_eff": 4200
+    },
+    {
+      "doc_id": "null-news-011-s0-k1234",
+      "key": 1234,
+      "score": 0.4977987421383648,
+      "n_eff": 3180
+    },
+    {
+      "doc_id": "null-news-012-s0-k3",
+      "key": 3,
+      "score": 0.4893939393939394,
+      "n_eff": 4620
+    },
+    {
+      "doc_id": "null-news-014-s0-k42",
+      "key": 42,
+      "score": 0.5099388379204893,
+      "n_eff": 6540
+    },
+    {
+      "doc_id": "null-news-015-s0-k1234",
+      "key": 1234,
+      "score": 0.505,
+      "n_eff": 1800
+    },
+    {
+      "doc_id": "null-news-018-s0-k3",
+      "key": 3,
+      "score": 0.4793650793650794,
+      "n_eff": 630
+    },
+    {
+      "doc_id": "null-news-020-s0-k42",
+      "key": 42,
+      "score": 0.49327846364883404,
+      "n_eff": 7290
+    },
+    {
+      "doc_id": "null-news-021-s0-k1234",
+      "key": 1234,
+      "score": 0.5242424242424243,
+      "n_eff": 660
+    },
+    {
+      "doc_id": "null-news-023-s0-k3",
+      "key": 3,
+      "score": 0.510062893081761,
+      "n_eff": 3180
+    },
+    {
+      "doc_id": "null-news-028-s0-k42",
+      "key": 42,
+      "score": 0.4911699779249448,
+      "n_eff": 4530
+    },
+    {
+      "doc_id": "null-news-030-s0-k1234",
+      "key": 1234,
+      "score": 0.5017921146953405,
+      "n_eff": 2790
+    },
+    {
+      "doc_id": "null-news-031-s0-k3",
+      "key": 3,
+      "score": 0.4875850340136054,
+      "n_eff": 5880
+    },
+    {
+      "doc_id": "null-news-033-s0-k42",
+      "key": 42,
+      "score": 0.5041666666666667,
+      "n_eff": 4560
+    },
+    {
+      "doc_id": "null-news-034-s0-k1234",
+      "key": 1234,
+      "score": 0.49575371549893843,
+      "n_eff": 9420
+    },
+    {
+      "doc_id": "null-news-036-s0-k3",
+      "key": 3,
+      "score": 0.49558823529411766,
+      "n_eff": 2040
+    },
+    {
+      "doc_id": "null-news-037-s0-k42",
+      "key": 42,
+      "score": 0.5067708333333333,
+      "n_eff": 1920
+    },
+    {
+      "doc_id": "null-news-038-s0-k1234",
+      "key": 1234,
+      "score": 0.4922222222222222,
+      "n_eff": 3600
+    },
+    {
+      "doc_id": "null-news-040-s0-k3",
+      "key": 3,
+      "score": 0.5,
+      "n_eff": 2130
+    },
+    {
+      "doc_id": "null-news-041-s0-k42",
+      "key": 42,
+      "score": 0.4954861111111111,
+      "n_eff": 2880
+    },
+    {
+      "doc_id": "null-news-044-s0-k1234",
+      "key": 1234,
+      "score": 0.49333333333333335,
+      "n_eff": 1800
+    },
+    {
+      "doc_id": "null-news-048-s0-k3",
+      "key": 3,
+      "score": 0.4976190476190476,
+      "n_eff": 1260
+    },
+    {
+      "doc_id": "null-news-051-s0-k42",
+      "key": 42,
+      "score": 0.5013888888888889,
+      "n_eff": 3600
+    },
+    {
+      "doc_id": "null-news-052-s0-k1234",
+      "key": 1234,
+      "score": 0.5197916666666667,
+      "n_eff": 960
+    },
+    {
+      "doc_id": "null-news-056-s0-k3",
+      "key": 3,
+      "score": 0.5036666666666667,
+      "n_eff": 3000
+    },
+    {
+      "doc_id": "null-news-057-s0-k42",
+      "key": 42,
+      "score": 0.4991718426501035,
+      "n_eff": 4830
+    },
+    {
+      "doc_id": "null-news-058-s0-k1234",
+      "key": 1234,
+      "score": 0.4990086741016109,
+      "n_eff": 8070
+    },
+    {
+      "doc_id": "null-news-063-s0-k3",
+      "key": 3,
+      "score": 0.5058139534883721,
+      "n_eff": 2580
+    },
+    {
+      "doc_id": "null-news-065-s0-k42",
+      "key": 42,
+      "score": 0.5016806722689076,
+      "n_eff": 3570
+    },
+    {
+      "doc_id": "null-news-066-s0-k1234",
+      "key": 1234,
+      "score": 0.5222222222222223,
+      "n_eff": 1890
+    },
+    {
+      "doc_id": "null-news-068-s0-k3",
+      "key": 3,
+      "score": 0.5016806722689076,
+      "n_eff": 3570
+    },
+    {
+      "doc_id": "null-news-070-s0-k42",
+      "key": 42,
+      "score": 0.513063063063063,
+      "n_eff": 4440
+    },
+    {
+      "doc_id": "null-news-072-s0-k1234",
+      "key": 1234,
+      "score": 0.5138364779874214,
+      "n_eff": 1590
+    },
+    {
+      "doc_id": "null-news-081-s0-k3",
+      "key": 3,
+      "score": 0.4998341625207297,
+      "n_eff": 6030
+    },
+    {
+      "doc_id": "null-news-083-s0-k42",
+      "key": 42,
+      "score": 0.5148342059336823,
+      "n_eff": 5730
+    },
+    {
+      "doc_id": "null-news-085-s0-k1234",
+      "key": 1234,
+      "score": 0.5037037037037037,
+      "n_eff": 5130
+    },
+    {
+      "doc_id": "null-news-086-s0-k3",
+      "key": 3,
+      "score": 0.4977891156462585,
+      "n_eff": 5880
+    },
+    {
+      "doc_id": "null-news-088-s0-k42",
+      "key": 42,
+      "score": 0.5092436974789916,
+      "n_eff": 3570
+    },
+    {
+      "doc_id": "null-news-091-s0-k1234",
+      "key": 1234,
+      "score": 0.4874570446735395,
+      "n_eff": 5820
+    },
+    {
+      "doc_id": "null-news-096-s0-k3",
+      "key": 3,
+      "score": 0.502280701754386,
+      "n_eff": 5700
+    },
+    {
+      "doc_id": "null-long_form_qa-011-s0-k42",
+      "key": 42,
+      "score": 0.5133333333333333,
+      "n_eff": 1200
+    },
+    {
+      "doc_id": "null-long_form_qa-015-s0-k1234",
+      "key": 1234,
+      "score": 0.4961630695443645,
+      "n_eff": 4170
+    },
+    {
+      "doc_id": "null-long_form_qa-016-s0-k3",
+      "key": 3,
+      "score": 0.5006189213085764,
+      "n_eff": 11310
+    },
+    {
+      "doc_id": "null-long_form_qa-018-s0-k42",
+      "key": 42,
+      "score": 0.49645390070921985,
+      "n_eff": 7050
+    },
+    {
+      "doc_id": "null-long_form_qa-019-s0-k1234",
+      "key": 1234,
+      "score": 0.4971014492753623,
+      "n_eff": 4830
+    },
+    {
+      "doc_id": "null-long_form_qa-022-s0-k3",
+      "key": 3,
+      "score": 0.5051186017478152,
+      "n_eff": 8010
+    },
+    {
+      "doc_id": "null-long_form_qa-023-s0-k42",
+      "key": 42,
+      "score": 0.5063565891472869,
+      "n_eff": 6450
+    },
+    {
+      "doc_id": "null-long_form_qa-025-s0-k1234",
+      "key": 1234,
+      "score": 0.5058752997601919,
+      "n_eff": 8340
+    },
+    {
+      "doc_id": "null-long_form_qa-027-s0-k3",
+      "key": 3,
+      "score": 0.49866666666666665,
+      "n_eff": 6750
+    },
+    {
+      "doc_id": "null-long_form_qa-029-s0-k42",
+      "key": 42,
+      "score": 0.4971685971685972,
+      "n_eff": 7770
+    },
+    {
+      "doc_id": "null-long_form_qa-032-s0-k1234",
+      "key": 1234,
+      "score": 0.503030303030303,
+      "n_eff": 10560
+    },
+    {
+      "doc_id": "null-long_form_qa-035-s0-k3",
+      "key": 3,
+      "score": 0.5174242424242425,
+      "n_eff": 2640
+    },
+    {
+      "doc_id": "null-long_form_qa-038-s0-k42",
+      "key": 42,
+      "score": 0.4962365591397849,
+      "n_eff": 9300
+    },
+    {
+      "doc_id": "null-long_form_qa-040-s0-k1234",
+      "key": 1234,
+      "score": 0.4940027894002789,
+      "n_eff": 7170
+    },
+    {
+      "doc_id": "null-long_form_qa-044-s0-k3",
+      "key": 3,
+      "score": 0.4985507246376812,
+      "n_eff": 4830
+    },
+    {
+      "doc_id": "null-long_form_qa-046-s0-k42",
+      "key": 42,
+      "score": 0.5009950248756219,
+      "n_eff": 2010
+    },
+    {
+      "doc_id": "null-long_form_qa-047-s0-k1234",
+      "key": 1234,
+      "score": 0.5040332147093713,
+      "n_eff": 8430
+    },
+    {
+      "doc_id": "null-long_form_qa-050-s0-k3",
+      "key": 3,
+      "score": 0.49382716049382713,
+      "n_eff": 2430
+    },
+    {
+      "doc_id": "null-long_form_qa-051-s0-k42",
+      "key": 42,
+      "score": 0.502124833997344,
+      "n_eff": 7530
+    },
+    {
+      "doc_id": "null-long_form_qa-052-s0-k1234",
+      "key": 1234,
+      "score": 0.48487654320987655,
+      "n_eff": 3240
+    },
+    {
+      "doc_id": "null-long_form_qa-056-s0-k3",
+      "key": 3,
+      "score": 0.51,
+      "n_eff": 1200
+    },
+    {
+      "doc_id": "null-long_form_qa-058-s0-k42",
+      "key": 42,
+      "score": 0.5013468013468013,
+      "n_eff": 5940
+    },
+    {
+      "doc_id": "null-long_form_qa-060-s0-k1234",
+      "key": 1234,
+      "score": 0.501159420289855,
+      "n_eff": 3450
+    },
+    {
+      "doc_id": "null-long_form_qa-062-s0-k3",
+      "key": 3,
+      "score": 0.5020383693045564,
+      "n_eff": 8340
+    },
+    {
+      "doc_id": "null-long_form_qa-064-s0-k42",
+      "key": 42,
+      "score": 0.49961685823754787,
+      "n_eff": 10440
+    },
+    {
+      "doc_id": "null-long_form_qa-068-s0-k1234",
+      "key": 1234,
+      "score": 0.5272357723577236,
+      "n_eff": 2460
+    },
+    {
+      "doc_id": "null-long_form_qa-070-s0-k3",
+      "key": 3,
+      "score": 0.503648424543947,
+      "n_eff": 6030
+    },
+    {
+      "doc_id": "null-long_form_qa-072-s0-k42",
+      "key": 42,
+      "score": 0.5094754653130288,
+      "n_eff": 5910
+    },
+    {
+      "doc_id": "null-long_form_qa-073-s0-k1234",
+      "key": 1234,
+      "score": 0.4988252569750367,
+      "n_eff": 6810
+    },
+    {
+      "doc_id": "null-long_form_qa-075-s0-k3",
+      "key": 3,
+      "score": 0.5015576323987538,
+      "n_eff": 9630
+    },
+    {
+      "doc_id": "null-long_form_qa-076-s0-k42",
+      "key": 42,
+      "score": 0.5019191919191919,
+      "n_eff": 9900
+    },
+    {
+      "doc_id": "null-long_form_qa-081-s0-k1234",
+      "key": 1234,
+      "score": 0.4967984934086629,
+      "n_eff": 5310
+    },
+    {
+      "doc_id": "null-long_form_qa-082-s0-k3",
+      "key": 3,
+      "score": 0.4980749746707194,
+      "n_eff": 9870
+    },
+    {
+      "doc_id": "null-long_form_qa-083-s0-k42",
+      "key": 42,
+      "score": 0.5020370370370371,
+      "n_eff": 5400
+    },
+    {
+      "doc_id": "null-long_form_qa-084-s0-k1234",
+      "key": 1234,
+      "score": 0.49292237442922376,
+      "n_eff": 4380
+    },
+    {
+      "doc_id": "null-long_form_qa-086-s0-k3",
+      "key": 3,
+      "score": 0.4907172995780591,
+      "n_eff": 2370
+    },
+    {
+      "doc_id": "null-long_form_qa-091-s0-k42",
+      "key": 42,
+      "score": 0.5033542976939204,
+      "n_eff": 4770
+    },
+    {
+      "doc_id": "null-long_form_qa-094-s0-k1234",
+      "key": 1234,
+      "score": 0.5087027914614122,
+      "n_eff": 6090
+    },
+    {
+      "doc_id": "null-long_form_qa-096-s0-k3",
+      "key": 3,
+      "score": 0.5074340527577937,
+      "n_eff": 4170
+    },
+    {
+      "doc_id": "null-long_form_qa-099-s0-k42",
+      "key": 42,
+      "score": 0.49808429118773945,
+      "n_eff": 2610
+    },
+    {
+      "doc_id": "null-creative_writing-001-s0-k1234",
+      "key": 1234,
+      "score": 0.5017543859649123,
+      "n_eff": 5130
+    },
+    {
+      "doc_id": "null-creative_writing-002-s0-k3",
+      "key": 3,
+      "score": 0.4960144927536232,
+      "n_eff": 5520
+    },
+    {
+      "doc_id": "null-creative_writing-004-s0-k42",
+      "key": 42,
+      "score": 0.48627450980392156,
+      "n_eff": 3570
+    },
+    {
+      "doc_id": "null-creative_writing-005-s0-k1234",
+      "key": 1234,
+      "score": 0.5113636363636364,
+      "n_eff": 1320
+    },
+    {
+      "doc_id": "null-creative_writing-011-s0-k3",
+      "key": 3,
+      "score": 0.5045855379188713,
+      "n_eff": 5670
+    },
+    {
+      "doc_id": "null-creative_writing-012-s0-k42",
+      "key": 42,
+      "score": 0.5021775544388609,
+      "n_eff": 5970
+    },
+    {
+      "doc_id": "null-creative_writing-017-s0-k1234",
+      "key": 1234,
+      "score": 0.4982371794871795,
+      "n_eff": 6240
+    },
+    {
+      "doc_id": "null-creative_writing-018-s0-k3",
+      "key": 3,
+      "score": 0.5129213483146068,
+      "n_eff": 5340
+    },
+    {
+      "doc_id": "null-creative_writing-028-s0-k42",
+      "key": 42,
+      "score": 0.5011217948717949,
+      "n_eff": 6240
+    },
+    {
+      "doc_id": "null-creative_writing-031-s0-k1234",
+      "key": 1234,
+      "score": 0.49161676646706587,
+      "n_eff": 5010
+    },
+    {
+      "doc_id": "null-creative_writing-033-s0-k3",
+      "key": 3,
+      "score": 0.4957943925233645,
+      "n_eff": 6420
+    },
+    {
+      "doc_id": "null-creative_writing-036-s0-k42",
+      "key": 42,
+      "score": 0.49408602150537634,
+      "n_eff": 5580
+    },
+    {
+      "doc_id": "null-creative_writing-038-s0-k1234",
+      "key": 1234,
+      "score": 0.4961605584642234,
+      "n_eff": 5730
+    },
+    {
+      "doc_id": "null-creative_writing-039-s0-k3",
+      "key": 3,
+      "score": 0.5018840579710145,
+      "n_eff": 6900
+    },
+    {
+      "doc_id": "null-creative_writing-045-s0-k42",
+      "key": 42,
+      "score": 0.4951851851851852,
+      "n_eff": 5400
+    },
+    {
+      "doc_id": "null-creative_writing-046-s0-k1234",
+      "key": 1234,
+      "score": 0.49047619047619045,
+      "n_eff": 3780
+    },
+    {
+      "doc_id": "null-creative_writing-047-s0-k3",
+      "key": 3,
+      "score": 0.5125,
+      "n_eff": 720
+    },
+    {
+      "doc_id": "null-creative_writing-051-s0-k42",
+      "key": 42,
+      "score": 0.4935483870967742,
+      "n_eff": 1860
+    },
+    {
+      "doc_id": "null-creative_writing-052-s0-k1234",
+      "key": 1234,
+      "score": 0.5096219931271477,
+      "n_eff": 2910
+    },
+    {
+      "doc_id": "null-creative_writing-055-s0-k3",
+      "key": 3,
+      "score": 0.48048780487804876,
+      "n_eff": 1230
+    },
+    {
+      "doc_id": "null-creative_writing-058-s0-k42",
+      "key": 42,
+      "score": 0.5049122807017544,
+      "n_eff": 2850
+    },
+    {
+      "doc_id": "null-creative_writing-059-s0-k1234",
+      "key": 1234,
+      "score": 0.4983739837398374,
+      "n_eff": 1230
+    },
+    {
+      "doc_id": "null-creative_writing-061-s0-k3",
+      "key": 3,
+      "score": 0.5194444444444445,
+      "n_eff": 1800
+    },
+    {
+      "doc_id": "null-creative_writing-062-s0-k42",
+      "key": 42,
+      "score": 0.49666666666666665,
+      "n_eff": 900
+    },
+    {
+      "doc_id": "null-creative_writing-063-s0-k1234",
+      "key": 1234,
+      "score": 0.5157657657657657,
+      "n_eff": 4440
+    },
+    {
+      "doc_id": "null-creative_writing-065-s0-k3",
+      "key": 3,
+      "score": 0.491869918699187,
+      "n_eff": 2460
+    },
+    {
+      "doc_id": "null-creative_writing-070-s0-k42",
+      "key": 42,
+      "score": 0.5168949771689497,
+      "n_eff": 2190
+    },
+    {
+      "doc_id": "null-creative_writing-073-s0-k1234",
+      "key": 1234,
+      "score": 0.49946236559139784,
+      "n_eff": 1860
+    },
+    {
+      "doc_id": "null-creative_writing-075-s0-k3",
+      "key": 3,
+      "score": 0.5012578616352201,
+      "n_eff": 1590
+    },
+    {
+      "doc_id": "null-creative_writing-077-s0-k42",
+      "key": 42,
+      "score": 0.5064912280701754,
+      "n_eff": 5700
+    },
+    {
+      "doc_id": "null-creative_writing-078-s0-k1234",
+      "key": 1234,
+      "score": 0.5052287581699346,
+      "n_eff": 6120
+    },
+    {
+      "doc_id": "null-creative_writing-079-s0-k3",
+      "key": 3,
+      "score": 0.4831372549019608,
+      "n_eff": 2550
+    },
+    {
+      "doc_id": "null-creative_writing-080-s0-k42",
+      "key": 42,
+      "score": 0.498159509202454,
+      "n_eff": 4890
+    },
+    {
+      "doc_id": "null-creative_writing-082-s0-k1234",
+      "key": 1234,
+      "score": 0.4823008849557522,
+      "n_eff": 3390
+    },
+    {
+      "doc_id": "null-creative_writing-084-s0-k3",
+      "key": 3,
+      "score": 0.49186046511627907,
+      "n_eff": 7740
+    },
+    {
+      "doc_id": "null-creative_writing-088-s0-k42",
+      "key": 42,
+      "score": 0.5023423423423423,
+      "n_eff": 5550
+    },
+    {
+      "doc_id": "null-creative_writing-090-s0-k1234",
+      "key": 1234,
+      "score": 0.5095833333333334,
+      "n_eff": 2400
+    },
+    {
+      "doc_id": "null-creative_writing-092-s0-k3",
+      "key": 3,
+      "score": 0.5095029239766082,
+      "n_eff": 6840
+    },
+    {
+      "doc_id": "null-creative_writing-095-s0-k42",
+      "key": 42,
+      "score": 0.5091559370529327,
+      "n_eff": 6990
+    },
+    {
+      "doc_id": "null-creative_writing-099-s0-k1234",
+      "key": 1234,
+      "score": 0.499438202247191,
+      "n_eff": 5340
+    },
+    {
+      "doc_id": "null-markmywords-002-s0-k3",
+      "key": 3,
+      "score": 0.49361702127659574,
+      "n_eff": 5640
+    },
+    {
+      "doc_id": "null-markmywords-004-s0-k42",
+      "key": 42,
+      "score": 0.49473684210526314,
+      "n_eff": 6270
+    },
+    {
+      "doc_id": "null-markmywords-006-s0-k1234",
+      "key": 1234,
+      "score": 0.4961857379767827,
+      "n_eff": 6030
+    },
+    {
+      "doc_id": "null-markmywords-007-s0-k3",
+      "key": 3,
+      "score": 0.49157509157509155,
+      "n_eff": 5460
+    },
+    {
+      "doc_id": "null-markmywords-008-s0-k42",
+      "key": 42,
+      "score": 0.4932178932178932,
+      "n_eff": 6930
+    },
+    {
+      "doc_id": "null-markmywords-009-s0-k1234",
+      "key": 1234,
+      "score": 0.5035897435897436,
+      "n_eff": 5850
+    },
+    {
+      "doc_id": "null-markmywords-010-s0-k3",
+      "key": 3,
+      "score": 0.5087719298245614,
+      "n_eff": 6840
+    },
+    {
+      "doc_id": "null-markmywords-011-s0-k42",
+      "key": 42,
+      "score": 0.4972093023255814,
+      "n_eff": 6450
+    },
+    {
+      "doc_id": "null-markmywords-023-s0-k1234",
+      "key": 1234,
+      "score": 0.5009523809523809,
+      "n_eff": 6300
+    },
+    {
+      "doc_id": "null-markmywords-026-s0-k3",
+      "key": 3,
+      "score": 0.5142857142857142,
+      "n_eff": 3990
+    },
+    {
+      "doc_id": "null-markmywords-027-s0-k42",
+      "key": 42,
+      "score": 0.4897810218978102,
+      "n_eff": 4110
+    },
+    {
+      "doc_id": "null-markmywords-028-s0-k1234",
+      "key": 1234,
+      "score": 0.4952127659574468,
+      "n_eff": 5640
+    },
+    {
+      "doc_id": "null-markmywords-029-s0-k3",
+      "key": 3,
+      "score": 0.5058103975535169,
+      "n_eff": 3270
+    },
+    {
+      "doc_id": "null-markmywords-033-s0-k42",
+      "key": 42,
+      "score": 0.4842391304347826,
+      "n_eff": 5520
+    },
+    {
+      "doc_id": "null-markmywords-034-s0-k1234",
+      "key": 1234,
+      "score": 0.4986111111111111,
+      "n_eff": 5760
+    },
+    {
+      "doc_id": "null-markmywords-036-s0-k3",
+      "key": 3,
+      "score": 0.5037453183520599,
+      "n_eff": 8010
+    },
+    {
+      "doc_id": "null-markmywords-039-s0-k42",
+      "key": 42,
+      "score": 0.49125412541254126,
+      "n_eff": 6060
+    },
+    {
+      "doc_id": "null-markmywords-045-s0-k1234",
+      "key": 1234,
+      "score": 0.5054187192118227,
+      "n_eff": 6090
+    },
+    {
+      "doc_id": "null-markmywords-046-s0-k3",
+      "key": 3,
+      "score": 0.509090909090909,
+      "n_eff": 5610
+    },
+    {
+      "doc_id": "null-markmywords-047-s0-k42",
+      "key": 42,
+      "score": 0.48333333333333334,
+      "n_eff": 2700
+    },
+    {
+      "doc_id": "null-markmywords-052-s0-k1234",
+      "key": 1234,
+      "score": 0.5054726368159204,
+      "n_eff": 6030
+    },
+    {
+      "doc_id": "null-markmywords-056-s0-k3",
+      "key": 3,
+      "score": 0.49595959595959593,
+      "n_eff": 5940
+    },
+    {
+      "doc_id": "null-markmywords-057-s0-k42",
+      "key": 42,
+      "score": 0.5007575757575757,
+      "n_eff": 1320
+    },
+    {
+      "doc_id": "null-markmywords-060-s0-k1234",
+      "key": 1234,
+      "score": 0.5095709570957095,
+      "n_eff": 3030
+    },
+    {
+      "doc_id": "null-markmywords-064-s0-k3",
+      "key": 3,
+      "score": 0.4981981981981982,
+      "n_eff": 7770
+    },
+    {
+      "doc_id": "null-markmywords-065-s0-k42",
+      "key": 42,
+      "score": 0.5109004739336492,
+      "n_eff": 6330
+    },
+    {
+      "doc_id": "null-markmywords-069-s0-k1234",
+      "key": 1234,
+      "score": 0.49066666666666664,
+      "n_eff": 1500
+    },
+    {
+      "doc_id": "null-markmywords-070-s0-k3",
+      "key": 3,
+      "score": 0.49625468164794007,
+      "n_eff": 5340
+    },
+    {
+      "doc_id": "null-markmywords-072-s0-k42",
+      "key": 42,
+      "score": 0.5087301587301587,
+      "n_eff": 1260
+    },
+    {
+      "doc_id": "null-markmywords-075-s0-k1234",
+      "key": 1234,
+      "score": 0.5017094017094017,
+      "n_eff": 3510
+    },
+    {
+      "doc_id": "null-markmywords-078-s0-k3",
+      "key": 3,
+      "score": 0.5048148148148148,
+      "n_eff": 5400
+    },
+    {
+      "doc_id": "null-markmywords-079-s0-k42",
+      "key": 42,
+      "score": 0.49834983498349833,
+      "n_eff": 6060
+    },
+    {
+      "doc_id": "null-markmywords-080-s0-k1234",
+      "key": 1234,
+      "score": 0.5217543859649123,
+      "n_eff": 5700
+    },
+    {
+      "doc_id": "null-markmywords-082-s0-k3",
+      "key": 3,
+      "score": 0.49454926624737944,
+      "n_eff": 4770
+    },
+    {
+      "doc_id": "null-markmywords-083-s0-k42",
+      "key": 42,
+      "score": 0.4907051282051282,
+      "n_eff": 6240
+    },
+    {
+      "doc_id": "null-markmywords-084-s0-k1234",
+      "key": 1234,
+      "score": 0.48933333333333334,
+      "n_eff": 6000
+    },
+    {
+      "doc_id": "null-markmywords-086-s0-k3",
+      "key": 3,
+      "score": 0.5032338308457711,
+      "n_eff": 4020
+    },
+    {
+      "doc_id": "null-markmywords-087-s0-k42",
+      "key": 42,
+      "score": 0.5040780141843971,
+      "n_eff": 5640
+    },
+    {
+      "doc_id": "null-markmywords-094-s0-k1234",
+      "key": 1234,
+      "score": 0.5068627450980392,
+      "n_eff": 5100
+    },
+    {
+      "doc_id": "null-markmywords-099-s0-k3",
+      "key": 3,
+      "score": 0.4867486338797814,
+      "n_eff": 7320
+    },
+    {
+      "doc_id": "null-news-008-s1-k42",
+      "key": 42,
+      "score": 0.4976470588235294,
+      "n_eff": 7650
+    },
+    {
+      "doc_id": "null-news-010-s1-k1234",
+      "key": 1234,
+      "score": 0.5160256410256411,
+      "n_eff": 1560
+    },
+    {
+      "doc_id": "null-news-011-s1-k3",
+      "key": 3,
+      "score": 0.48599439775910364,
+      "n_eff": 3570
+    },
+    {
+      "doc_id": "null-news-012-s1-k42",
+      "key": 42,
+      "score": 0.48412698412698413,
+      "n_eff": 4410
+    },
+    {
+      "doc_id": "null-news-014-s1-k1234",
+      "key": 1234,
+      "score": 0.5118954248366013,
+      "n_eff": 7650
+    },
+    {
+      "doc_id": "null-news-015-s1-k3",
+      "key": 3,
+      "score": 0.4989528795811518,
+      "n_eff": 5730
+    },
+    {
+      "doc_id": "null-news-018-s1-k42",
+      "key": 42,
+      "score": 0.5001449275362319,
+      "n_eff": 6900
+    },
+    {
+      "doc_id": "null-news-020-s1-k1234",
+      "key": 1234,
+      "score": 0.511031175059952,
+      "n_eff": 4170
+    },
+    {
+      "doc_id": "null-news-021-s1-k3",
+      "key": 3,
+      "score": 0.48947368421052634,
+      "n_eff": 3990
+    },
+    {
+      "doc_id": "null-news-023-s1-k42",
+      "key": 42,
+      "score": 0.49605263157894736,
+      "n_eff": 2280
+    },
+    {
+      "doc_id": "null-news-028-s1-k1234",
+      "key": 1234,
+      "score": 0.4944086021505376,
+      "n_eff": 4650
+    },
+    {
+      "doc_id": "null-news-030-s1-k3",
+      "key": 3,
+      "score": 0.5092307692307693,
+      "n_eff": 1950
+    },
+    {
+      "doc_id": "null-news-031-s1-k42",
+      "key": 42,
+      "score": 0.48737373737373735,
+      "n_eff": 1980
+    },
+    {
+      "doc_id": "null-news-033-s1-k1234",
+      "key": 1234,
+      "score": 0.49916666666666665,
+      "n_eff": 6000
+    },
+    {
+      "doc_id": "null-news-034-s1-k3",
+      "key": 3,
+      "score": 0.499317738791423,
+      "n_eff": 10260
+    },
+    {
+      "doc_id": "null-news-036-s1-k42",
+      "key": 42,
+      "score": 0.4962335216572505,
+      "n_eff": 5310
+    },
+    {
+      "doc_id": "null-news-037-s1-k1234",
+      "key": 1234,
+      "score": 0.5119592875318066,
+      "n_eff": 3930
+    },
+    {
+      "doc_id": "null-news-038-s1-k3",
+      "key": 3,
+      "score": 0.5048850574712643,
+      "n_eff": 3480
+    },
+    {
+      "doc_id": "null-news-040-s1-k42",
+      "key": 42,
+      "score": 0.5120734908136483,
+      "n_eff": 3810
+    },
+    {
+      "doc_id": "null-news-041-s1-k1234",
+      "key": 1234,
+      "score": 0.5011204481792717,
+      "n_eff": 3570
+    },
+    {
+      "doc_id": "null-news-044-s1-k3",
+      "key": 3,
+      "score": 0.49743589743589745,
+      "n_eff": 1170
+    },
+    {
+      "doc_id": "null-news-048-s1-k42",
+      "key": 42,
+      "score": 0.5101851851851852,
+      "n_eff": 2160
+    },
+    {
+      "doc_id": "null-news-051-s1-k1234",
+      "key": 1234,
+      "score": 0.5105263157894737,
+      "n_eff": 1710
+    },
+    {
+      "doc_id": "null-news-052-s1-k3",
+      "key": 3,
+      "score": 0.51,
+      "n_eff": 900
+    },
+    {
+      "doc_id": "null-news-056-s1-k42",
+      "key": 42,
+      "score": 0.4825,
+      "n_eff": 1200
+    },
+    {
+      "doc_id": "null-news-057-s1-k1234",
+      "key": 1234,
+      "score": 0.504,
+      "n_eff": 750
+    },
+    {
+      "doc_id": "null-news-058-s1-k3",
+      "key": 3,
+      "score": 0.4843137254901961,
+      "n_eff": 510
+    },
+    {
+      "doc_id": "null-news-063-s1-k42",
+      "key": 42,
+      "score": 0.5028282828282828,
+      "n_eff": 4950
+    },
+    {
+      "doc_id": "null-news-065-s1-k1234",
+      "key": 1234,
+      "score": 0.5108187134502924,
+      "n_eff": 3420
+    },
+    {
+      "doc_id": "null-news-066-s1-k3",
+      "key": 3,
+      "score": 0.49727891156462584,
+      "n_eff": 1470
+    },
+    {
+      "doc_id": "null-news-068-s1-k42",
+      "key": 42,
+      "score": 0.5099290780141844,
+      "n_eff": 1410
+    },
+    {
+      "doc_id": "null-news-070-s1-k1234",
+      "key": 1234,
+      "score": 0.5028070175438597,
+      "n_eff": 5700
+    },
+    {
+      "doc_id": "null-news-072-s1-k3",
+      "key": 3,
+      "score": 0.5002525252525253,
+      "n_eff": 3960
+    },
+    {
+      "doc_id": "null-news-081-s1-k42",
+      "key": 42,
+      "score": 0.4839506172839506,
+      "n_eff": 3240
+    },
+    {
+      "doc_id": "null-news-083-s1-k1234",
+      "key": 1234,
+      "score": 0.4951345755693582,
+      "n_eff": 9660
+    },
+    {
+      "doc_id": "null-news-085-s1-k3",
+      "key": 3,
+      "score": 0.48707482993197276,
+      "n_eff": 1470
+    },
+    {
+      "doc_id": "null-news-086-s1-k42",
+      "key": 42,
+      "score": 0.4915113871635611,
+      "n_eff": 4830
+    },
+    {
+      "doc_id": "null-news-088-s1-k1234",
+      "key": 1234,
+      "score": 0.5017182130584192,
+      "n_eff": 2910
+    },
+    {
+      "doc_id": "null-news-091-s1-k3",
+      "key": 3,
+      "score": 0.499250936329588,
+      "n_eff": 2670
+    },
+    {
+      "doc_id": "null-news-096-s1-k42",
+      "key": 42,
+      "score": 0.5102564102564102,
+      "n_eff": 780
+    },
+    {
+      "doc_id": "null-long_form_qa-011-s1-k1234",
+      "key": 1234,
+      "score": 0.4888888888888889,
+      "n_eff": 2880
+    },
+    {
+      "doc_id": "null-long_form_qa-015-s1-k3",
+      "key": 3,
+      "score": 0.5042735042735043,
+      "n_eff": 1170
+    },
+    {
+      "doc_id": "null-long_form_qa-016-s1-k42",
+      "key": 42,
+      "score": 0.4772222222222222,
+      "n_eff": 1800
+    },
+    {
+      "doc_id": "null-long_form_qa-018-s1-k1234",
+      "key": 1234,
+      "score": 0.49724137931034484,
+      "n_eff": 4350
+    },
+    {
+      "doc_id": "null-long_form_qa-019-s1-k3",
+      "key": 3,
+      "score": 0.4988235294117647,
+      "n_eff": 5100
+    },
+    {
+      "doc_id": "null-long_form_qa-022-s1-k42",
+      "key": 42,
+      "score": 0.5044354838709677,
+      "n_eff": 7440
+    },
+    {
+      "doc_id": "null-long_form_qa-023-s1-k1234",
+      "key": 1234,
+      "score": 0.500438596491228,
+      "n_eff": 4560
+    },
+    {
+      "doc_id": "null-long_form_qa-025-s1-k3",
+      "key": 3,
+      "score": 0.5032258064516129,
+      "n_eff": 3720
+    },
+    {
+      "doc_id": "null-long_form_qa-027-s1-k42",
+      "key": 42,
+      "score": 0.4957894736842105,
+      "n_eff": 2850
+    },
+    {
+      "doc_id": "null-long_form_qa-029-s1-k1234",
+      "key": 1234,
+      "score": 0.5053333333333333,
+      "n_eff": 1500
+    },
+    {
+      "doc_id": "null-long_form_qa-032-s1-k3",
+      "key": 3,
+      "score": 0.506140350877193,
+      "n_eff": 1140
+    },
+    {
+      "doc_id": "null-long_form_qa-035-s1-k42",
+      "key": 42,
+      "score": 0.5003921568627451,
+      "n_eff": 2550
+    },
+    {
+      "doc_id": "null-long_form_qa-038-s1-k1234",
+      "key": 1234,
+      "score": 0.5026086956521739,
+      "n_eff": 3450
+    },
+    {
+      "doc_id": "null-long_form_qa-040-s1-k3",
+      "key": 3,
+      "score": 0.4777777777777778,
+      "n_eff": 2700
+    },
+    {
+      "doc_id": "null-long_form_qa-044-s1-k42",
+      "key": 42,
+      "score": 0.5048209366391184,
+      "n_eff": 7260
+    },
+    {
+      "doc_id": "null-long_form_qa-046-s1-k1234",
+      "key": 1234,
+      "score": 0.5006872852233677,
+      "n_eff": 2910
+    },
+    {
+      "doc_id": "null-long_form_qa-047-s1-k3",
+      "key": 3,
+      "score": 0.5125,
+      "n_eff": 6240
+    },
+    {
+      "doc_id": "null-long_form_qa-050-s1-k42",
+      "key": 42,
+      "score": 0.49624819624819627,
+      "n_eff": 6930
+    },
+    {
+      "doc_id": "null-long_form_qa-051-s1-k1234",
+      "key": 1234,
+      "score": 0.509090909090909,
+      "n_eff": 3300
+    },
+    {
+      "doc_id": "null-long_form_qa-052-s1-k3",
+      "key": 3,
+      "score": 0.49959349593495933,
+      "n_eff": 4920
+    }
+  ],
+  "diagnostics": {
+    "documents": 220,
+    "mean_score": 0.5005321288508786,
+    "sd_score": 0.008845505348389343,
+    "analytic_fraction_below_0.05": 0.05909090909090909,
+    "skipped_short": 0,
+    "n_eff_min": 510,
+    "n_eff_max": 11310
+  }
+}

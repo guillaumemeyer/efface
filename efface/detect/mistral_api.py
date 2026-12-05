@@ -30,6 +30,10 @@ class MistralDetector:
 
     def __post_init__(self) -> None:
         self.base_url = self.base_url.rstrip("/")
+        # MISTRAL_API_BASE_URL points at the chat API, which ends in /v1.
+        # The detector route is /v1/watermarking/detect from the host root.
+        if self.base_url.endswith("/v1"):
+            self.base_url = self.base_url[: -len("/v1")].rstrip("/")
 
     def score(self, text: str, key: int) -> DetectorScore:
         body = json.dumps({"text": text}).encode("utf-8")

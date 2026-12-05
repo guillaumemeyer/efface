@@ -56,6 +56,13 @@ def test_reasoning_chunks_are_joined_into_text(monkeypatch):
     assert generator.generate(request).text == "final answer"
 
 
+def test_detector_drops_a_trailing_v1_from_the_base_url():
+    from efface.detect.mistral_api import MistralDetector
+
+    detector = MistralDetector(base_url="https://api.mistral.ai/v1", api_key="k")
+    assert detector.base_url == "https://api.mistral.ai"
+
+
 def test_detector_maps_the_three_verdicts(monkeypatch):
     from efface.detect.mistral_api import MistralDetector
 

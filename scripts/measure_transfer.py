@@ -21,7 +21,7 @@ from efface.cli import _build_detector  # noqa: E402
 from efface.config import load, search_attacker  # noqa: E402
 from efface.evaluate.preservation import BertScore, Comet  # noqa: E402
 from efface.search.runner import CorpusScorer, Document  # noqa: E402
-from efface.search.strategy import parse_slug  # noqa: E402
+from efface.search.strategy import parse_strategy  # noqa: E402
 from efface.watermark import read_jsonl  # noqa: E402
 
 CALLS_PER_TACTIC = {
@@ -146,7 +146,9 @@ def main() -> int:
         document_output=out_dir / "documents.jsonl",
     )
     for slug in config["cells"]:
-        scorer(parse_slug(slug))
+        scorer(
+            parse_strategy(slug.replace("+", ","), allow_control=True)
+        )
     print(f"wrote {out_dir / 'measurements.jsonl'}")
     return 0
 

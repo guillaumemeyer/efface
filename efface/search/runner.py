@@ -25,6 +25,7 @@ from typing import Any
 from efface.attacks.client import PaymentRequiredError
 from efface.chains import ChainExecutor, edit_rate
 from efface.evaluate import is_removed
+from efface.evaluate.stats import score_is_removed
 from efface.evaluate.preservation import composite, length_ratio
 from efface.search.passes import Measurement
 from efface.search.strategy import Strategy, strategy_key, strategy_slug
@@ -237,8 +238,12 @@ class CorpusScorer:
                 pvalues.append(None)
                 detector_scores.append(None)
                 continue
-            removed.append(is_removed(score.pvalue, alpha=self.alpha))
-            pvalues.append(float(score.pvalue))
+            removed.append(score_is_removed(score, alpha=self.alpha))
+            pvalues.append(
+                None
+                if getattr(score, "pvalue", None) is None
+                else float(score.pvalue)
+            )
             detector_scores.append(
                 float(score.score) if getattr(score, "score", None) is not None else None
             )

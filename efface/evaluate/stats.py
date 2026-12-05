@@ -20,6 +20,7 @@ import math
 import random
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 Z95 = 1.959963984540054
 
@@ -76,6 +77,29 @@ def is_removed(pvalue: float, alpha: float = 0.05) -> bool:
     if not 0.0 < alpha < 1.0:
         raise ValueError("alpha must lie in (0, 1)")
     return pvalue > alpha
+
+
+_VENDOR_VERDICTS = {"watermarked", "not_watermarked", "undecided"}
+
+
+def score_is_removed(score: Any, alpha: float = 0.05) -> bool:
+    """Apply the removal rule to a detector result.
+
+    A statistical detector supplies a p-value. A hosted detector supplies a
+    verdict. An undecided verdict raises, so the caller can count the document
+    as failed instead of silently counting it as kept.
+    """
+    verdict = getattr(score, "verdict", None)
+    if verdict is not None:
+        if verdict not in _VENDOR_VERDICTS:
+            raise ValueError(f"unknown verdict {verdict!r}")
+        if verdict == "undecided":
+            raise ValueError("the detector returned an undecided verdict")
+        return verdict == "not_watermarked"
+    pvalue = getattr(score, "pvalue", None)
+    if pvalue is None:
+        raise ValueError("the score has neither a p-value nor a verdict")
+    return is_removed(pvalue, alpha=alpha)
 
 
 def clustered_rate(

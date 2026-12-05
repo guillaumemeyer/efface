@@ -82,6 +82,9 @@ config.local.*
 .agents/
 skills-lock.json
 
+# Local agent state: plans, cache, and run logs
+.hermes/
+
 # Third-party prompt text (MarkMyWords, CC-BY-4.0) is not redistributed
 data/sources/
 data/prompts/markmywords.jsonl

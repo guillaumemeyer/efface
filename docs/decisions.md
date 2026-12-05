@@ -349,6 +349,23 @@ Recorded in `docs/ethics.md` on 2026-11-17.
 | E5 | Load MarkMyWords task text; do not redistribute it | The bundled text is third-party content; the manifest records the loader and checksums |
 | E6 | Release code, configs, and aggregate results only | No attacked corpus, model weights, or hosted endpoint |
 
+## D17 — Second-scheme transfer
+
+The paper reports one scheme. §7.7 adds a transfer check on two further
+schemes, plus a regenerated SynthID reference on the same prompt set.
+
+- Cells: the four the G2 search selected, frozen in `configs/transfer.yaml`.
+- Prompt set: 60 per domain from the `search` split, one key per document,
+  240 documents per cell, 500 to 700 tokens per document.
+- Reference: row `g5`, a copy of `g2` with one key and the higher length floor.
+  The published G2 corpus and results are not recomputed.
+- vLLM arm: Gumbel-max, one engine key (`42`), context width 3.
+- Mistral arm: `mistral-small-2603`, temperature 1.0, top-p 1.0. At 0.7 / 0.9
+  the vendor detector flagged 0 of 5 marked documents. The arm is compared by
+  cell ordering, not by absolute removal.
+- Hosted detection returns a decision and no p-value, so `DetectorScore` gains
+  a `verdict` field and `score_is_removed` accepts either kind of result.
+
 ## Open items
 
 | ID | Item | Owner | Due |
@@ -359,3 +376,4 @@ Recorded in `docs/ethics.md` on 2026-11-17.
 | O4 | ~~Confirm both providers and their terms of service~~ — done; see `docs/ethics.md` §4 | — | 2026-11-17 |
 | O5 | Validate the normal-approximation p-value on 100 unwatermarked documents per row | W2.2 | 2026-11-24 |
 | O6 | Pin exact attacker snapshots and list prices in `configs/attackers.yaml` — current: `nvidia/Qwen3.6-35B-A3B-NVFP4` (`1355db6a`) and `mistralai/Mistral-Nemo-Instruct-2407` (`04d8a905`). Both cost $0 per call | W2.1 | 2026-11-28 |
+| O7 | ~~Second-scheme transfer arms and cells~~ — frozen in `configs/transfer.yaml` (D17) | W4.1 | 2026-12-05 |

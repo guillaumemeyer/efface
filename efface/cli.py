@@ -157,7 +157,8 @@ def _build_generator(row: dict, args: argparse.Namespace):
         chat = OpenAICompatibleChat.from_env(
             base_url_env=provider["base_url_env"],
             api_key_env=provider["api_key_env"],
-            model=row["model"],
+            # vLLM serves the model under a short alias, not the hub id.
+            model=row.get("served_model_name") or row["model"],
             temperature=float(row.get("temperature", 0.7)),
             timeout=float(row.get("timeout", 300.0)),
             max_tokens=row.get("max_new_tokens"),

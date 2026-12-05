@@ -113,6 +113,20 @@ def test_overrides_cannot_replace_model_or_messages(monkeypatch):
         _client().complete_raw("hello", overrides={"model": "other-model"})
 
 
+def test_send_seed_false_omits_the_field(monkeypatch):
+    seen: dict = {}
+
+    def fake_urlopen(request, timeout=None):
+        seen["body"] = json.loads(request.data.decode("utf-8"))
+        return _FakeResponse(_reply("ok"))
+
+    monkeypatch.setattr(chat_client.urllib.request, "urlopen", fake_urlopen)
+
+    _client(send_seed=False).complete("hello", seed=7)
+
+    assert "seed" not in seen["body"]
+
+
 def test_max_tokens_caps_a_runaway_rewrite(monkeypatch):
     seen: dict = {}
 

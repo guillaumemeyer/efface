@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Turn the three transfer arm measurements into a report and a LaTeX table.
+
+Usage:
+    python scripts/build_transfer_report.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from efface.config import load  # noqa: E402
+from efface.evaluate.stats import wilson_interval  # noqa: E402
+from efface.evaluate.transfer import (  # noqa: E402
+    normalised_removal,
+    paired_delta,
+    spearman,
+)
+from efface.watermark import read_jsonl  # noqa: E402
+
+SCHEME_LABEL = {
+    "synthid": "SynthID-Text",
+    "vllm_gumbel": "vLLM Gumbel",
+    "mistral_keyrings": "Mistral Keyrings",
+}
+CELL_LABEL = {
+    "unicode_scrub@1.0": "Control",
+    "instruction_paraphrase@1.0": "Best single",
+    "crosslingual_generation@1.0+document_rewrite@0.5": "Best pair",
+    "crosslingual_generation@1.0+discourse_paraphrase@1.0+synonym_substitution@0.4": (
+        "Best triple"
+    ),
+}
+MACRO = {
+    ("synthid", "Best triple"): "TransferSynthidBestChain",
+    ("vllm_gumbel", "Best triple"): "TransferVllmBestChain",
+    ("mistral_keyrings", "Best triple"): "TransferMistralBestChain",
+}
+SPEARMAN_MACRO = {
+    "vllm_gumbel": "TransferVllmSpearman",
+    "mistral_keyrings": "TransferMistralSpearman",
+}
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="configs/transfer.yaml")
+    parser.add_argument("--out", default="results/transfer/report.json")
+    parser.add_argument("--latex", default="paper/tables/transfer.tex")
+    return parser.parse_args()
+
+
+def slug_of(entry: dict) -> str:
+    return "+".join(
+        f"{step['tactic']}@{step['intensity']}" for step in entry["strategy"]
+    )
+
+
+def load_documents(path: Path) -> dict[str, list[tuple[str, bool]]]:
+    """One pass over documents.jsonl, grouped by strategy slug."""
+    grouped: dict[str, list[tuple[str, bool]]] = {}
+    if not path.exists():
+        return grouped
+    for row in read_jsonl(path):
+        grouped.setdefault(str(row["strategy"]), []).append(
+            (str(row["prompt_id"]), bool(row["removed"]))
+        )
+    return grouped
+
+
+def load_arm(directory: Path) -> dict[str, dict]:
+    documents = load_documents(directory / "documents.jsonl")
+    cells: dict[str, dict] = {}
+    for entry in read_jsonl(directory / "measurements.jsonl"):
+        slug = slug_of(entry)
+        rows = documents.get(slug, [])
+        success = sum(1 for _, removed in rows if removed)
+        total = len(rows)
+        low, high = wilson_interval(success, total) if total else (0.0, 0.0)
+        cells[slug] = {
+            "removal": float(entry["removal"]),
+            "preservation": float(entry["preservation"]),
+            "n_documents": int(entry["n_documents"]),
+            "failed_documents": int(entry.get("failed_documents", 0)),
+            "removed": success,
+            "scored": total,
+            "wilson_low": low,
+            "wilson_high": high,
+            "documents": rows,
+        }
+    return cells
+
+
+def main() -> int:
+    args = parse_args()
+    config = load(args.config)
+    cells = config["cells"]
+    order = [CELL_LABEL[slug] for slug in cells]
+
+    arms: dict[str, dict[str, dict]] = {}
+    for name in config["arms"]:
+        directory = Path("results/transfer") / name
+        if not (directory / "measurements.jsonl").exists():
+            raise SystemExit(f"{directory}/measurements.jsonl is missing")
+        arms[name] = load_arm(directory)
+
+    if config["arms"]:
+        arms.setdefault("synthid", {})
+    reference = arms.get("synthid", {})
+    reference_vector = [reference[slug]["removal"] for slug in cells[1:]] if reference else []
+
+    report: dict = {
+        "config": args.config,
+        "cells": cells,
+        "arms": {},
+        "comparisons": {},
+    }
+    for name, table in arms.items():
+        block = {
+            "scheme": SCHEME_LABEL[name],
+            "cells": {
+                CELL_LABEL[slug]: {
+                    key: value
+                    for key, value in table[slug].items()
+                    if key != "documents"
+                }
+                for slug in cells
+                if slug in table
+            },
+        }
+        control = table.get(cells[0])
+        if control:
+            block["normalised_removal"] = {
+                CELL_LABEL[slug]: normalised_removal(
+                    control=control["removal"], observed=table[slug]["removal"]
+                )
+                for slug in cells[1:]
+                if slug in table
+            }
+        if name != "synthid" and reference_vector:
+            vector = [table[slug]["removal"] for slug in cells[1:]]
+            block["spearman_vs_synthid"] = spearman(reference_vector, vector)
+            block["paired_vs_synthid"] = {
+                CELL_LABEL[slug]: dict(
+                    zip(
+                        ("delta", "low", "high"),
+                        paired_delta(
+                            table[slug]["documents"],
+                            reference[slug]["documents"],
+                        ),
+                        strict=True,
+                    )
+                )
+                for slug in cells
+                if slug in table and slug in reference
+            }
+        report["arms"][name] = block
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    macros = {}
+    for name, table in arms.items():
+        triple = table.get(cells[-1])
+        if triple:
+            label = CELL_LABEL[cells[-1]]
+            key = (name, label)
+            if key in MACRO:
+                macros[MACRO[key]] = f"{triple['removal']:.3f}"
+    for name, block in report["arms"].items():
+        if "spearman_vs_synthid" in block:
+            macros[SPEARMAN_MACRO[name]] = f"{block['spearman_vs_synthid']:.2f}"
+    lines = [
+        "\\begin{table}[t]",
+        "\\centering",
+        "\\small",
+        "\\caption{Transfer of the four selected cells across three schemes, on",
+        "240 documents from the search split. Removal is the fraction of documents",
+        "whose mark is not detected at the arm's own operating point. The control",
+        "is a Unicode scrub, so its removal is the share of unedited watermarked",
+        "documents that the detector already misses. $S$ is the preservation",
+        "composite. Intervals are Wilson 95\\%.}",
+        "\\label{tab:transfer}",
+    ]
+    for macro, value in sorted(macros.items()):
+        lines.append(f"\\newcommand{{\\{macro}}}{{{value}}}")
+    lines += [
+        "\\setlength{\\tabcolsep}{4pt}",
+        "\\begin{tabular}{@{}>{\\raggedright\\arraybackslash}p{3.2cm}lccccc@{}}",
+        "\\toprule",
+        "Scheme & Cell & Removal & 95\\% CI & $S$ & Failed \\\\",
+        "\\midrule",
+    ]
+    for index, (_, block) in enumerate(report["arms"].items()):
+        if index:
+            lines.append("\\addlinespace")
+        for label in order:
+            cell = block["cells"].get(label)
+            if cell is None:
+                continue
+            low, high = cell["wilson_low"], cell["wilson_high"]
+            lines.append(
+                f"{block['scheme']} & {label} & {cell['removal']:.3f} & "
+                f"{low:.3f}--{high:.3f} & {cell['preservation']:.3f} & "
+                f"{cell['failed_documents']} \\\\"
+            )
+    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
+    latex = Path(args.latex)
+    latex.parent.mkdir(parents=True, exist_ok=True)
+    latex.write_text("\n".join(lines), encoding="utf-8")
+
+    print(f"wrote {out}")
+    print(f"wrote {latex}")
+    for _, block in report["arms"].items():
+        rate = block["cells"].get("Best triple", {}).get("removal")
+        rho = block.get("spearman_vs_synthid")
+        extra = "" if rho is None else f", rho={rho:.2f}"
+        print(f"{block['scheme']:18s} best triple {rate:.3f}{extra}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

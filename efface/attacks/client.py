@@ -36,6 +36,8 @@ class OpenAICompatibleChat:
     extra_body: dict[str, Any] | None = None
     max_tokens: int | None = None
     retries: int = 5
+    # Some providers reject unknown fields, and not all accept `seed`.
+    send_seed: bool = True
 
     def __post_init__(self) -> None:
         self.base_url = self.base_url.rstrip("/")
@@ -80,8 +82,9 @@ class OpenAICompatibleChat:
             "model": self.model,
             "messages": messages,
             "temperature": self.temperature,
-            "seed": seed,
         }
+        if self.send_seed:
+            payload["seed"] = seed
         if self.extra_body:
             for reserved in ("model", "messages"):
                 if reserved in self.extra_body:

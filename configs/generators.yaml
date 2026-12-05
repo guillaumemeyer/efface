@@ -25,3 +25,67 @@ rows:
     top_p: 0.9
     keys: [3, 42, 1234]
     key_seed: 20261117
+
+  # Transfer test (§7.7). The three rows below share a prompt set, a length
+  # floor, and a single key, so the arms differ in the watermark scheme and in
+  # nothing else that we can hold constant.
+  g3:
+    model: HuggingFaceTB/SmolLM2-1.7B-Instruct
+    revision: 31b70e2e869a7173562077fd711b654946d38674
+    family: smollm
+    scheme: vllm-gumbel
+    # vLLM serves the model under this alias, not under the hub id.
+    served_model_name: smollm2-wm
+    # The server owns the key. One key per row, because a Gumbel sampler with
+    # one key is deterministic: the same prompt produces the same document.
+    keys: [42]
+    watermark_key: 42
+    context_width: 3
+    provider:
+      kind: openai-compatible
+      base_url_env: VLLM_WM_BASE_URL
+      api_key_env: VLLM_API_KEY
+    max_new_tokens: 700
+    # Uniform across the three transfer rows. The vendor detector missed a
+    # 400-token document and found every document of 480 tokens and above, so
+    # 500 is the floor for the whole test.
+    min_new_tokens: 500
+    temperature: 0.7
+    top_p: 0.9
+
+  g5:
+    # A copy of g2 with one key and a higher length floor, so the SynthID arm
+    # of the transfer test has the same prompt set and the same length floor as
+    # the other two arms. The published G2 results are untouched.
+    model: HuggingFaceTB/SmolLM2-1.7B-Instruct
+    revision: 31b70e2e869a7173562077fd711b654946d38674
+    family: smollm
+    scheme: markllm-synthid
+    keys: [42]
+    key_seed: 20261117
+    max_new_tokens: 700
+    min_new_tokens: 500
+    temperature: 0.7
+    top_p: 0.9
+    batch_size: 8
+
+  g4:
+    # A non-reasoning model. A reasoning model returns text after a thinking
+    # block, and the tokens after the split lose their context.
+    model: mistral-small-2603
+    family: mistral
+    scheme: mistral-keyrings
+    # The hosted service holds the key. This value is a sentinel, not a key.
+    keys: [0]
+    provider:
+      kind: openai-compatible
+      base_url_env: MISTRAL_API_BASE_URL
+      api_key_env: MISTRAL_API_KEY
+    max_new_tokens: 700
+    min_new_tokens: 500
+    # Measured 2026-12-04. At 0.7 / 0.9 the vendor detector flagged 0 of 5
+    # marked documents. At 1.0 / 1.0 it flagged 3 of 3 marked and 0 of 2
+    # controls. The vendor mark needs the full sampling range to be detectable.
+    temperature: 1.0
+    top_p: 1.0
+    timeout: 300

@@ -7,7 +7,14 @@ CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 
 def test_all_configs_load():
     configs = load_all(CONFIG_DIR)
-    assert set(configs) == {"generators", "attackers", "tactics", "search", "metrics"}
+    assert set(configs) == {
+        "generators",
+        "attackers",
+        "tactics",
+        "search",
+        "metrics",
+        "transfer",
+    }
 
 
 def test_search_config_matches_preregistration():

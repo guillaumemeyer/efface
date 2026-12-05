@@ -68,5 +68,6 @@ def build_mistral_generator(row: dict, *, unwatermarked: bool) -> MistralGenerat
         timeout=float(row.get("timeout", 300.0)),
         max_tokens=row.get("max_new_tokens"),
         extra_body={"top_p": float(row.get("top_p", 0.9))},
+        send_seed=False,
     )
     return MistralGenerator(chat=chat, watermarking=not unwatermarked)

@@ -1,0 +1,34 @@
+# Second-scheme transfer (§7.7). Cells are the four the G2 search selected.
+# No new search runs here, so the search split discipline is only a prompt
+# choice. Prompts are 60 per domain from the search split, one key per
+# document, 240 documents per cell.
+
+prompts: data/prompts/all.jsonl
+split: search
+per_domain: 60
+min_tokens: 500
+alpha: 0.05
+semantic_floor: 0.80
+paired_subset_per_domain: 25
+
+cells:
+  - "unicode_scrub@1.0"
+  - "instruction_paraphrase@1.0"
+  - "crosslingual_generation@1.0,document_rewrite@0.5"
+  - "crosslingual_generation@1.0,discourse_paraphrase@1.0,synonym_substitution@0.4"
+
+arms:
+  synthid:
+    row: g5
+    kind: pvalue
+    corpus: results/transfer/synthid/corpus.jsonl
+  vllm_gumbel:
+    row: g3
+    kind: pvalue
+    corpus: results/transfer/vllm_gumbel/corpus.jsonl
+    control: results/transfer/vllm_gumbel/control.jsonl
+  mistral_keyrings:
+    row: g4
+    kind: verdict
+    corpus: results/transfer/mistral_keyrings/corpus.jsonl
+    control: results/transfer/mistral_keyrings/control.jsonl

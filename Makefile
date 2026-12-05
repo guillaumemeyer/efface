@@ -6,7 +6,7 @@ MEASUREMENTS ?= results/measurements-$(ROW).jsonl
 SINGLES ?= results/singles-$(ROW).json
 TABLES ?= paper/tables
 
-.PHONY: install test lint smoke tables figure pdf check-placeholders
+.PHONY: install test lint smoke tables figure pdf release check-placeholders
 
 install:
 	$(UV) venv --python 3.11 .venv
@@ -26,6 +26,9 @@ figure:
 
 pdf:
 	$(MAKE) -C paper tectonic
+
+release:
+	$(PY) scripts/release.py
 
 tables:
 	$(PY) scripts/build_tables.py --row $(ROW) --measurements $(MEASUREMENTS) \

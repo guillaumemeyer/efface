@@ -56,6 +56,10 @@ results/*
 !results/scores-*.jsonl
 !results/shortlist-*.jsonl
 !results/detection/
+!results/transfer/
+!results/transfer/report.json
+!results/transfer/*/measurements.jsonl
+!results/transfer/*/documents.jsonl
 results/detection/corpus-*.jsonl
 results/detection/calibration-*.jsonl
 config.local.*

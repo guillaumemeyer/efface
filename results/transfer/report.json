@@ -1,0 +1,203 @@
+{
+  "config": "configs/transfer.yaml",
+  "cells": [
+    "Control",
+    "Best single",
+    "Best pair",
+    "Best triple"
+  ],
+  "arms": {
+    "synthid": {
+      "scheme": "SynthID-Text",
+      "cells": {
+        "Control": {
+          "removal": 0.0,
+          "preservation": 0.9713255792980913,
+          "n_documents": 239,
+          "failed_documents": 0,
+          "removed": 0,
+          "scored": 239,
+          "wilson_low": 0.0,
+          "wilson_high": 0.01581879321327306
+        },
+        "Best single": {
+          "removal": 0.891213389121339,
+          "preservation": 0.8761213474505616,
+          "n_documents": 239,
+          "failed_documents": 0,
+          "removed": 213,
+          "scored": 239,
+          "wilson_low": 0.8453768793799404,
+          "wilson_high": 0.9246728514531891
+        },
+        "Best pair": {
+          "removal": 0.9163179916317992,
+          "preservation": 0.8404559118353672,
+          "n_documents": 239,
+          "failed_documents": 2,
+          "removed": 219,
+          "scored": 239,
+          "wilson_low": 0.8742873829088397,
+          "wilson_high": 0.9451773039135817
+        },
+        "Best triple": {
+          "removal": 0.9163179916317992,
+          "preservation": 0.8204561277101728,
+          "n_documents": 239,
+          "failed_documents": 2,
+          "removed": 219,
+          "scored": 239,
+          "wilson_low": 0.8742873829088397,
+          "wilson_high": 0.9451773039135817
+        }
+      },
+      "normalised_removal": {
+        "Best single": 0.891213389121339,
+        "Best pair": 0.9163179916317992,
+        "Best triple": 0.9163179916317992
+      }
+    },
+    "vllm_gumbel": {
+      "scheme": "vLLM Gumbel",
+      "cells": {
+        "Control": {
+          "removal": 0.004166666666666667,
+          "preservation": 0.9716338193664948,
+          "n_documents": 240,
+          "failed_documents": 0,
+          "removed": 1,
+          "scored": 240,
+          "wilson_low": 0.0007358980250827037,
+          "wilson_high": 0.02322007258362979
+        },
+        "Best single": {
+          "removal": 0.8208333333333333,
+          "preservation": 0.9005963398143649,
+          "n_documents": 240,
+          "failed_documents": 0,
+          "removed": 197,
+          "scored": 240,
+          "wilson_low": 0.7673804761591676,
+          "wilson_high": 0.8641774252116654
+        },
+        "Best pair": {
+          "removal": 0.8916666666666667,
+          "preservation": 0.8751210606967409,
+          "n_documents": 240,
+          "failed_documents": 0,
+          "removed": 214,
+          "scored": 240,
+          "wilson_low": 0.8460013522224429,
+          "wilson_high": 0.9249914104900029
+        },
+        "Best triple": {
+          "removal": 0.8916666666666667,
+          "preservation": 0.8496683117002248,
+          "n_documents": 240,
+          "failed_documents": 0,
+          "removed": 214,
+          "scored": 240,
+          "wilson_low": 0.8460013522224429,
+          "wilson_high": 0.9249914104900029
+        }
+      },
+      "normalised_removal": {
+        "Best single": 0.8200836820083681,
+        "Best pair": 0.891213389121339,
+        "Best triple": 0.891213389121339
+      },
+      "spearman_vs_synthid": 1.0000000000000002,
+      "paired_vs_synthid": {
+        "Control": {
+          "delta": 0.0041841004184100415,
+          "low": 0.0,
+          "high": 0.012552301255230125
+        },
+        "Best single": {
+          "delta": -0.07112970711297072,
+          "low": -0.1297071129707113,
+          "high": -0.012552301255230125
+        },
+        "Best pair": {
+          "delta": -0.02510460251046025,
+          "low": -0.0794979079497908,
+          "high": 0.02510460251046025
+        },
+        "Best triple": {
+          "delta": -0.02510460251046025,
+          "low": -0.07531380753138076,
+          "high": 0.02510460251046025
+        }
+      }
+    },
+    "mistral_keyrings": {
+      "scheme": "Mistral Keyrings",
+      "cells": {
+        "Control": {
+          "removal": 0.0,
+          "preservation": 0.9687682852769891,
+          "n_documents": 192,
+          "failed_documents": 18,
+          "removed": 0,
+          "scored": 174,
+          "wilson_low": 0.0,
+          "wilson_high": 0.021600468451887907
+        },
+        "Best single": {
+          "removal": 0.796875,
+          "preservation": 0.914386883067588,
+          "n_documents": 192,
+          "failed_documents": 20,
+          "removed": 153,
+          "scored": 192,
+          "wilson_low": 0.7344044198137055,
+          "wilson_high": 0.8476990872091593
+        },
+        "Best pair": {
+          "removal": 0.984375,
+          "preservation": 0.877942873009791,
+          "n_documents": 192,
+          "failed_documents": 1,
+          "removed": 189,
+          "scored": 192,
+          "wilson_low": 0.9550757206357001,
+          "wilson_high": 0.9946721066121318
+        },
+        "Best triple": {
+          "removal": 0.9947916666666666,
+          "preservation": 0.8469584818618993,
+          "n_documents": 192,
+          "failed_documents": 1,
+          "removed": 191,
+          "scored": 192,
+          "wilson_low": 0.9710925028432594,
+          "wilson_high": 0.9990800088615152
+        }
+      },
+      "normalised_removal": {
+        "Best single": 0.796875,
+        "Best pair": 0.984375,
+        "Best triple": 0.9947916666666666
+      },
+      "spearman_vs_synthid": 0.8660254037844387,
+      "paired_vs_synthid": {
+        "Best single": {
+          "delta": -0.08900523560209424,
+          "low": -0.15706806282722513,
+          "high": -0.020942408376963352
+        },
+        "Best pair": {
+          "delta": 0.05759162303664921,
+          "low": 0.020942408376963352,
+          "high": 0.09947643979057591
+        },
+        "Best triple": {
+          "delta": 0.08900523560209424,
+          "low": 0.04712041884816754,
+          "high": 0.13089005235602094
+        }
+      }
+    }
+  },
+  "comparisons": {}
+}

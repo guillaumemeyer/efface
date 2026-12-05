@@ -208,7 +208,10 @@ def main() -> int:
     for name, block in report["arms"].items():
         if "spearman_vs_synthid" in block:
             macros[SPEARMAN_MACRO[name]] = f"{block['spearman_vs_synthid']:.2f}"
-    lines = [
+    # The macros must live outside the float: \newcommand inside an
+    # environment is local to it, so the body text would not see them.
+    lines = [f"\\newcommand{{\\{macro}}}{{{value}}}" for macro, value in sorted(macros.items())]
+    lines += [
         "\\begin{table}[t]",
         "\\centering",
         "\\small",
@@ -221,25 +224,24 @@ def main() -> int:
         "composite. Intervals are Wilson 95\\%.}",
         "\\label{tab:transfer}",
     ]
-    for macro, value in sorted(macros.items()):
-        lines.append(f"\\newcommand{{\\{macro}}}{{{value}}}")
     lines += [
         "\\setlength{\\tabcolsep}{4pt}",
-        "\\begin{tabular}{@{}>{\\raggedright\\arraybackslash}p{3.2cm}lccccc@{}}",
+        "\\begin{tabular}{@{}>{\\raggedright\\arraybackslash}p{3.0cm}ccccc@{}}",
         "\\toprule",
-        "Scheme & Cell & Removal & 95\\% CI & $S$ & Failed \\\\",
+        "Cell & Removal & 95\\% CI & $S$ & Failed \\\\",
         "\\midrule",
     ]
     for index, (_, block) in enumerate(report["arms"].items()):
         if index:
             lines.append("\\addlinespace")
+        lines.append(f"\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{block['scheme']}}}}} \\\\")
         for label in order:
             cell = block["cells"].get(label)
             if cell is None:
                 continue
             low, high = cell["wilson_low"], cell["wilson_high"]
             lines.append(
-                f"{block['scheme']} & {label} & {cell['removal']:.3f} & "
+                f"{label} & {cell['removal']:.3f} & "
                 f"{low:.3f}--{high:.3f} & {cell['preservation']:.3f} & "
                 f"{cell['failed_documents']} \\\\"
             )

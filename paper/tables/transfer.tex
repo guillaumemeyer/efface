@@ -1,0 +1,62 @@
+\newcommand{\TransferMistralChain}{0.995}
+\newcommand{\TransferMistralChainS}{0.847}
+\newcommand{\TransferMistralControl}{0.000}
+\newcommand{\TransferMistralControlS}{0.969}
+\newcommand{\TransferMistralPair}{0.984}
+\newcommand{\TransferMistralPairS}{0.878}
+\newcommand{\TransferMistralSingle}{0.797}
+\newcommand{\TransferMistralSingleS}{0.914}
+\newcommand{\TransferMistralSpearman}{0.87}
+\newcommand{\TransferSynthidChain}{0.916}
+\newcommand{\TransferSynthidChainS}{0.820}
+\newcommand{\TransferSynthidControl}{0.000}
+\newcommand{\TransferSynthidControlS}{0.971}
+\newcommand{\TransferSynthidPair}{0.916}
+\newcommand{\TransferSynthidPairS}{0.840}
+\newcommand{\TransferSynthidSingle}{0.891}
+\newcommand{\TransferSynthidSingleS}{0.876}
+\newcommand{\TransferVllmChain}{0.892}
+\newcommand{\TransferVllmChainS}{0.850}
+\newcommand{\TransferVllmControl}{0.004}
+\newcommand{\TransferVllmControlS}{0.972}
+\newcommand{\TransferVllmPair}{0.892}
+\newcommand{\TransferVllmPairS}{0.875}
+\newcommand{\TransferVllmSingle}{0.821}
+\newcommand{\TransferVllmSingleS}{0.901}
+\newcommand{\TransferVllmSpearman}{1.00}
+\begin{table}[t]
+\centering
+\small
+\caption{Transfer of the four selected cells across three schemes, on
+prompts from the search split, 240 documents per cell where the length
+guard and the detector allow it. Removal is the fraction of documents
+whose mark is not detected at the arm's own operating point. The control
+is a Unicode scrub, so its removal is the share of unedited watermarked
+documents that the detector already misses. $S$ is the preservation
+composite. Intervals are Wilson 95\%.}
+\label{tab:transfer}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}ccccc@{}}
+\toprule
+Cell & Removal & 95\% CI & $S$ & Failed \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SynthID-Text}} \\
+Control & 0.000 & 0.000--0.016 & 0.971 & 0 \\
+Best single & 0.891 & 0.845--0.925 & 0.876 & 0 \\
+Best pair & 0.916 & 0.874--0.945 & 0.840 & 2 \\
+Best triple & 0.916 & 0.874--0.945 & 0.820 & 2 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\textit{vLLM Gumbel}} \\
+Control & 0.004 & 0.001--0.023 & 0.972 & 0 \\
+Best single & 0.821 & 0.767--0.864 & 0.901 & 0 \\
+Best pair & 0.892 & 0.846--0.925 & 0.875 & 0 \\
+Best triple & 0.892 & 0.846--0.925 & 0.850 & 0 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\textit{Mistral Keyrings}} \\
+Control & 0.000 & 0.000--0.022 & 0.969 & 18 \\
+Best single & 0.797 & 0.734--0.848 & 0.914 & 20 \\
+Best pair & 0.984 & 0.955--0.995 & 0.878 & 1 \\
+Best triple & 0.995 & 0.971--0.999 & 0.847 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}

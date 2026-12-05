@@ -51,6 +51,27 @@ class OpenAICompatibleChat:
         return cls(base_url=base_url, api_key=api_key, model=model, **kwargs)
 
     def complete(self, prompt: str, *, seed: int = 0) -> str:
+        choice = self.complete_raw(prompt, seed=seed)
+        message = choice["message"]
+        content = message.get("content")
+        if not content or not content.strip():
+            if message.get("reasoning_content"):
+                raise EmptyCompletionError(
+                    "empty completion: the provider returned"
+                    " reasoning_content only. Disable thinking mode"
+                    " with extra_body."
+                )
+            raise ValueError("empty completion")
+        return content
+
+    def complete_raw(
+        self,
+        prompt: str,
+        *,
+        seed: int = 0,
+        overrides: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Return the first choice, so callers can read `token_ids`."""
         messages = []
         if self.system:
             messages.append({"role": "system", "content": self.system})
@@ -66,6 +87,11 @@ class OpenAICompatibleChat:
                 if reserved in self.extra_body:
                     raise ValueError(f"extra_body must not set {reserved!r}")
             payload.update(self.extra_body)
+        if overrides:
+            for reserved in ("model", "messages"):
+                if reserved in overrides:
+                    raise ValueError(f"overrides must not set {reserved!r}")
+            payload.update(overrides)
         if self.reasoning_effort:
             payload["reasoning_effort"] = self.reasoning_effort
         if self.max_tokens is not None:
@@ -85,17 +111,7 @@ class OpenAICompatibleChat:
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
                     data = json.loads(response.read().decode("utf-8"))
-                message = data["choices"][0]["message"]
-                content = message.get("content")
-                if not content or not content.strip():
-                    if message.get("reasoning_content"):
-                        raise EmptyCompletionError(
-                            "empty completion: the provider returned"
-                            " reasoning_content only. Disable thinking mode"
-                            " with extra_body."
-                        )
-                    raise ValueError("empty completion")
-                return content
+                return data["choices"][0]
             except urllib.error.HTTPError as error:
                 if error.code == 402:
                     # Retrying cannot help, and continuing would fill the run

@@ -78,6 +78,11 @@ def build_parser() -> argparse.ArgumentParser:
                 default=None,
                 help="documents generated per forward pass; default from the row",
             )
+            command.add_argument(
+                "--unwatermarked",
+                action="store_true",
+                help="ask the server for an unmarked control document",
+            )
     return parser
 
 
@@ -133,15 +138,45 @@ def _smoke() -> int:
 
 def _build_generator(row: dict, args: argparse.Namespace):
     """Factory kept separate so tests can substitute a fake backend."""
-    from efface.watermark import MarkLLMBackend, WatermarkGenerator
+    scheme = row["scheme"]
+    if scheme == "markllm-synthid":
+        from efface.watermark import MarkLLMBackend, WatermarkGenerator
 
-    backend = MarkLLMBackend(
-        markllm_dir=args.markllm_dir,
-        model=row["model"],
-        revision=row.get("revision"),
-        key_seed=int(row.get("key_seed", 20261117)),
-    )
-    return WatermarkGenerator(backend)
+        backend = MarkLLMBackend(
+            markllm_dir=args.markllm_dir,
+            model=row["model"],
+            revision=row.get("revision"),
+            key_seed=int(row.get("key_seed", 20261117)),
+        )
+        return WatermarkGenerator(backend)
+    if scheme == "vllm-gumbel":
+        from efface.attacks.client import OpenAICompatibleChat
+        from efface.watermark.vllm_gumbel import VllmGumbelGenerator
+
+        provider = row["provider"]
+        chat = OpenAICompatibleChat.from_env(
+            base_url_env=provider["base_url_env"],
+            api_key_env=provider["api_key_env"],
+            model=row["model"],
+            temperature=float(row.get("temperature", 0.7)),
+            timeout=float(row.get("timeout", 300.0)),
+            max_tokens=row.get("max_new_tokens"),
+            extra_body={
+                "top_p": float(row.get("top_p", 0.9)),
+                "min_tokens": int(row.get("min_new_tokens", 0)),
+                "return_token_ids": True,
+            },
+        )
+        return VllmGumbelGenerator(
+            chat=chat, watermarking=not getattr(args, "unwatermarked", False)
+        )
+    if scheme == "mistral-keyrings":
+        from efface.watermark.mistral_api import build_mistral_generator
+
+        return build_mistral_generator(
+            row, unwatermarked=bool(getattr(args, "unwatermarked", False))
+        )
+    raise ValueError(f"unknown generator scheme {scheme!r}")
 
 
 def _generate(args: argparse.Namespace) -> int:
@@ -172,7 +207,9 @@ def _generate(args: argparse.Namespace) -> int:
             row=row,
             generator=_build_generator(row, args),
             config_path=args.config,
-            markllm_dir=args.markllm_dir,
+            markllm_dir=(
+                args.markllm_dir if row["scheme"] == "markllm-synthid" else None
+            ),
             model_revision=row.get("revision"),
             seed=args.seed,
             batch_size=int(args.batch_size or row.get("batch_size", 1)),
@@ -186,31 +223,54 @@ def _generate(args: argparse.Namespace) -> int:
 def _build_detector(args: argparse.Namespace):
     """Factory kept separate so tests can substitute a fake detector."""
     from efface.config import load
-    from efface.watermark import MarkLLMBackend
 
     config = load(args.config or "configs/generators.yaml")
     row = config["rows"][args.row]
-    backend = MarkLLMBackend(
-        markllm_dir=args.markllm_dir,
-        model=row["model"],
-        revision=row.get("revision"),
-        key_seed=int(row.get("key_seed", 20261117)),
-    )
-    from efface.detect import MarkLLMDetector, NullModel
+    scheme = row["scheme"]
 
-    null = None
-    if getattr(args, "null", None):
-        import json
-        from pathlib import Path
+    if scheme == "markllm-synthid":
+        from efface.detect import MarkLLMDetector, NullModel
+        from efface.watermark import MarkLLMBackend
 
-        data = json.loads(Path(args.null).read_text(encoding="utf-8"))
-        # Accept either the bare null or the calibration report that wraps it.
-        null = NullModel.from_dict(data.get("null", data))
-    return MarkLLMDetector(backend, null=null)
+        backend = MarkLLMBackend(
+            markllm_dir=args.markllm_dir,
+            model=row["model"],
+            revision=row.get("revision"),
+            key_seed=int(row.get("key_seed", 20261117)),
+        )
+        null = None
+        if getattr(args, "null", None):
+            import json
+            from pathlib import Path
+
+            data = json.loads(Path(args.null).read_text(encoding="utf-8"))
+            # Accept either the bare null or the calibration report that wraps it.
+            null = NullModel.from_dict(data.get("null", data))
+        return MarkLLMDetector(backend, null=null)
+
+    if scheme == "vllm-gumbel":
+        import os
+
+        from efface.detect.vllm_gumbel import VllmGumbelDetector
+
+        base_url = os.environ.get("VLLM_WM_DETECT_URL")
+        if not base_url:
+            raise RuntimeError("VLLM_WM_DETECT_URL must be set")
+        return VllmGumbelDetector(
+            base_url=base_url,
+            expected_key=int(row["watermark_key"]),
+        )
+
+    if scheme == "mistral-keyrings":
+        from efface.detect.mistral_api import build_mistral_detector
+
+        return build_mistral_detector(row)
+
+    raise ValueError(f"unknown generator scheme {scheme!r}")
 
 
 def _score(args: argparse.Namespace) -> int:
-    from efface.evaluate import is_removed
+    from efface.evaluate.stats import score_is_removed
     from efface.watermark import read_jsonl, write_jsonl
 
     if not args.input:
@@ -230,8 +290,9 @@ def _score(args: argparse.Namespace) -> int:
                 "score": score.score,
                 "pvalue": score.pvalue,
                 "n_eff": score.n_eff,
+                "verdict": score.verdict,
                 "alpha": args.alpha,
-                "removed": is_removed(score.pvalue, alpha=args.alpha),
+                "removed": score_is_removed(score, alpha=args.alpha),
                 "manifest": record.get("manifest"),
             }
 

@@ -82,6 +82,37 @@ def test_reasoning_only_reply_fails_fast_and_names_thinking(monkeypatch):
     assert sleeps == []
 
 
+def test_complete_raw_returns_the_choice_and_accepts_overrides(monkeypatch):
+    seen: dict = {}
+
+    def fake_urlopen(request, timeout=None):
+        seen["body"] = json.loads(request.data.decode("utf-8"))
+        payload = _reply("watermarked text")
+        payload["choices"][0]["token_ids"] = [11, 12]
+        return _FakeResponse(payload)
+
+    monkeypatch.setattr(chat_client.urllib.request, "urlopen", fake_urlopen)
+
+    choice = _client(extra_body={"top_p": 0.9}).complete_raw(
+        "hello", seed=3, overrides={"watermarking": False}
+    )
+
+    assert choice["token_ids"] == [11, 12]
+    assert seen["body"]["watermarking"] is False
+    assert seen["body"]["top_p"] == 0.9
+    assert seen["body"]["seed"] == 3
+
+
+def test_overrides_cannot_replace_model_or_messages(monkeypatch):
+    def fake_urlopen(request, timeout=None):
+        return _FakeResponse(_reply("unused"))
+
+    monkeypatch.setattr(chat_client.urllib.request, "urlopen", fake_urlopen)
+
+    with pytest.raises(ValueError, match="overrides"):
+        _client().complete_raw("hello", overrides={"model": "other-model"})
+
+
 def test_max_tokens_caps_a_runaway_rewrite(monkeypatch):
     seen: dict = {}
 

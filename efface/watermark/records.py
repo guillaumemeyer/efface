@@ -88,6 +88,7 @@ def record_for(
         },
         "text": document.text,
         "unwatermarked_text": document.unwatermarked_text,
+        "token_ids": document.token_ids,
         "manifest": manifest,
     }
 

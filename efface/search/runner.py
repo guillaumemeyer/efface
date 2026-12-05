@@ -24,9 +24,8 @@ from typing import Any
 
 from efface.attacks.client import PaymentRequiredError
 from efface.chains import ChainExecutor, edit_rate
-from efface.evaluate import is_removed
-from efface.evaluate.stats import score_is_removed
 from efface.evaluate.preservation import composite, length_ratio
+from efface.evaluate.stats import score_is_removed
 from efface.search.passes import Measurement
 from efface.search.strategy import Strategy, strategy_key, strategy_slug
 

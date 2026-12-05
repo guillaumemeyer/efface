@@ -32,6 +32,12 @@ class GeneratedDocument:
     request: GenerationRequest
     text: str
     unwatermarked_text: str | None = None
+    token_ids: list[int] | None = None
+    """Exact generated token ids, when the server returns them.
+
+    Kept for a round-trip check: tokenizing the stored text again can move a
+    boundary at a leading space, which changes a Gumbel detector's score.
+    """
 
 
 

@@ -1,0 +1,177 @@
+{
+  "row": "g2",
+  "selected": "crosslingual_generation@1+document_rewrite@0.5",
+  "selected_removal": 0.954167,
+  "pairs_measured": 20,
+  "pairs": [
+    {
+      "strategy": "mlm_infill@0.3+style_normalisation@1",
+      "predicted_S": 0.9003289999999999,
+      "measured_S": 0.9313803259283304,
+      "measured_removal": 0.041666666666666664,
+      "admissible": true,
+      "removal_gap_to_selected": -0.9125003333333334
+    },
+    {
+      "strategy": "synonym_substitution@0.4+style_normalisation@1",
+      "predicted_S": 0.8854389999999999,
+      "measured_S": 0.9164175822089116,
+      "measured_removal": 0.24583333333333332,
+      "admissible": true,
+      "removal_gap_to_selected": -0.7083336666666666
+    },
+    {
+      "strategy": "mlm_infill@0.3+backtranslate_single@1",
+      "predicted_S": 0.864034,
+      "measured_S": 0.9177235142327845,
+      "measured_removal": 0.49166666666666664,
+      "admissible": true,
+      "removal_gap_to_selected": -0.46250033333333335
+    },
+    {
+      "strategy": "regeneration@1+backtranslate_single@1",
+      "predicted_S": 0.861812,
+      "measured_S": 0.9126790078667303,
+      "measured_removal": 0.44583333333333336,
+      "admissible": true,
+      "removal_gap_to_selected": -0.5083336666666667
+    },
+    {
+      "strategy": "synonym_substitution@0.4+backtranslate_single@1",
+      "predicted_S": 0.8491439999999999,
+      "measured_S": 0.9230316281939547,
+      "measured_removal": 0.44583333333333336,
+      "admissible": true,
+      "removal_gap_to_selected": -0.5083336666666667
+    },
+    {
+      "strategy": "mlm_infill@0.3+synonym_substitution@0.4",
+      "predicted_S": 0.8482539999999998,
+      "measured_S": 0.883398777867357,
+      "measured_removal": 0.575,
+      "admissible": true,
+      "removal_gap_to_selected": -0.37916700000000003
+    },
+    {
+      "strategy": "synonym_substitution@0.4+mlm_infill@0.3",
+      "predicted_S": 0.8482539999999998,
+      "measured_S": 0.8942592427134514,
+      "measured_removal": 0.5125,
+      "admissible": true,
+      "removal_gap_to_selected": -0.44166700000000003
+    },
+    {
+      "strategy": "mlm_infill@0.3+instruction_paraphrase@1",
+      "predicted_S": 0.816584,
+      "measured_S": 0.8782161581019561,
+      "measured_removal": 0.925,
+      "admissible": true,
+      "removal_gap_to_selected": -0.029166999999999943
+    },
+    {
+      "strategy": "regeneration@1+instruction_paraphrase@1",
+      "predicted_S": 0.814362,
+      "measured_S": 0.8680899965266387,
+      "measured_removal": 0.9041666666666667,
+      "admissible": true,
+      "removal_gap_to_selected": -0.05000033333333331
+    },
+    {
+      "strategy": "mlm_infill@0.3+discourse_paraphrase@1",
+      "predicted_S": 0.8080289999999999,
+      "measured_S": 0.8729097376267115,
+      "measured_removal": 0.8833333333333333,
+      "admissible": true,
+      "removal_gap_to_selected": -0.07083366666666668
+    },
+    {
+      "strategy": "regeneration@1+discourse_paraphrase@1",
+      "predicted_S": 0.8058070000000002,
+      "measured_S": 0.8640508226739864,
+      "measured_removal": 0.9125,
+      "admissible": true,
+      "removal_gap_to_selected": -0.04166700000000001
+    },
+    {
+      "strategy": "synonym_substitution@0.4+instruction_paraphrase@1",
+      "predicted_S": 0.8016939999999999,
+      "measured_S": 0.8969551713205874,
+      "measured_removal": 0.8541666666666666,
+      "admissible": true,
+      "removal_gap_to_selected": -0.10000033333333336
+    },
+    {
+      "strategy": "synonym_substitution@0.4+discourse_paraphrase@1",
+      "predicted_S": 0.793139,
+      "measured_S": 0.8849603038902084,
+      "measured_removal": 0.875,
+      "admissible": true,
+      "removal_gap_to_selected": -0.07916699999999999
+    },
+    {
+      "strategy": "random_edits@0.2+style_normalisation@1",
+      "predicted_S": 0.7502119999999999,
+      "measured_S": 0.7813059375931819,
+      "measured_removal": 0.29583333333333334,
+      "admissible": true,
+      "removal_gap_to_selected": -0.6583336666666666
+    },
+    {
+      "strategy": "mlm_infill@0.3+typo_noise@0.05",
+      "predicted_S": 0.728178,
+      "measured_S": 0.7726486320296924,
+      "measured_removal": 0.6583333333333333,
+      "admissible": false,
+      "removal_gap_to_selected": -0.29583366666666666
+    },
+    {
+      "strategy": "random_edits@0.2+backtranslate_single@1",
+      "predicted_S": 0.7139169999999999,
+      "measured_S": 0.922022997122258,
+      "measured_removal": 0.4583333333333333,
+      "admissible": true,
+      "removal_gap_to_selected": -0.4958336666666667
+    },
+    {
+      "strategy": "synonym_substitution@0.4+typo_noise@0.05",
+      "predicted_S": 0.7132879999999999,
+      "measured_S": 0.7576060246676206,
+      "measured_removal": 0.75,
+      "admissible": false,
+      "removal_gap_to_selected": -0.204167
+    },
+    {
+      "strategy": "mlm_infill@0.3+random_edits@0.2",
+      "predicted_S": 0.7130269999999999,
+      "measured_S": 0.7662400680283705,
+      "measured_removal": 0.475,
+      "admissible": false,
+      "removal_gap_to_selected": -0.479167
+    },
+    {
+      "strategy": "random_edits@0.2+mlm_infill@0.3",
+      "predicted_S": 0.7130269999999999,
+      "measured_S": 0.7798372796426217,
+      "measured_removal": 0.5333333333333333,
+      "admissible": false,
+      "removal_gap_to_selected": -0.42083366666666666
+    },
+    {
+      "strategy": "random_edits@0.2+synonym_substitution@0.4",
+      "predicted_S": 0.698137,
+      "measured_S": 0.7454907143488526,
+      "measured_removal": 0.8291666666666667,
+      "admissible": false,
+      "removal_gap_to_selected": -0.12500033333333327
+    }
+  ],
+  "best_admissible_off_beam": {
+    "strategy": "mlm_infill@0.3+instruction_paraphrase@1",
+    "predicted_S": 0.816584,
+    "measured_S": 0.8782161581019561,
+    "measured_removal": 0.925,
+    "admissible": true,
+    "removal_gap_to_selected": -0.029166999999999943
+  },
+  "removal_gap_to_selected": -0.029166999999999943
+}

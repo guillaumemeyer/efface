@@ -179,7 +179,7 @@ The full design is the target. Scope drops in the order listed if a gate fails.
 
 **G3, end of Week 3:** singles and depth-2 results exist, the control row matches the unattacked detection rate within the minimum detectable difference, and the false-skip sample has been scored. If depth 3 has no survivor, the preprint reports singles and pairs and says so in the abstract.
 
-**G3 status 2026-12-04:** singles, depth-2, depth-3, and the holdout re-score exist for both rows. The control matches within 0.007 (G1) and 0.003 (G2). The gate is open on one item: the false-skip sample (W3.11) has not been scored.
+**G3 status 2026-12-04:** singles, depth-2, depth-3, and the holdout re-score exist for both rows. The control matches within 0.007 (G1) and 0.003 (G2). The gate is open: both R4 audits are scored, and their rates are reported in §7.
 
 ## 5. Phase plan
 
@@ -240,8 +240,8 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [x] **W3.8** τ sensitivity at τ ± 0.05. Done 2026-12-04: `results/breakdown-g{1,2}.json` and `paper/tables/tau-g{1,2}.tex`. The chain is selected on the search split at each floor and reported on holdout. G1 has no admissible chain at τ + 0.05.
 - [x] **W3.9** Cost and runtime log. Done 2026-12-03: `results/runlog-g1.json` and `runlog-g2.json` record 55.3 h and 48.3 h of wall clock and $0.00 of API spend.
 - [ ] **W3.10** Second-attacker ablation: re-run the top five chains, the best single tactic, and the control with the ablation attacker on the held-out split; report rank correlation and the maximum removal delta. Done when: `tab:ablation` data file exists.
-- [ ] **W3.11** False-skip audit (R4) on the headroom rule. Done when: the paper reports the sample size, the predicted \(S\), the measured \(S\), and the fraction that were admissible.
-- [ ] **W3.12** Off-beam audit (R4). Done when: the paper reports the removal gap between the selected pair and the best sampled pair the beam did not extend.
+- [x] **W3.11** False-skip audit (R4) on the headroom rule. Done 2026-12-04: `results/audit-falseskip-g{1,2}.json`; G1 refused 73 extensions, the sample is 7, and 1 was admissible (rate 0.14). Measured S exceeded the additive prediction by 0.05-0.20 (mean 0.14) in all seven. G2 has no headroom refusals. Done when: the paper reports the sample size, the predicted \(S\), the measured \(S\), and the fraction that were admissible.
+- [x] **W3.12** Off-beam audit (R4). Done 2026-12-04: `results/audit-offbeam-g{1,2}.json`, 20 pairs per row. The best admissible off-beam pair sits 0.071 below the selected pair on G1 and 0.029 below it on G2; no pair exceeds the selection. Both gaps are in §7.
 
 **Gate G3 decision recorded.**
 
@@ -327,7 +327,7 @@ The tables and the figure are no longer placeholders: `paper/tables/singles-g{1,
 - [x] **F15** — One removal unit: generating key, prompt-clustered intervals, power at the number of prompts (R1).
 - [x] **F16** — Document-level \(S\) without MAUVE. One composite for search and for the held-out recommendation (R2).
 - [x] **F17** — Catalogue column and §4 name the system that runs; `docs/attack-catalogue.md` gives the per-row difference.
-- [ ] **F18** — False-skip rate and off-beam gap reported (R4); waits on W2.9 and the audits in W3.11–W3.12.
+- [x] **F18** — False-skip rate and off-beam gap reported in §7: 1 of 7 sampled G1 refusals admissible (0.14), and the best off-beam pair 0.071 (G1) and 0.029 (G2) below the selected pair.
 - [x] **F19** — Both operating points use the parametric null; `tpr_at_fpr_parametric` and the fitted `NullModel` are in place. R6 is implemented.
 - [x] **F20** — §7 prints the unattacked detection rate above `tab:singles`: 0.855 on G1 (lower bound 0.810) and 0.993 on G2 (lower bound 0.976).
 - [x] **F21** — §2 cites `synguard`, `diaaadaptive`, and `clsa`, names the three out-of-scope families, and states the remaining gap (B7).

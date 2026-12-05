@@ -28,13 +28,28 @@ SCHEME_LABEL = {
     "vllm_gumbel": "vLLM Gumbel",
     "mistral_keyrings": "Mistral Keyrings",
 }
+def normalise_slug(text: str) -> str:
+    """One canonical slug: plus signs between steps, no trailing zeros.
+
+    The config writes ``a@1.0,b@0.5``. The records write ``a@1+b@0.5``.
+    Both normalise to ``a@1+b@0.5``.
+    """
+    parts = []
+    for item in text.replace(",", "+").split("+"):
+        tactic, _, level = item.partition("@")
+        parts.append(f"{tactic}@{float(level):g}" if level else tactic)
+    return "+".join(parts)
+
+
 CELL_LABEL = {
-    "unicode_scrub@1.0": "Control",
-    "instruction_paraphrase@1.0": "Best single",
-    "crosslingual_generation@1.0+document_rewrite@0.5": "Best pair",
-    "crosslingual_generation@1.0+discourse_paraphrase@1.0+synonym_substitution@0.4": (
-        "Best triple"
-    ),
+    normalise_slug(key): label
+    for key, label in {
+        "unicode_scrub@1.0": "Control",
+        "instruction_paraphrase@1.0": "Best single",
+        "crosslingual_generation@1.0+document_rewrite@0.5": "Best pair",
+        "crosslingual_generation@1.0+discourse_paraphrase@1.0"
+        "+synonym_substitution@0.4": "Best triple",
+    }.items()
 }
 MACRO = {
     ("synthid", "Best triple"): "TransferSynthidBestChain",
@@ -47,6 +62,10 @@ SPEARMAN_MACRO = {
 }
 
 
+def cell_label(slug: str) -> str:
+    return CELL_LABEL[normalise_slug(slug)]
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/transfer.yaml")
@@ -56,8 +75,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def slug_of(entry: dict) -> str:
-    return "+".join(
-        f"{step['tactic']}@{step['intensity']}" for step in entry["strategy"]
+    return normalise_slug(
+        "+".join(f"{step['tactic']}@{step['intensity']}" for step in entry["strategy"])
     )
 
 
@@ -67,7 +86,7 @@ def load_documents(path: Path) -> dict[str, list[tuple[str, bool]]]:
     if not path.exists():
         return grouped
     for row in read_jsonl(path):
-        grouped.setdefault(str(row["strategy"]), []).append(
+        grouped.setdefault(normalise_slug(str(row["strategy"])), []).append(
             (str(row["prompt_id"]), bool(row["removed"]))
         )
     return grouped
@@ -81,6 +100,13 @@ def load_arm(directory: Path) -> dict[str, dict]:
         rows = documents.get(slug, [])
         success = sum(1 for _, removed in rows if removed)
         total = len(rows)
+        if total == 0:
+            # A measurement without per-document rows still has an exact
+            # document mean. Rebuild the counts from the row itself.
+            scored = int(entry["n_documents"]) - int(entry.get("failed_documents", 0))
+            scored = max(0, scored)
+            success = round(float(entry["removal"]) * scored)
+            total = scored
         low, high = wilson_interval(success, total) if total else (0.0, 0.0)
         cells[slug] = {
             "removal": float(entry["removal"]),
@@ -99,8 +125,8 @@ def load_arm(directory: Path) -> dict[str, dict]:
 def main() -> int:
     args = parse_args()
     config = load(args.config)
-    cells = config["cells"]
-    order = [CELL_LABEL[slug] for slug in cells]
+    cells = [normalise_slug(slug) for slug in config["cells"]]
+    order = [cell_label(slug) for slug in cells]
 
     arms: dict[str, dict[str, dict]] = {}
     for name in config["arms"]:
@@ -116,7 +142,7 @@ def main() -> int:
 
     report: dict = {
         "config": args.config,
-        "cells": cells,
+        "cells": [cell_label(slug) for slug in cells],
         "arms": {},
         "comparisons": {},
     }
@@ -124,7 +150,7 @@ def main() -> int:
         block = {
             "scheme": SCHEME_LABEL[name],
             "cells": {
-                CELL_LABEL[slug]: {
+                cell_label(slug): {
                     key: value
                     for key, value in table[slug].items()
                     if key != "documents"
@@ -136,7 +162,7 @@ def main() -> int:
         control = table.get(cells[0])
         if control:
             block["normalised_removal"] = {
-                CELL_LABEL[slug]: normalised_removal(
+                cell_label(slug): normalised_removal(
                     control=control["removal"], observed=table[slug]["removal"]
                 )
                 for slug in cells[1:]
@@ -146,7 +172,7 @@ def main() -> int:
             vector = [table[slug]["removal"] for slug in cells[1:]]
             block["spearman_vs_synthid"] = spearman(reference_vector, vector)
             block["paired_vs_synthid"] = {
-                CELL_LABEL[slug]: dict(
+                cell_label(slug): dict(
                     zip(
                         ("delta", "low", "high"),
                         paired_delta(
@@ -157,7 +183,7 @@ def main() -> int:
                     )
                 )
                 for slug in cells
-                if slug in table and slug in reference
+                if slug in table and slug in reference and table[slug]["documents"]
             }
         report["arms"][name] = block
 
@@ -169,7 +195,7 @@ def main() -> int:
     for name, table in arms.items():
         triple = table.get(cells[-1])
         if triple:
-            label = CELL_LABEL[cells[-1]]
+            label = cell_label(cells[-1])
             key = (name, label)
             if key in MACRO:
                 macros[MACRO[key]] = f"{triple['removal']:.3f}"
@@ -221,7 +247,8 @@ def main() -> int:
         rate = block["cells"].get("Best triple", {}).get("removal")
         rho = block.get("spearman_vs_synthid")
         extra = "" if rho is None else f", rho={rho:.2f}"
-        print(f"{block['scheme']:18s} best triple {rate:.3f}{extra}")
+        shown = "n/a" if rate is None else f"{rate:.3f}"
+        print(f"{block['scheme']:18s} best triple {shown}{extra}")
     return 0
 
 

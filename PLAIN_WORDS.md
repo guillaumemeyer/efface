@@ -98,13 +98,16 @@ defines the exact phrases of the abstract.
 | --- | --- |
 | **Ablation** | A test that switches off one part of a setup, to show what that part caused. Here: swap the attacker model, then check that the ranking survives. |
 | **Adaptive attacker** | An attack that tunes itself against the detector's score, so it needs a query loop on that detector. This study runs fixed tactics instead, because most users hold neither the key nor the detector. |
+| **Alpha (α)** | The cutoff the detector uses to call a text marked. At α = 0.05, unmarked text sets off the detector 5% of the time by chance. So α fixes how often the test may wrongly flag clean text. |
 | **Attack** | Any rewrite that tries to erase the mark. Attacks are not hacks here. They measure how strong the watermark is. |
 | **Baseline** | The result you compare against. Here: the watermarked text with no attack, and the single-step attacks. |
 | **Bootstrap** | A way to estimate uncertainty. Repeat the measurement on many resampled copies of the data. The spread of those results gives the confidence interval. |
 | **Confidence interval** | The range where the true value probably sits. A range shows the uncertainty. A single number hides it. |
 | **Decoding** | How the model picks each word from the probabilities: take the most likely one, or draw at random. Sampling is what makes a watermark possible. |
 | **Detector** | The function that scores a text for the mark. It returns a number. A threshold converts that number to a decision. |
+| **Document-level Wilson interval** | A textbook error bar that treats each document as independent evidence. It is narrower than the clustered interval, so it looks more precise than the data allows. The paper reports it beside the clustered one. |
 | **False positive rate (FPR)** | The share of unmarked texts that the detector wrongly calls marked. The paper sets it at 1%, so every attack gets the same caution level. |
+| **Generating key** | The secret key that produced a given text. Scoring that text under its own key is the strictest test of the mark. A weaker test accepts "no key finds it", and that overstates removal. |
 | **Ground truth** | The answer you know is right. Here: which texts were really generated with the mark. |
 | **Hyperparameter** | A setting you fix before a run, such as the number of chains to test. The search reports results. It does not choose these settings. |
 | **Logits** | The raw scores the model gives each candidate word, before the scores become probabilities. |
@@ -112,7 +115,10 @@ defines the exact phrases of the abstract.
 | **Model snapshot** | A saved version of a model, named by its revision. The study records one version for every model, so a rerun starts from the same weights. |
 | **Null level** | The score you expect when no mark exists. An attack succeeds when it brings the text back down to this level. |
 | **p-value** | The chance of a score this high if no mark existed. A small p-value is strong evidence of a mark. |
+| **Parametric null** | The "no mark" baseline computed from a formula. The formula uses a normal approximation, not a small set of clean texts. A formula gives a stable threshold. A handful of clean texts does not. |
 | **Prompt** | The input text or instruction that the model completes. Here, the paper groups texts by prompt. |
+| **Prompt-clustered bootstrap** | A bootstrap that resamples prompts, not documents. Texts from one prompt are correlated, so counting each as independent would make the error bar too narrow. The 95% interval spans the middle 95% of the resampled results. |
+| **Removal rate** | The share of attacked, marked texts that the detector no longer flags. A high rate means the attack broke the mark. |
 | **Seed** | A number that fixes the random draws of a run, so the run repeats. Local attacks repeat. Model attacks may not. |
 | **Split** | A division of the data into parts. One part tunes the choices, and another part reports the results. |
 | **Temperature** | A sampling setting that controls how adventurous the word choice is. Low temperature gives predictable text. High temperature gives variety. |

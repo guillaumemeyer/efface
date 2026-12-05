@@ -60,6 +60,21 @@ Figure~\ref{fig:pareto} plots removal against preservation for every evaluated c
 
 The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split. Table~\ref{tab:ablation} reports removal under both attackers and the change. The rank correlation across the seven rows is $\rho = \ph{value}$, and the largest absolute removal change is \ph{value}. \ph{One sentence on whether the ranking transfers and what the exception is.}
 
+\subsection{Second-Scheme Transfer}
+\label{sec:transfer}
+
+The registered study fixes one scheme. The abstract claims the SynthID-Text class and tests one member. This subsection asks whether the frontier belongs to the rewriting or to the scheme. It re-measures the four cells that the G2 search selected, on three schemes, with one prompt set and one length floor.
+
+Three arms share a prompt set. It holds 60 prompts per domain from the search split, one key per document, and 240 documents per cell. The SynthID arm regenerates the mark on this set, as row g5 with key 42. The vLLM arm uses the Gumbel-max watermark of the serving stack, with context width 3 and engine key 42. The Mistral arm uses the vendor watermark of the hosted API, at temperature and top-p 1.0. Table~\ref{tab:transfer} reports removal, a Wilson interval, the preservation composite, and the failed documents.
+
+\input{tables/transfer}
+
+Removal rises with chain depth in every arm. The SynthID arm moves from \TransferSynthidControl{} at the Unicode control to \TransferSynthidSingle{} at the best single, \TransferSynthidPair{} at the best pair, and \TransferSynthidChain{} at the best triple. Preservation falls from \TransferSynthidControlS{} to \TransferSynthidChainS{} on the same cells. The vLLM arm gives \TransferVllmSingle{}, \TransferVllmPair{}, and \TransferVllmChain{}, at preservation \TransferVllmChainS{}. The Mistral arm gives \TransferMistralSingle{}, \TransferMistralPair{}, and \TransferMistralChain{}. Every control cell stays below 0.01.
+
+Ranking stability carries the claim. Over the three non-control cells, the Spearman correlation with the SynthID arm is \TransferVllmSpearman{} for vLLM and \TransferMistralSpearman{} for Mistral. Depth-2 and depth-3 chains tie at the top in every arm. The tie is therefore a property of the rewriting and not of one scheme.
+
+Absolute removal is not comparable across arms. The schemes differ in length, decoder, and detection rule. The Mistral detector returns a decision and no p-value, so that arm reports a verdict rate. The hosted generator sometimes stops before the length floor, so its cells hold fewer documents than the other two. We compare the ordering of cells inside each arm, and not the level between arms.
+
 \subsection{Per-Domain Results}
 
 Tables~\ref{tab:perdomain-g1} and~\ref{tab:perdomain-g2} repeat the selection within each domain. Domain effects are expected: news writing constrains entities and numbers, question answering constrains facts, and creative writing leaves more room for paraphrase.

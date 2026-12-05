@@ -51,10 +51,10 @@ CELL_LABEL = {
         "+synonym_substitution@0.4": "Best triple",
     }.items()
 }
-MACRO = {
-    ("synthid", "Best triple"): "TransferSynthidBestChain",
-    ("vllm_gumbel", "Best triple"): "TransferVllmBestChain",
-    ("mistral_keyrings", "Best triple"): "TransferMistralBestChain",
+ARM_PREFIX = {
+    "synthid": "Synthid",
+    "vllm_gumbel": "Vllm",
+    "mistral_keyrings": "Mistral",
 }
 SPEARMAN_MACRO = {
     "vllm_gumbel": "TransferVllmSpearman",
@@ -193,12 +193,18 @@ def main() -> int:
 
     macros = {}
     for name, table in arms.items():
-        triple = table.get(cells[-1])
-        if triple:
-            label = cell_label(cells[-1])
-            key = (name, label)
-            if key in MACRO:
-                macros[MACRO[key]] = f"{triple['removal']:.3f}"
+        prefix = ARM_PREFIX[name]
+        for slug, short in (
+            (cells[0], "Control"),
+            (cells[1], "Single"),
+            (cells[2], "Pair"),
+            (cells[-1], "Chain"),
+        ):
+            cell = table.get(slug)
+            if cell is None:
+                continue
+            macros[f"Transfer{prefix}{short}"] = f"{cell['removal']:.3f}"
+            macros[f"Transfer{prefix}{short}S"] = f"{cell['preservation']:.3f}"
     for name, block in report["arms"].items():
         if "spearman_vs_synthid" in block:
             macros[SPEARMAN_MACRO[name]] = f"{block['spearman_vs_synthid']:.2f}"
@@ -207,7 +213,8 @@ def main() -> int:
         "\\centering",
         "\\small",
         "\\caption{Transfer of the four selected cells across three schemes, on",
-        "240 documents from the search split. Removal is the fraction of documents",
+        "prompts from the search split, 240 documents per cell where the length",
+        "guard and the detector allow it. Removal is the fraction of documents",
         "whose mark is not detected at the arm's own operating point. The control",
         "is a Unicode scrub, so its removal is the share of unedited watermarked",
         "documents that the detector already misses. $S$ is the preservation",

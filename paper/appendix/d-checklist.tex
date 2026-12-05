@@ -33,5 +33,5 @@ We answer the Machine Learning Reproducibility Checklist v2.0 \citep{pineau} for
   \item Definition of each reported statistic: yes, \S\ref{sec:metrics}.
   \item Central tendency and variation: yes; prompt-clustered bootstrap intervals for rates, document-level Wilson intervals beside them, mean and standard deviation elsewhere.
   \item Runtime or energy cost: partial; generation is 6.0\,s per document for G1 and 12.4\,s for G2 at a batch of eight, a detector pass takes 0.02--0.04\,s, and a local Qwen3.6-35B-A3B rewrite takes \ph{value}\,s at the configured concurrency. Energy is not measured.
-  \item Computing infrastructure: yes; corpus generation and the archived hosted runs used one Apple M5 with 24\,GB of unified memory. The attack sweeps use one NVIDIA GB10 with 128\,GB of unified memory and CUDA 13. No GPU cluster and no training run.
+  \item Computing infrastructure: yes; all runs used one NVIDIA GB10 with 128\,GB of unified memory and CUDA 13, including corpus generation and the attack sweeps. The attacker model ran on the same host through vLLM. No GPU cluster and no training run.
 \end{itemize}

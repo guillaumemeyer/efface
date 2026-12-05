@@ -1,0 +1,37 @@
+name: Paper release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/tectonic
+
+      - name: Build paper
+        run: make -C paper pdf
+
+      - name: Copy the PDF to the asset name
+        run: cp paper/main.pdf efface-preprint.pdf
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" efface-preprint.pdf --clobber
+          else
+            gh release create "$TAG" efface-preprint.pdf \
+              --title "EFFACE preprint $TAG" \
+              --generate-notes
+          fi

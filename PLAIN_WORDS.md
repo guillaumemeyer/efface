@@ -89,6 +89,37 @@ Short glossary for the methodology sentences:
 | **Audits the chains the search skips** | Checks what the search discarded, to make sure the "winner" is not an artifact of how the search was run. |
 | **Reproduce and extend** | Code and data are released so others can rerun the study and build on it. |
 
+## 8. Lexicon
+
+Field words used in this document and in the linked files. Entries run in alphabetical order. §7
+defines the exact phrases of the abstract.
+
+| Term | What it means |
+| --- | --- |
+| **Ablation** | A test that switches off one part of a setup, to show what that part caused. Here: swap the attacker model, then check that the ranking survives. |
+| **Adaptive attacker** | An attack that tunes itself against the detector's score, so it needs a query loop on that detector. This study runs fixed tactics instead, because most users hold neither the key nor the detector. |
+| **Attack** | Any rewrite that tries to erase the mark. Attacks are not hacks here. They measure how strong the watermark is. |
+| **Baseline** | The result you compare against. Here: the watermarked text with no attack, and the single-step attacks. |
+| **Bootstrap** | A way to estimate uncertainty. Repeat the measurement on many resampled copies of the data. The spread of those results gives the confidence interval. |
+| **Confidence interval** | The range where the true value probably sits. A range shows the uncertainty. A single number hides it. |
+| **Decoding** | How the model picks each word from the probabilities: take the most likely one, or draw at random. Sampling is what makes a watermark possible. |
+| **Detector** | The function that scores a text for the mark. It returns a number. A threshold converts that number to a decision. |
+| **False positive rate (FPR)** | The share of unmarked texts that the detector wrongly calls marked. The paper sets it at 1%, so every attack gets the same caution level. |
+| **Ground truth** | The answer you know is right. Here: which texts were really generated with the mark. |
+| **Hyperparameter** | A setting you fix before a run, such as the number of chains to test. The search reports results. It does not choose these settings. |
+| **Logits** | The raw scores the model gives each candidate word, before the scores become probabilities. |
+| **Metric** | A number that measures one property, such as BERTScore for meaning. No single metric is the whole truth, so the paper reports several. |
+| **Model snapshot** | A saved version of a model, named by its revision. The study records one version for every model, so a rerun starts from the same weights. |
+| **Null level** | The score you expect when no mark exists. An attack succeeds when it brings the text back down to this level. |
+| **p-value** | The chance of a score this high if no mark existed. A small p-value is strong evidence of a mark. |
+| **Prompt** | The input text or instruction that the model completes. Here, the paper groups texts by prompt. |
+| **Seed** | A number that fixes the random draws of a run, so the run repeats. Local attacks repeat. Model attacks may not. |
+| **Split** | A division of the data into parts. One part tunes the choices, and another part reports the results. |
+| **Temperature** | A sampling setting that controls how adventurous the word choice is. Low temperature gives predictable text. High temperature gives variety. |
+| **Token** | The unit the model reads and writes: often a word piece, not a whole word. The **tokenizer** splits text into tokens. |
+| **True positive rate (TPR)** | The share of marked texts that the detector correctly calls marked. The paper reports it at a fixed false-positive rate. |
+| **z-score** | How many standard deviations a value sits from the mean. Detectors often report the mark as a z-score. |
+
 ---
 
 ## Where to go next

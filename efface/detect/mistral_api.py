@@ -24,7 +24,7 @@ class MistralDetector:
     base_url: str
     api_key: str
     timeout: float = 120.0
-    retries: int = 6
+    retries: int = 8
 
     NAME = "mistral-watermark-api"
 
@@ -67,7 +67,14 @@ class MistralDetector:
                         f"the Mistral key is missing or revoked (HTTP {error.code})"
                     ) from error
                 last_error = error
-                time.sleep(min(30.0, 1.0 * 2**attempt))
+                # The detection endpoint rate-limits long texts. Back off
+                # harder on 429 and honour Retry-After when it is present.
+                if error.code == 429:
+                    retry_after = error.headers.get("Retry-After") if error.headers else None
+                    wait = float(retry_after) if retry_after else 5.0 * 2**attempt
+                    time.sleep(min(120.0, max(5.0, wait)))
+                else:
+                    time.sleep(min(30.0, 1.0 * 2**attempt))
             except (
                 urllib.error.URLError,
                 KeyError,

@@ -230,6 +230,7 @@ class CorpusScorer:
                 continue
             try:
                 score = self.detector.score(text, document.key)
+                is_removed = score_is_removed(score, alpha=self.alpha)
             except Exception as error:  # noqa: BLE001 - a degenerate text is a failed document
                 self.log(f"detection failed for {document.doc_id}: {error}")
                 failed += 1
@@ -237,7 +238,7 @@ class CorpusScorer:
                 pvalues.append(None)
                 detector_scores.append(None)
                 continue
-            removed.append(score_is_removed(score, alpha=self.alpha))
+            removed.append(is_removed)
             pvalues.append(
                 None
                 if getattr(score, "pvalue", None) is None

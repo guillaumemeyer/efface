@@ -1,0 +1,177 @@
+{
+  "row": "g1",
+  "selected": "instruction_paraphrase@1+synonym_substitution@0.4",
+  "selected_removal": 0.907563,
+  "pairs_measured": 20,
+  "pairs": [
+    {
+      "strategy": "synonym_substitution@0.4+style_normalisation@1",
+      "predicted_S": 0.8747780000000001,
+      "measured_S": 0.9057086782545603,
+      "measured_removal": 0.31092436974789917,
+      "admissible": true,
+      "removal_gap_to_selected": -0.5966386302521008
+    },
+    {
+      "strategy": "typo_noise@0.01+style_normalisation@1",
+      "predicted_S": 0.8657170000000001,
+      "measured_S": 0.8966737856634525,
+      "measured_removal": 0.18907563025210083,
+      "admissible": true,
+      "removal_gap_to_selected": -0.7184873697478992
+    },
+    {
+      "strategy": "synonym_substitution@0.4+mlm_infill@0.3",
+      "predicted_S": 0.8158729999999998,
+      "measured_S": 0.8598305487207004,
+      "measured_removal": 0.5546218487394958,
+      "admissible": true,
+      "removal_gap_to_selected": -0.3529411512605042
+    },
+    {
+      "strategy": "typo_noise@0.01+mlm_infill@0.3",
+      "predicted_S": 0.8068119999999999,
+      "measured_S": 0.8618642929471841,
+      "measured_removal": 0.31932773109243695,
+      "admissible": true,
+      "removal_gap_to_selected": -0.5882352689075631
+    },
+    {
+      "strategy": "synonym_substitution@0.4+typo_noise@0.01",
+      "predicted_S": 0.8059149999999999,
+      "measured_S": 0.844024428487325,
+      "measured_removal": 0.3865546218487395,
+      "admissible": true,
+      "removal_gap_to_selected": -0.5210083781512604
+    },
+    {
+      "strategy": "typo_noise@0.01+synonym_substitution@0.4",
+      "predicted_S": 0.8059149999999999,
+      "measured_S": 0.8616569567503047,
+      "measured_removal": 0.36554621848739494,
+      "admissible": true,
+      "removal_gap_to_selected": -0.5420167815126051
+    },
+    {
+      "strategy": "random_edits@0.1+style_normalisation@1",
+      "predicted_S": 0.7918639999999999,
+      "measured_S": 0.8238097625870665,
+      "measured_removal": 0.29831932773109243,
+      "admissible": true,
+      "removal_gap_to_selected": -0.6092436722689076
+    },
+    {
+      "strategy": "synonym_substitution@0.4+backtranslate_single@1",
+      "predicted_S": 0.7519040000000001,
+      "measured_S": 0.8398046217733571,
+      "measured_removal": 0.5756302521008403,
+      "admissible": true,
+      "removal_gap_to_selected": -0.3319327478991597
+    },
+    {
+      "strategy": "typo_noise@0.01+backtranslate_single@1",
+      "predicted_S": 0.7428430000000001,
+      "measured_S": 0.8537170136613506,
+      "measured_removal": 0.5168067226890757,
+      "admissible": true,
+      "removal_gap_to_selected": -0.3907562773109243
+    },
+    {
+      "strategy": "random_edits@0.1+mlm_infill@0.3",
+      "predicted_S": 0.7329590000000001,
+      "measured_S": 0.8175175407854449,
+      "measured_removal": 0.35714285714285715,
+      "admissible": true,
+      "removal_gap_to_selected": -0.5504201428571429
+    },
+    {
+      "strategy": "random_edits@0.1+synonym_substitution@0.4",
+      "predicted_S": 0.732062,
+      "measured_S": 0.7720203452876636,
+      "measured_removal": 0.6302521008403361,
+      "admissible": false,
+      "removal_gap_to_selected": -0.2773108991596639
+    },
+    {
+      "strategy": "synonym_substitution@0.4+random_edits@0.1",
+      "predicted_S": 0.732062,
+      "measured_S": 0.773397482117685,
+      "measured_removal": 0.5672268907563025,
+      "admissible": false,
+      "removal_gap_to_selected": -0.3403361092436975
+    },
+    {
+      "strategy": "synonym_substitution@0.4+instruction_paraphrase@1",
+      "predicted_S": 0.728764,
+      "measured_S": 0.8319958472827903,
+      "measured_removal": 0.8025210084033614,
+      "admissible": true,
+      "removal_gap_to_selected": -0.10504199159663863
+    },
+    {
+      "strategy": "random_edits@0.1+typo_noise@0.01",
+      "predicted_S": 0.723001,
+      "measured_S": 0.7839490329267598,
+      "measured_removal": 0.3235294117647059,
+      "admissible": true,
+      "removal_gap_to_selected": -0.584033588235294
+    },
+    {
+      "strategy": "typo_noise@0.01+random_edits@0.1",
+      "predicted_S": 0.723001,
+      "measured_S": 0.7837487645760304,
+      "measured_removal": 0.33613445378151263,
+      "admissible": true,
+      "removal_gap_to_selected": -0.5714285462184874
+    },
+    {
+      "strategy": "typo_noise@0.01+instruction_paraphrase@1",
+      "predicted_S": 0.719703,
+      "measured_S": 0.8166100537764425,
+      "measured_removal": 0.8361344537815126,
+      "admissible": true,
+      "removal_gap_to_selected": -0.07142854621848738
+    },
+    {
+      "strategy": "synonym_substitution@0.4+discourse_paraphrase@0.6",
+      "predicted_S": 0.694537,
+      "measured_S": 0.7879731840759265,
+      "measured_removal": 0.819327731092437,
+      "admissible": true,
+      "removal_gap_to_selected": -0.08823526890756306
+    },
+    {
+      "strategy": "discourse_paraphrase@0.6+typo_noise@0.01",
+      "predicted_S": 0.685476,
+      "measured_S": 0.745978078671864,
+      "measured_removal": 0.7815126050420168,
+      "admissible": false,
+      "removal_gap_to_selected": -0.1260503949579832
+    },
+    {
+      "strategy": "typo_noise@0.01+discourse_paraphrase@0.6",
+      "predicted_S": 0.685476,
+      "measured_S": 0.7905507148752192,
+      "measured_removal": 0.6890756302521008,
+      "admissible": true,
+      "removal_gap_to_selected": -0.21848736974789917
+    },
+    {
+      "strategy": "backtranslate_multi@1+backtranslate_single@1",
+      "predicted_S": 0.6805490000000001,
+      "measured_S": 0.823991170387809,
+      "measured_removal": 0.6596638655462185,
+      "admissible": true,
+      "removal_gap_to_selected": -0.24789913445378153
+    }
+  ],
+  "best_admissible_off_beam": {
+    "strategy": "typo_noise@0.01+instruction_paraphrase@1",
+    "predicted_S": 0.719703,
+    "measured_S": 0.8166100537764425,
+    "measured_removal": 0.8361344537815126,
+    "admissible": true,
+    "removal_gap_to_selected": -0.07142854621848738
+  },
+  "removal_gap_to_selected": -0.07142854621848738
+}

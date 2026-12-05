@@ -1,0 +1,80 @@
+{
+  "row": "g1",
+  "refusals": 73,
+  "sample_size": 7,
+  "floor": 0.8,
+  "epsilon": 0.02,
+  "admissible_fraction": 0.14285714285714285,
+  "sample": [
+    {
+      "strategy": "backtranslate_single@1+crosslingual_generation@1",
+      "parent": "backtranslate_single@1",
+      "predicted_S": 0.629,
+      "measured_S": 0.7847286017940325,
+      "measured_removal": 0.8319327731092437,
+      "admissible": true,
+      "above_headroom_threshold": true,
+      "S_delta": 0.15572860179403247
+    },
+    {
+      "strategy": "backtranslate_multi@1+crosslingual_generation@1+crosslingual_generation@1",
+      "parent": "backtranslate_multi@1+crosslingual_generation@1",
+      "predicted_S": 0.569,
+      "measured_S": 0.7652757542536539,
+      "measured_removal": 0.9243697478991597,
+      "admissible": false,
+      "above_headroom_threshold": true,
+      "S_delta": 0.19627575425365396
+    },
+    {
+      "strategy": "discourse_paraphrase@0.6+random_edits@0.1",
+      "parent": "discourse_paraphrase@0.6",
+      "predicted_S": 0.656,
+      "measured_S": 0.7082428000241268,
+      "measured_removal": 0.8277310924369747,
+      "admissible": false,
+      "above_headroom_threshold": true,
+      "S_delta": 0.052242800024126734
+    },
+    {
+      "strategy": "discourse_paraphrase@0.6+backtranslate_single@1",
+      "parent": "discourse_paraphrase@0.6",
+      "predicted_S": 0.631,
+      "measured_S": 0.7794758516888157,
+      "measured_removal": 0.8529411764705882,
+      "admissible": false,
+      "above_headroom_threshold": true,
+      "S_delta": 0.14847585168881572
+    },
+    {
+      "strategy": "discourse_paraphrase@0.6+discourse_paraphrase@0.6",
+      "parent": "discourse_paraphrase@0.6",
+      "predicted_S": 0.605,
+      "measured_S": 0.7693520184575009,
+      "measured_removal": 0.8109243697478992,
+      "admissible": false,
+      "above_headroom_threshold": true,
+      "S_delta": 0.16435201845750091
+    },
+    {
+      "strategy": "instruction_paraphrase@1+mlm_infill@0.3+regeneration@1",
+      "parent": "instruction_paraphrase@1+mlm_infill@0.3",
+      "predicted_S": 0.626,
+      "measured_S": 0.7530938931623427,
+      "measured_removal": 0.9033613445378151,
+      "admissible": false,
+      "above_headroom_threshold": true,
+      "S_delta": 0.12709389316234265
+    },
+    {
+      "strategy": "instruction_paraphrase@1+mlm_infill@0.3+backtranslate_single@1",
+      "parent": "instruction_paraphrase@1+mlm_infill@0.3",
+      "predicted_S": 0.639,
+      "measured_S": 0.776484845221794,
+      "measured_removal": 0.8907563025210085,
+      "admissible": false,
+      "above_headroom_threshold": true,
+      "S_delta": 0.13748484522179394
+    }
+  ]
+}

@@ -6,10 +6,12 @@ Plan for turning the current draft into a preprint that would clear the empirica
 **Window:** five weeks, full-time, starting 2026-11-17. The accept-bar work below is inserted at the start of Week 2, before any attack is scored.
 **Hardware:** a GB10 box (Blackwell, CUDA) since 2026-11-29. The pilot timings of 2026-11-17 were on an Apple Silicon Mac (MPS).
 **API budget:** $0. Both attackers run locally on vLLM.
-**Scheme:** MarkLLM SynthID reimplementation.
+**Scheme:** MarkLLM SynthID reimplementation; §7.8 adds a vLLM Gumbel arm and a Mistral keyring arm.
 **Human ratings:** dropped.
 **Accept bar:** §3a. A posted PDF with empty result cells, or with claims ahead of the code, fails that bar.
 **Status 2026-12-04:** Both generator rows are rerun end to end on a GB10. Every removal number in the draft predates this rerun and must be replaced. G2b passes: unattacked TPR at α = 0.05 is **0.855** on G1 (Wilson 0.810–0.890) and **0.993** on G2 (0.976–0.998). The control removes 0.139 and 0.004, within 0.05 of one minus those rates. G1 recommends instruction paraphrase plus synonyms (0.908 at S 0.798). G2 recommends cross-lingual generation plus document rewrite (0.954 at S 0.854). The searches evaluated 138 chains on G1 and 242 on G2. The holdout re-score is done: the G1 pair stays first at 0.878 and S 0.812 on unseen prompts. On G2 the top three pairs tie within 0.008, so the paper must report the holdout ranking and name a near-tie. The two audits, the per-domain and τ tables, the second-attacker ablation, and every paper table are the remaining work. The paper gained its data sources, token counts, hardware line, and checklist answers on 2026-11-26, and the terms review is in `docs/ethics.md` §4.5. The citation gate waits on DBLP and Semantic Scholar.
+
+**Status 2026-12-05:** The second-scheme transfer test is run and written as §7.8. Three arms (SynthID-Text, vLLM Gumbel, Mistral keyrings) were measured on the same prompt set. Removal rises with chain depth in all three. The single-to-pair step is significant in Mistral (exact McNemar p < 0.001) and marginal in vLLM (p = 0.040, Holm 0.079). It is not significant in SynthID (p = 0.418). A Spearman correlation over three cells is descriptive, so the paper claims a directional replication, not a tested ranking. The Mistral arm holds 192 of 240 documents after the 500-token floor, and a failed detection counts as a kept mark. W3.10 is still open: G1 has three accepted rows and G2 has one. Mistral-Nemo still returns degenerate rewrites on some `long_form_qa` documents after three attempts, so the `failed_documents: 0` rule is not met. The ablation needs `--mlm-device cpu`; the CUDA filler hits OOM beside vLLM and COMET. The 2026-12-05 code fixes (`max_tokens` on `complete()`, rewrite retry, n-gram guard) are in the tree and tested but not committed.
 
 ---
 
@@ -239,7 +241,7 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 - [x] **W3.7** Per-domain and per-length-bucket results. Done 2026-12-04: `results/breakdown-g{1,2}.json` and `paper/tables/{length,perdomain}-g{1,2}.tex`, rebuilt from 2,856 and 2,880 held-out documents with `scripts/build_breakdowns.py`. Length buckets split at 250 and 350 tokens.
 - [x] **W3.8** τ sensitivity at τ ± 0.05. Done 2026-12-04: `results/breakdown-g{1,2}.json` and `paper/tables/tau-g{1,2}.tex`. The chain is selected on the search split at each floor and reported on holdout. G1 has no admissible chain at τ + 0.05.
 - [x] **W3.9** Cost and runtime log. Done 2026-12-03: `results/runlog-g1.json` and `runlog-g2.json` record 55.3 h and 48.3 h of wall clock and $0.00 of API spend.
-- [ ] **W3.10** Second-attacker ablation: re-run the top five chains, the best single tactic, and the control with the ablation attacker on the held-out split; report rank correlation and the maximum removal delta. Done when: `tab:ablation` data file exists.
+- [ ] **W3.10** Second-attacker ablation: re-run the top five chains, the best single tactic, and the control with the ablation attacker on the held-out split; report rank correlation and the maximum removal delta. Done when: `tab:ablation` data file exists. Status 2026-12-05: open. G1 has three accepted rows (control plus two chains); G2 has the control row. Mistral-Nemo returns degenerate rewrites on some `long_form_qa` documents after three attempts, so `failed_documents` is nonzero and the F2 stop rule blocks the table.
 - [x] **W3.11** False-skip audit (R4) on the headroom rule. Done 2026-12-04: `results/audit-falseskip-g{1,2}.json`; G1 refused 73 extensions, the sample is 7, and 1 was admissible (rate 0.14). Measured S exceeded the additive prediction by 0.05-0.20 (mean 0.14) in all seven. G2 has no headroom refusals. Done when: the paper reports the sample size, the predicted \(S\), the measured \(S\), and the fraction that were admissible.
 - [x] **W3.12** Off-beam audit (R4). Done 2026-12-04: `results/audit-offbeam-g{1,2}.json`, 20 pairs per row. The best admissible off-beam pair sits 0.071 below the selected pair on G1 and 0.029 below it on G2; no pair exceeds the selection. Both gaps are in §7.
 
@@ -302,11 +304,11 @@ Counted 2026-12-04 with `grep -rc '\\ph{' paper --include=*.tex`, 17 in total af
 | `appendix/c-per-domain.tex` | 8 | The failure-case list and the seven-row ablation table |
 | `sections/08-discussion.tex` | 4 | Composition value, order asymmetry, literature comparison, turning point |
 | `sections/01-introduction.tex` | 2 | Document and chain counts, findings paragraph |
-| `sections/07-results.tex` | 1 | The ablation sentence. It also prints pre-rerun numbers (0.976, 1.000, 0.024) that must become 0.855, 0.993, 0.139 and 0.004 |
+| `sections/07-results.tex` | 1 | The ablation sentence (W3.10). The pre-rerun numbers are already replaced by 0.855, 0.993, 0.139, and 0.004 |
 | `sections/06-experimental-setup.tex` | 1 | Wall-clock time |
 | `appendix/d-checklist.tex` | 1 | The last "yes" answer |
 
-The tables and the figure are no longer placeholders: `paper/tables/singles-g{1,2}.tex`, `intensity-g{1,2}.tex`, and `paper/figures/frontier-g{1,2}.pdf` are generated from `results/`.
+The tables and the figure are no longer placeholders: `paper/tables/singles-g{1,2}.tex`, `intensity-g{1,2}.tex`, and `paper/figures/frontier-g{1,2}.pdf` are generated from `results/`. Section 7.8 (`sec:transfer`) is written and not a placeholder; its table and macros are generated by `scripts/build_transfer_report.py`.
 
 ## 8. Known defects to close
 

@@ -6,7 +6,7 @@ abstract: >-
   meaning-preserving rewriting, and of which single tactic or ordered chain of up
   to three tactics removes the mark most reliably at a fixed semantic floor.
 version: 0.1.0
-date-released: 2026-11-17
+date-released: 2026-12-05
 type: software
 license: MIT
 license-url: "https://github.com/guillaumemeyer/efface/blob/main/LICENSE"

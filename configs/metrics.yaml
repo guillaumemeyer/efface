@@ -12,7 +12,7 @@ metrics:
     tier: A
     normalize: identity
     # GPLv3: installed from the `metrics-gpl` extra and called as a separate
-    # process. Do not import mauve from efface/.
+    # process. Do not import mauve from src/efface/.
     extra: metrics-gpl
     isolation: subprocess
   bleurt:

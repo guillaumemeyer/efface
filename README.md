@@ -91,14 +91,15 @@ efface/
 │   ├── appendix/
 │   ├── refs.bib
 │   └── Makefile
-├── efface/                    Python package
-│   ├── watermark/             generation through the MarkLLM SynthID reimplementation
-│   ├── attacks/               one module per tactic in the catalogue
-│   ├── chains/                composition, ordering, intensity
-│   ├── detect/                MarkLLM adapter and scoring
-│   ├── evaluate/              removal, preservation, intervals
-│   ├── search/                beam search, pruning, split handling
-│   └── cli.py                 command-line entry points
+├── src/
+│   └── efface/                Python package
+│       ├── watermark/         generation through the MarkLLM SynthID reimplementation
+│       ├── attacks/           one module per tactic in the catalogue
+│       ├── chains/            composition, ordering, intensity
+│       ├── detect/            MarkLLM adapter and scoring
+│       ├── evaluate/          removal, preservation, intervals
+│       ├── search/            beam search, pruning, split handling
+│       └── cli.py             command-line entry points
 ├── configs/                   generators, attackers, tactics, search, metrics
 ├── data/                      prompt sets and download manifests
 ├── scripts/                   thin wrappers for the commands in this README
@@ -180,19 +181,19 @@ The Closest relative column names a published system or study, not the system ex
 
 | Tactic | Family | What it changes | Semantic cost | Closest relative | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| Instruction paraphrase | Paraphrase | Whole-passage wording, kept close to the source | Low | Kirchenbauer et al. 2024 reliability study | `efface/attacks/model.py` |
-| Discourse paraphrase | Paraphrase | Paragraph structure, sentence boundaries, wording | Medium | DIPPER (Krishna et al. 2023) | `efface/attacks/model.py` |
-| Single-pivot back-translation | Back-translation | Token stream, through one pivot language | Medium | MarkMyWords translation perturbation (Piet et al. 2025) | `efface/attacks/model.py` |
-| Multi-hop back-translation | Back-translation | Token stream, through two pivots | High | He et al. 2024 cross-lingual study | `efface/attacks/model.py` |
-| Synonym substitution | Token edits | A seeded fraction of distinct content words | Low | Three Bricks (Fernandez et al. 2023) | `efface/attacks/model.py` |
-| Random word edits | Token edits | Swap, insert, or delete at random positions | Low | MarkMyWords random perturbation (Piet et al. 2025) | `efface/attacks/local.py` |
-| Typo and noise injection | Token edits | Character-level noise and misspellings | Low | MarkMyWords character perturbation (Piet et al. 2025) | `efface/attacks/local.py` |
-| Masked-LM infilling | Token edits | A fraction of word positions, local context only | Low | Self-information rewrite (Cheng et al. 2025) | `efface/attacks/mlm.py` |
-| Style normalisation | Token edits | Quotes, dashes, filler, and stock transitions by fixed rules | Low | MarkMyWords style perturbation (Piet et al. 2025) | `efface/attacks/local.py` |
-| Document rewrite | Regeneration | Whole passage from a prompt, no chunk context | High | DIPPER (Krishna et al. 2023) | `efface/attacks/model.py` |
-| Cross-lingual generation | Regeneration | Translated into the pivot, rewritten there, translated back | High | He et al. 2024 cross-lingual study | `efface/attacks/model.py` |
-| Non-origin regeneration | Regeneration | The entire token stream, restated from its claims | High | He et al. 2024 regeneration study | `efface/attacks/model.py` |
-| Unicode scrub (control) | Control | Invisible and zero-width characters only | None | MarkMyWords invisible-character probe (Piet et al. 2025) | `efface/attacks/local.py` |
+| Instruction paraphrase | Paraphrase | Whole-passage wording, kept close to the source | Low | Kirchenbauer et al. 2024 reliability study | `src/efface/attacks/model.py` |
+| Discourse paraphrase | Paraphrase | Paragraph structure, sentence boundaries, wording | Medium | DIPPER (Krishna et al. 2023) | `src/efface/attacks/model.py` |
+| Single-pivot back-translation | Back-translation | Token stream, through one pivot language | Medium | MarkMyWords translation perturbation (Piet et al. 2025) | `src/efface/attacks/model.py` |
+| Multi-hop back-translation | Back-translation | Token stream, through two pivots | High | He et al. 2024 cross-lingual study | `src/efface/attacks/model.py` |
+| Synonym substitution | Token edits | A seeded fraction of distinct content words | Low | Three Bricks (Fernandez et al. 2023) | `src/efface/attacks/model.py` |
+| Random word edits | Token edits | Swap, insert, or delete at random positions | Low | MarkMyWords random perturbation (Piet et al. 2025) | `src/efface/attacks/local.py` |
+| Typo and noise injection | Token edits | Character-level noise and misspellings | Low | MarkMyWords character perturbation (Piet et al. 2025) | `src/efface/attacks/local.py` |
+| Masked-LM infilling | Token edits | A fraction of word positions, local context only | Low | Self-information rewrite (Cheng et al. 2025) | `src/efface/attacks/mlm.py` |
+| Style normalisation | Token edits | Quotes, dashes, filler, and stock transitions by fixed rules | Low | MarkMyWords style perturbation (Piet et al. 2025) | `src/efface/attacks/local.py` |
+| Document rewrite | Regeneration | Whole passage from a prompt, no chunk context | High | DIPPER (Krishna et al. 2023) | `src/efface/attacks/model.py` |
+| Cross-lingual generation | Regeneration | Translated into the pivot, rewritten there, translated back | High | He et al. 2024 cross-lingual study | `src/efface/attacks/model.py` |
+| Non-origin regeneration | Regeneration | The entire token stream, restated from its claims | High | He et al. 2024 regeneration study | `src/efface/attacks/model.py` |
+| Unicode scrub (control) | Control | Invisible and zero-width characters only | None | MarkMyWords invisible-character probe (Piet et al. 2025) | `src/efface/attacks/local.py` |
 
 The control row exists to separate two channels. A sampling-time mark is not carried by invisible characters, so the scrub should leave its detection score unchanged; if it does not, the measurement is picking up something other than the statistical signal.
 
@@ -317,7 +318,7 @@ Answers to the Machine Learning Reproducibility Checklist v2.0 (Pineau et al., 2
 | Excluded data and preprocessing described | Yes — paper §6 |
 | Dataset downloadable | Yes — `data/prompts/*.jsonl`, rebuilt by `scripts/build_prompts.py`; the manifest records every digest |
 | Dependencies specified | Yes — `pyproject.toml` pins the runtime and the `metrics` extra |
-| Evaluation code | Yes — `efface/evaluate/`, with the tests in `tests/` |
+| Evaluation code | Yes — `src/efface/evaluate/`, with the tests in `tests/` |
 | Pretrained models named and versioned | Yes — `configs/generators.yaml` and `configs/attackers.yaml` pin every revision |
 | README maps each result to a command | Yes — the reproduction table above |
 | Hyperparameter ranges and selection method | Yes — paper Appendix B |

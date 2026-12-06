@@ -206,7 +206,7 @@ The package therefore keeps `mauve-text` out of the `metrics` extra, puts it in
 `metrics-gpl`, and the runner calls a separate script as a subprocess. The core
 install, the tests that do not need metrics, and the MIT licence are unaffected.
 `NOTICE` records the boundary. The W2.7 implementation must keep the subprocess
-boundary; a direct `import mauve` in `efface/` is a licence defect.
+boundary; a direct `import mauve` in `src/efface/` is a licence defect.
 
 **OPT boundary.** `facebook/opt-1.3b` is licensed for non-commercial research.
 The artifact does not redistribute the weights, and it does not relicense

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Removal under the search attacker and the second attacker on the held-out split (G1). $\Delta$ is second-attacker removal minus search-attacker removal.}
+\label{tab:ablation-g1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}ccc@{}}
+\toprule
+Chain & Removal (Qwen) & Removal (Mistral) & $\Delta$ \\
+\midrule
+Instruction paraphrase + Synonym substitution 0.4 & 0.878 & 0.943 & +0.065 \\
+Instruction paraphrase + Masked-LM infilling 0.3 & 0.847 & 0.941 & +0.095 \\
+Multi-hop back-translation + Cross-lingual generation & 0.809 & 0.794 & -0.015 \\
+Masked-LM infilling 0.3 + Instruction paraphrase & 0.845 & 0.945 & +0.101 \\
+Style normalisation + Masked-LM infilling 0.3 + Instruction paraphrase & 0.838 & 0.943 & +0.105 \\
+Instruction paraphrase & 0.809 & 0.912 & +0.103 \\
+Unicode scrub & 0.084 & 0.084 & +0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

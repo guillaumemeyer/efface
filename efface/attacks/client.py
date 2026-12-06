@@ -52,8 +52,11 @@ class OpenAICompatibleChat:
             raise RuntimeError(f"{base_url_env} and {api_key_env} must be set")
         return cls(base_url=base_url, api_key=api_key, model=model, **kwargs)
 
-    def complete(self, prompt: str, *, seed: int = 0) -> str:
-        choice = self.complete_raw(prompt, seed=seed)
+    def complete(
+        self, prompt: str, *, seed: int = 0, max_tokens: int | None = None
+    ) -> str:
+        overrides = None if max_tokens is None else {"max_tokens": int(max_tokens)}
+        choice = self.complete_raw(prompt, seed=seed, overrides=overrides)
         message = choice["message"]
         content = message.get("content")
         if not content or not content.strip():
@@ -90,6 +93,8 @@ class OpenAICompatibleChat:
                 if reserved in self.extra_body:
                     raise ValueError(f"extra_body must not set {reserved!r}")
             payload.update(self.extra_body)
+        if self.max_tokens is not None:
+            payload["max_tokens"] = int(self.max_tokens)
         if overrides:
             for reserved in ("model", "messages"):
                 if reserved in overrides:
@@ -97,8 +102,6 @@ class OpenAICompatibleChat:
             payload.update(overrides)
         if self.reasoning_effort:
             payload["reasoning_effort"] = self.reasoning_effort
-        if self.max_tokens is not None:
-            payload["max_tokens"] = int(self.max_tokens)
         body = json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(
             f"{self.base_url}/chat/completions",

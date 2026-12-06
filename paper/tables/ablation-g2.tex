@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Removal under the search attacker and the second attacker on the held-out split (G2). $\Delta$ is second-attacker removal minus search-attacker removal.}
+\label{tab:ablation-g2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}ccc@{}}
+\toprule
+Chain & Removal (Qwen) & Removal (Mistral) & $\Delta$ \\
+\midrule
+Cross-lingual generation + Document rewrite 0.5 & 0.917 & 0.929 & +0.013 \\
+Style normalisation + Non-origin regeneration + Discourse paraphrase & 0.892 & 0.927 & +0.035 \\
+Document rewrite 0.5 + Discourse paraphrase & 0.925 & 0.904 & -0.021 \\
+Single-pivot back-translation + Document rewrite 0.5 & 0.912 & 0.917 & +0.004 \\
+Single-pivot back-translation + Discourse paraphrase & 0.917 & 0.919 & +0.002 \\
+Instruction paraphrase & 0.867 & 0.881 & +0.015 \\
+Unicode scrub & 0.000 & 0.000 & +0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

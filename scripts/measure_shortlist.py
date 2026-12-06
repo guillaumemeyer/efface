@@ -77,6 +77,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="also measure the unicode_scrub control row",
     )
+    parser.add_argument(
+        "--control-only",
+        action="store_true",
+        help="measure only the unicode_scrub control row",
+    )
     return parser.parse_args(argv)
 
 
@@ -97,7 +102,9 @@ def main() -> int:
 
     summary = json.loads(summary_path.read_text())
     strategies = [parse_slug(entry["strategy"]) for entry in summary["shortlist"]]
-    if args.control:
+    if args.control_only:
+        strategies = [(("unicode_scrub", 1.0),)]
+    elif args.control:
         strategies.insert(0, (("unicode_scrub", 1.0),))
     if not strategies:
         raise SystemExit("the summary has no shortlist")

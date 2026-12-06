@@ -36,6 +36,47 @@ def test_mean_score_rejects_empty_text():
         mean_score([[[1.0]]], [[0.0]])
 
 
+class _FakeTensor:
+    def __init__(self, tokens: int) -> None:
+        self.shape = (1, tokens)
+
+    def to(self, device: str):
+        return self
+
+
+class _ShortTokenizer:
+    def __init__(self, tokens: int) -> None:
+        self.tokens = tokens
+
+    def __call__(self, text, return_tensors=None, add_special_tokens=False):
+        return {"input_ids": _FakeTensor(self.tokens)}
+
+
+class _Processor:
+    ngram_len = 5
+
+    def compute_g_values(self, encoded):
+        raise AssertionError("the n-gram guard must fire before g-values")
+
+
+def test_detector_rejects_text_below_the_ngram_context():
+    from types import SimpleNamespace
+
+    scheme = SimpleNamespace(
+        config=SimpleNamespace(
+            generation_tokenizer=_ShortTokenizer(3),
+            device="cpu",
+            watermark_mode="distortionary",
+            threshold=0.5,
+        ),
+        logits_processor=_Processor(),
+    )
+    backend = SimpleNamespace(scheme_for=lambda key: scheme)
+    detector = MarkLLMDetector(backend)
+    with pytest.raises(ValueError, match="3 tokens, below the SynthID 5-token n-gram context"):
+        detector.score("Auditory noise", 3)
+
+
 def test_stored_p_value_reproduces():
     from efface.detect import NullModel
 

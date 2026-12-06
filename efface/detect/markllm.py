@@ -139,6 +139,12 @@ class MarkLLMDetector:
         tokenizer = scheme.config.generation_tokenizer
         encoded = tokenizer(text, return_tensors="pt", add_special_tokens=False)["input_ids"]
         encoded = encoded.to(scheme.config.device)
+        n_tokens = int(encoded.shape[1])
+        if n_tokens < processor.ngram_len:
+            raise ValueError(
+                f"text has {n_tokens} tokens, below the SynthID "
+                f"{processor.ngram_len}-token n-gram context"
+            )
 
         g_values = processor.compute_g_values(encoded)
         eos_mask = processor.compute_eos_token_mask(

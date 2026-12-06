@@ -1,0 +1,87 @@
+{
+  "row": "g2",
+  "split": "holdout",
+  "attacker": {
+    "id": "mistral_nemo",
+    "model": "mistralai/Mistral-Nemo-Instruct-2407",
+    "snapshot": "04d8a90549d23fc6bd7f642064003592df51e9b3",
+    "precision": "bf16",
+    "temperature": 0.9,
+    "timeout": 300.0,
+    "max_tokens": 4096,
+    "extra_body": null
+  },
+  "n_documents": 480,
+  "chains": [
+    {
+      "strategy": "unicode_scrub@1",
+      "full_removal": 0.0,
+      "full_preservation": 0.9688270897294085,
+      "subset_removal": 0.004166666666666667,
+      "subset_preservation": 0.9693289266278347,
+      "removal_delta": -0.004166666666666667,
+      "preservation_delta": -0.0005018368984262,
+      "n_documents": 480
+    },
+    {
+      "strategy": "crosslingual_generation@1+document_rewrite@0.5",
+      "full_removal": 0.9291666666666667,
+      "full_preservation": 0.8344048153298597,
+      "subset_removal": 0.9541666666666667,
+      "subset_preservation": 0.8536524838147064,
+      "removal_delta": -0.025000000000000022,
+      "preservation_delta": -0.019247668484846714,
+      "n_documents": 480
+    },
+    {
+      "strategy": "style_normalisation@1+regeneration@1+discourse_paraphrase@1",
+      "full_removal": 0.9270833333333334,
+      "full_preservation": 0.8226892234757542,
+      "subset_removal": 0.95,
+      "subset_preservation": 0.8632255086675287,
+      "removal_delta": -0.022916666666666585,
+      "preservation_delta": -0.040536285191774435,
+      "n_documents": 480
+    },
+    {
+      "strategy": "document_rewrite@0.5+discourse_paraphrase@1",
+      "full_removal": 0.9041666666666667,
+      "full_preservation": 0.8490522368034968,
+      "subset_removal": 0.9458333333333333,
+      "subset_preservation": 0.853034799763312,
+      "removal_delta": -0.04166666666666663,
+      "preservation_delta": -0.003982562959815139,
+      "n_documents": 480
+    },
+    {
+      "strategy": "backtranslate_single@1+document_rewrite@0.5",
+      "full_removal": 0.9166666666666666,
+      "full_preservation": 0.8411384997734179,
+      "subset_removal": 0.9416666666666667,
+      "subset_preservation": 0.862116645462811,
+      "removal_delta": -0.025000000000000022,
+      "preservation_delta": -0.020978145689393046,
+      "n_documents": 480
+    },
+    {
+      "strategy": "backtranslate_single@1+discourse_paraphrase@1",
+      "full_removal": 0.91875,
+      "full_preservation": 0.8510462861197691,
+      "subset_removal": 0.9375,
+      "subset_preservation": 0.8745373338771363,
+      "removal_delta": -0.018750000000000044,
+      "preservation_delta": -0.02349104775736721,
+      "n_documents": 480
+    },
+    {
+      "strategy": "instruction_paraphrase@1",
+      "full_removal": 0.88125,
+      "full_preservation": 0.8711781397461891,
+      "subset_removal": 0.9083333333333333,
+      "subset_preservation": 0.885011849552393,
+      "removal_delta": -0.027083333333333348,
+      "preservation_delta": -0.013833709806203909,
+      "n_documents": 480
+    }
+  ]
+}

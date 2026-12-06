@@ -141,3 +141,16 @@ def test_max_tokens_caps_a_runaway_rewrite(monkeypatch):
 
     _client().complete("hello")
     assert "max_tokens" not in seen["body"]
+
+
+def test_per_call_max_tokens_beats_the_client_default(monkeypatch):
+    seen: dict = {}
+
+    def fake_urlopen(request, timeout=None):
+        seen["body"] = json.loads(request.data.decode("utf-8"))
+        return _FakeResponse(_reply("ok"))
+
+    monkeypatch.setattr(chat_client.urllib.request, "urlopen", fake_urlopen)
+
+    _client(max_tokens=4096).complete("hello", max_tokens=640)
+    assert seen["body"]["max_tokens"] == 640

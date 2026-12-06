@@ -9,6 +9,8 @@ from efface.attacks.model import (
     BacktranslateMulti,
     BacktranslateSingle,
     CrosslingualGeneration,
+    DegenerateRewriteError,
+    InstructionParaphrase,
     SynonymSubstitution,
 )
 from efface.attacks.prompts import PROMPTS
@@ -43,11 +45,13 @@ class FakeChat:
     def __init__(self, reply=None):
         self.prompts = []
         self.seeds = []
+        self.budgets = []
         self.reply = reply
 
-    def complete(self, prompt: str, *, seed: int = 0) -> str:
+    def complete(self, prompt: str, *, seed: int = 0, max_tokens: int | None = None) -> str:
         self.prompts.append(prompt)
         self.seeds.append(seed)
+        self.budgets.append(max_tokens)
         if self.reply is not None:
             return self.reply(prompt) if callable(self.reply) else self.reply
         return prompt.split("PASSAGE:\n", 1)[-1].split("\n\n", 1)[0]
@@ -188,7 +192,7 @@ def test_backtranslate_single_goes_pivot_then_english():
 
 
 def test_backtranslate_multi_visits_each_pivot():
-    chat = FakeChat(reply="TGT")
+    chat = FakeChat(reply="TGT " * 20)
     BacktranslateMulti(chat).apply("Hello there.", seed=0)
     assert [("into French" in p) for p in chat.prompts] == [True, False, False]
     assert [("into German" in p) for p in chat.prompts] == [False, True, False]
@@ -196,11 +200,15 @@ def test_backtranslate_multi_visits_each_pivot():
 
 
 def test_crosslingual_generation_translates_rewrites_translates():
-    chat = FakeChat(lambda prompt: "REWRITTEN" if "Rewrite this French" in prompt else "X")
+    chat = FakeChat(
+        lambda prompt: "REWRITTEN " * 20
+        if "Rewrite this French" in prompt
+        else "X " * 20
+    )
     out = CrosslingualGeneration(chat).apply("Hello.", seed=0)
     assert len(chat.prompts) == 3
     assert "Rewrite this French" in chat.prompts[1]
-    assert out == "X"
+    assert out == "X " * 19 + "X"
 
 
 def test_synonym_substitution_applies_the_model_mapping():
@@ -295,3 +303,50 @@ def test_mlm_window_is_bounded_and_keeps_the_mask():
     ids = [int(part) for part in bounded.split()]
     assert len(ids) <= MAX_CONTEXT_TOKENS
     assert 99 in ids
+
+
+def test_model_attack_retries_a_degenerate_rewrite():
+    class SeedChat:
+        def __init__(self) -> None:
+            self.seeds = []
+            self.budgets = []
+
+        def complete(self, prompt: str, *, seed: int = 0, max_tokens: int | None = None) -> str:
+            self.seeds.append(seed)
+            self.budgets.append(max_tokens)
+            if seed == 0:
+                return "Auditory noise"
+            return "the full passage rewritten in other words " * 10
+
+    chat = SeedChat()
+    attack = InstructionParaphrase(chat)
+    text = attack.apply(SAMPLE, intensity=1.0, seed=0)
+    assert len(text.split()) >= 5
+    assert chat.seeds == [0, 1]
+    assert chat.budgets[0] == 2 * len(SAMPLE.split()) + 64
+
+
+def test_model_attack_raises_after_three_degenerate_replies():
+    class StubChat:
+        def complete(self, prompt: str, *, seed: int = 0, max_tokens: int | None = None) -> str:
+            return "trainer"
+
+    with pytest.raises(DegenerateRewriteError, match="6 attempts"):
+        InstructionParaphrase(StubChat()).apply(SAMPLE, intensity=1.0, seed=0)
+
+
+def test_translation_retries_a_degenerate_chain():
+    class SeedChat:
+        def __init__(self) -> None:
+            self.seeds = []
+
+        def complete(self, prompt: str, *, seed: int = 0, max_tokens: int | None = None) -> str:
+            self.seeds.append(seed)
+            if seed == 0:
+                return "trainer"
+            return "a full translation of the passage into English " * 10
+
+    chat = SeedChat()
+    text = BacktranslateSingle(chat).apply(SAMPLE, intensity=1.0, seed=0)
+    assert len(text.split()) >= 5
+    assert chat.seeds == [0, 0, 1, 1]

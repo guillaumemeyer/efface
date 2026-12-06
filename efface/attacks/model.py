@@ -25,11 +25,34 @@ from efface.attacks.prompts import PROMPTS, intensity_clause
 class ChatModel(Protocol):
     """A text completion provider."""
 
-    def complete(self, prompt: str, *, seed: int = 0) -> str: ...
+    def complete(
+        self, prompt: str, *, seed: int = 0, max_tokens: int | None = None
+    ) -> str: ...
 
 
 def _text_only(reply: str) -> str:
     return reply.strip()
+
+
+# A rewrite may be shorter than its source. Only an output too short to hold
+# the detector's n-gram is degenerate: the Mistral server returns a one-word
+# title for a few repetitive sources, and SynthID cannot score it. A concise
+# rewrite that damages preservation is a result, not a failure.
+MIN_REWRITE_WORDS = 8
+MAX_REWRITE_ATTEMPTS = 6
+
+
+class DegenerateRewriteError(RuntimeError):
+    """The model kept returning a rewrite too short to score."""
+
+
+def _token_budget(text: str) -> int:
+    """Cap the completion so a degenerate source cannot loop for thousands of tokens."""
+    return min(2048, 2 * len(text.split()) + 64)
+
+
+def _rewrite_is_degenerate(reply: str) -> bool:
+    return len(reply.split()) < MIN_REWRITE_WORDS
 
 
 class _ModelAttack:
@@ -47,7 +70,19 @@ class _ModelAttack:
     def apply(self, text: str, *, intensity: float = 1.0, seed: int = 0) -> str:
         if not text.strip():
             return text
-        return _text_only(self.model.complete(self._render(text, intensity), seed=seed))
+        prompt = self._render(text, intensity)
+        budget = _token_budget(text)
+        reply = ""
+        for attempt in range(MAX_REWRITE_ATTEMPTS):
+            reply = _text_only(
+                self.model.complete(prompt, seed=seed + attempt, max_tokens=budget)
+            )
+            if not _rewrite_is_degenerate(reply):
+                return reply
+        raise DegenerateRewriteError(
+            f"{self.prompt_name} returned {len(reply.split())} words after "
+            f"{MAX_REWRITE_ATTEMPTS} attempts; the source has {len(text.split())}"
+        )
 
 
 @register
@@ -88,7 +123,20 @@ class _Translation:
 
     def _translate(self, text: str, language: str, seed: int) -> str:
         prompt = PROMPTS["to_pivot"].format(language=language, text=text)
-        return _text_only(self.model.complete(prompt, seed=seed))
+        return _text_only(
+            self.model.complete(prompt, seed=seed, max_tokens=_token_budget(text))
+        )
+
+    def _checked(self, source: str, seed: int, operation) -> str:
+        reply = ""
+        for attempt in range(MAX_REWRITE_ATTEMPTS):
+            reply = operation(seed + attempt)
+            if not _rewrite_is_degenerate(reply):
+                return reply
+        raise DegenerateRewriteError(
+            f"translation chain returned {len(reply.split())} words after "
+            f"{MAX_REWRITE_ATTEMPTS} attempts; the source has {len(source.split())}"
+        )
 
 
 @register
@@ -103,8 +151,12 @@ class BacktranslateSingle(_Translation):
     def apply(self, text: str, *, intensity: float = 1.0, seed: int = 0) -> str:
         if not text.strip():
             return text
-        middle = self._translate(text, self.pivot, seed)
-        return self._translate(middle, "English", seed)
+
+        def operation(seed_value: int) -> str:
+            middle = self._translate(text, self.pivot, seed_value)
+            return self._translate(middle, "English", seed_value)
+
+        return self._checked(text, seed, operation)
 
 
 @register
@@ -119,10 +171,14 @@ class BacktranslateMulti(_Translation):
     def apply(self, text: str, *, intensity: float = 1.0, seed: int = 0) -> str:
         if not text.strip():
             return text
-        current = text
-        for language in self.pivots:
-            current = self._translate(current, language, seed)
-        return self._translate(current, "English", seed)
+
+        def operation(seed_value: int) -> str:
+            current = text
+            for language in self.pivots:
+                current = self._translate(current, language, seed_value)
+            return self._translate(current, "English", seed_value)
+
+        return self._checked(text, seed, operation)
 
 
 @register
@@ -137,14 +193,24 @@ class CrosslingualGeneration(_Translation):
     def apply(self, text: str, *, intensity: float = 1.0, seed: int = 0) -> str:
         if not text.strip():
             return text
-        translated = self._translate(text, self.pivot, seed)
-        prompt = PROMPTS["rewrite_in_pivot"].format(
-            text=translated,
-            language=self.pivot,
-            intensity=intensity_clause("rewrite_ratio", intensity),
-        )
-        rewritten = _text_only(self.model.complete(prompt, seed=seed))
-        return self._translate(rewritten, "English", seed)
+
+        def operation(seed_value: int) -> str:
+            translated = self._translate(text, self.pivot, seed_value)
+            prompt = PROMPTS["rewrite_in_pivot"].format(
+                text=translated,
+                language=self.pivot,
+                intensity=intensity_clause("rewrite_ratio", intensity),
+            )
+            rewritten = _text_only(
+                self.model.complete(
+                    prompt,
+                    seed=seed_value,
+                    max_tokens=_token_budget(translated),
+                )
+            )
+            return self._translate(rewritten, "English", seed_value)
+
+        return self._checked(text, seed, operation)
 
 
 _WORD_RE = re.compile(r"[A-Za-z][A-Za-z'-]+")

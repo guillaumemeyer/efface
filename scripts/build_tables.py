@@ -145,7 +145,7 @@ def pairs_float(data: dict[str, Any], depth: int = 2) -> str:
         r"\label{tab:pairs-" + row_name + "}",
         r"\begin{tabular}{@{}clcccc@{}}",
         r"\toprule",
-        r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\",
+        r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\",  # noqa: E501
         r"\midrule",
     ]
     for rank, entry in enumerate(chains, start=1):
@@ -171,7 +171,7 @@ def triples_float(data: dict[str, Any]) -> str:
         r"\label{tab:triples-" + row_name + "}",
         r"\begin{tabular}{@{}clcccc@{}}",
         r"\toprule",
-        r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\",
+        r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\",  # noqa: E501
         r"\midrule",
     ]
     if chains:
@@ -201,7 +201,7 @@ def length_float(data: dict[str, Any]) -> str:
         r"\label{tab:length-" + row_name + "}",
         r"\begin{tabular}{@{}lcccc@{}}",
         r"\toprule",
-        r"Bucket (tokens) & Documents & Removal $\uparrow$ & TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ \\",
+        r"Bucket (tokens) & Documents & Removal $\uparrow$ & TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ \\",  # noqa: E501
         r"\midrule",
     ]
     for entry in data["length"]:

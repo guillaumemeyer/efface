@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FormatStrFormatter, MultipleLocator
+from matplotlib.transforms import Bbox
 
 from efface.search.config import FAMILIES
 
@@ -60,6 +62,25 @@ TACTIC_NAMES: dict[str, str] = {
     "unicode_scrub": "Unicode scrub",
 }
 
+# The figure has no room for the full names: a three-tactic chain in full is
+# about sixty characters wide and two of them cannot share a row. The labels
+# use these short forms, and the caption spells them out.
+SHORT_NAMES: dict[str, str] = {
+    "instruction_paraphrase": "instr. para.",
+    "discourse_paraphrase": "discourse para.",
+    "mlm_infill": "MLM infill",
+    "style_normalisation": "style norm.",
+    "document_rewrite": "doc. rewrite",
+    "backtranslate_single": "single-pivot BT",
+    "backtranslate_multi": "multi-hop BT",
+    "crosslingual_generation": "cross-lingual gen.",
+    "synonym_substitution": "syn. sub.",
+    "random_edits": "random edits",
+    "typo_noise": "typo noise",
+    "regeneration": "regeneration",
+    "unicode_scrub": "control",
+}
+
 CONTROL_TACTIC = "unicode_scrub"
 
 
@@ -69,7 +90,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--row", default="g1")
     parser.add_argument("--out", default="paper/figures/frontier.pdf")
     parser.add_argument("--tau", type=float, default=0.80)
-    parser.add_argument("--labels", type=int, default=6)
+    # One label fits the panel. The top-removal chains sit in the densest part
+    # of the cloud, so more labels than that collide even with the grid search.
+    parser.add_argument("--labels", type=int, default=1)
     return parser.parse_args()
 
 
@@ -86,9 +109,13 @@ def family_of(tactic: str) -> str:
 def strategy_label(strategy: list[dict[str, Any]]) -> str:
     parts = []
     for step in strategy:
-        name = TACTIC_NAMES.get(step["tactic"], step["tactic"].replace("_", " "))
-        parts.append(f"{name} {intensity_text(float(step['intensity']))}")
-    return " + ".join(parts)
+        tactic = step["tactic"]
+        name = SHORT_NAMES.get(tactic, TACTIC_NAMES.get(tactic, tactic.replace("_", " ")))
+        intensity = float(step["intensity"])
+        if abs(intensity - 1.0) > 1e-9:
+            name = f"{name} {intensity_text(intensity)}"
+        parts.append(name)
+    return textwrap.fill(" + ".join(parts), width=22)
 
 
 def load_measurements(path: Path) -> list[dict[str, Any]]:
@@ -128,41 +155,36 @@ def place_labels(
     rows: list[dict[str, Any]],
     count: int,
     reserved: list[Any],
-) -> None:
-    """Label the highest-removal rows without covering other points or labels."""
+) -> int:
+    """Label the highest-removal rows without covering other points or labels.
+
+    Returns the number of overlapping pairs it left behind, so the caller can
+    fail a build instead of shipping a figure with two labels on top of each
+    other.
+    """
     if count <= 0:
-        return
+        return 0
     labelled = sorted(rows, key=lambda row: row["removal"], reverse=True)[:count]
-    # Candidate offsets in points, tried in order: compact first, then further out.
-    offsets = [
-        (6, 5),
-        (7, -11),
-        (-7, 5),
-        (-7, -11),
-        (12, 14),
-        (-12, -16),
-        (16, 2),
-        (-16, -6),
-        (2, 16),
-        (-2, -18),
-    ]
     renderer = fig.canvas.get_renderer()
     axes_bbox = ax.get_window_extent()
     point_xy = ax.transData.transform([(row["preservation"], row["removal"]) for row in rows])
     point_xy_list = [(float(px), float(py)) for px, py in point_xy]
-    point_scale = fig.dpi / 72.0
     placed: list[Any] = list(reserved)
 
-    def make(row: dict[str, Any], dx: int, dy: int) -> Any:
-        ha = "left" if dx > 0 else "right" if dx < 0 else "center"
-        va = "bottom" if dy > 0 else "top" if dy < 0 else "center"
+    # The top-removal chains sit in the densest part of the cloud, so a label
+    # beside its own point covers several others. Candidates are grid positions
+    # over the whole panel, and the score prefers a free spot near the point.
+    xs = [0.02 + 0.055 * step for step in range(16)]
+    ys = [0.03 + 0.07 * step for step in range(13)]
+
+    def make(row: dict[str, Any], fx: float, fy: float) -> Any:
         return ax.annotate(
             row["label"],
             xy=(row["preservation"], row["removal"]),
-            xytext=(dx, dy),
-            textcoords="offset points",
-            ha=ha,
-            va=va,
+            xytext=(fx, fy),
+            textcoords="axes fraction",
+            ha="left",
+            va="bottom",
             fontsize=7.5,
             color="#222222",
             zorder=7,
@@ -171,43 +193,46 @@ def place_labels(
         )
 
     for row in labelled:
-        best: tuple[int, int] | None = None
-        best_cost = 1_000
-        own = (row["preservation"], row["removal"])
-        start_x, start_y = (float(value) for value in ax.transData.transform(own))
-        for dx, dy in offsets:
-            annotation = make(row, dx, dy)
-            fig.canvas.draw()
-            bbox = annotation.get_window_extent(renderer)
-            outside = not (
-                axes_bbox.contains(bbox.x0, bbox.y0) and axes_bbox.contains(bbox.x1, bbox.y1)
-            )
-            point_hits = sum(
-                bbox.contains(px, py)
-                for other, (px, py) in zip(rows, point_xy_list, strict=False)
-                if other is not row
-            )
-            end_x = start_x + dx * point_scale
-            end_y = start_y + dy * point_scale
-            line_hits = sum(
-                distance_to_segment(px, py, start_x, start_y, end_x, end_y) < 5.0
-                for other, (px, py) in zip(rows, point_xy_list, strict=False)
-                if other is not row
-            )
-            label_hits = sum(bbox.overlaps(other) for other in placed)
-            cost = (100 if outside else 0) + 10 * point_hits + 10 * line_hits + label_hits
-            annotation.remove()
-            if cost == 0:
-                best = (dx, dy)
-                break
-            if cost < best_cost:
-                best_cost = cost
-                best = (dx, dy)
+        probe = make(row, 0.5, 0.5)
+        fig.canvas.draw()
+        extent = probe.get_window_extent(renderer)
+        width, height = float(extent.width), float(extent.height)
+        probe.remove()
+        own = ax.transData.transform((row["preservation"], row["removal"]))
+        own_x, own_y = float(own[0]), float(own[1])
+        best: tuple[float, float] | None = None
+        best_cost = float("inf")
+        for fx in xs:
+            for fy in ys:
+                corner = ax.transAxes.transform((fx, fy))
+                x0, y0 = float(corner[0]), float(corner[1])
+                if x0 + width > axes_bbox.x1 or y0 + height > axes_bbox.y1:
+                    continue
+                rect = Bbox.from_bounds(x0, y0, width, height)
+                point_hits = sum(
+                    rect.contains(px, py)
+                    for _other, (px, py) in zip(rows, point_xy_list, strict=False)
+                )
+                label_hits = sum(rect.overlaps(other) for other in placed)
+                gap = ((x0 - own_x) ** 2 + (y0 - own_y) ** 2) ** 0.5
+                # A label on top of another label is the failure this function
+                # exists to prevent, so it outweighs covering a marker.
+                cost = 10_000.0 * label_hits + 100.0 * point_hits + gap
+                if cost < best_cost:
+                    best_cost = cost
+                    best = (fx, fy)
         if best is None:
             continue
         annotation = make(row, *best)
         fig.canvas.draw()
         placed.append(annotation.get_window_extent(renderer))
+
+    overlaps = 0
+    for index, first in enumerate(placed):
+        for second in placed[index + 1 :]:
+            if first.overlaps(second):
+                overlaps += 1
+    return overlaps
 
 
 def plot(rows: list[dict[str, Any]], *, row_name: str, tau: float, labels: int, out: Path) -> None:
@@ -321,11 +346,11 @@ def plot(rows: list[dict[str, Any]], *, row_name: str, tau: float, labels: int, 
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     reserved = [note.get_window_extent(renderer)]
-    place_labels(fig, ax, rows, labels, reserved)
-
+    overlaps = place_labels(fig, ax, rows, labels, reserved)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, format="pdf")
     plt.close(fig)
+    print(f"{out.name}: {len(rows)} points, {overlaps} label overlap(s)")
 
     admissible_count = sum(item["preservation"] >= tau for item in rows)
     print(

@@ -29,7 +29,7 @@ metrics = [
   "torch>=2.5,<3",
   "transformers>=4.46,<6",
   # unbabel-comet pins torchmetrics 0.10, which imports pkg_resources.
-  "setuptools<81",
+  "setuptools<85",
 ]
 # MAUVE is GPLv3. It is isolated in its own extra and invoked as a subprocess
 # by the metric runner; importing it from efface/ would relicense the package.

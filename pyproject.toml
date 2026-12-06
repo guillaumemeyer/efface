@@ -25,7 +25,7 @@ metrics = [
   # The translation metric is unbabel-comet; the PyPI name `comet` is an
   # astronomy broker.
   "unbabel-comet>=2.2,<3",
-  "sentence-transformers>=3.3,<6",
+  "sentence-transformers>=3.3,<7",
   "torch>=2.5,<3",
   "transformers>=4.46,<6",
   # unbabel-comet pins torchmetrics 0.10, which imports pkg_resources.

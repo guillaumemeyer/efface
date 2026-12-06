@@ -50,10 +50,16 @@ for row in ("g1", "g2"):
     )
     if held:
         top = max(held, key=lambda c: c["removal"])
-        print(f"   argmax held-out under S>={tau}: {top['strategy']} rem={top['removal']:.3f} S={top['S']:.3f}")
+        print(
+            f"   argmax held-out under S>={tau}: {top['strategy']} "
+            f"rem={top['removal']:.3f} S={top['S']:.3f}"
+        )
     if search:
         top = max(search, key=lambda c: c["search_removal"])
-        print(f"   argmax search under search_S>={tau}: {top['strategy']} search_rem={top['search_removal']:.3f}")
+        print(
+            f"   argmax search under search_S>={tau}: {top['strategy']} "
+            f"search_rem={top['search_removal']:.3f}"
+        )
     print(f"   admissible held-out: {len(held)}/{len(b['chains'])} at tau, "
           f"{len([c for c in b['chains'] if c['S'] >= tau - eps])}/{len(b['chains'])} at tau-eps")
 
@@ -72,7 +78,8 @@ print("\n== transfer accounting")
 t = load("transfer/report.json")
 for arm, v in t["arms"].items():
     for cell, d in v["cells"].items():
-        flag = "" if d["scored"] + d["failed_documents"] == d["n_documents"] else "  <-- scored+failed != n"
+        cell_ok = d["scored"] + d["failed_documents"] == d["n_documents"]
+        flag = "" if cell_ok else "  <-- scored+failed != n"
         print(
             f"{arm:16s} {cell:12s} rem={d['removal']:.3f} S={d['preservation']:.3f} "
             f"n={d['n_documents']} scored={d['scored']} failed={d['failed_documents']}{flag}"

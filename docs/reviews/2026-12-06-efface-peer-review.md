@@ -177,3 +177,23 @@ Supporting sources for the remaining numbers:
 | Control removal 0.084 | `paper/tables/ablation-g1.tex`, Unicode scrub row |
 | τ + 0.05 with no admissible chain | `paper/tables/tau-g1.tex` |
 | Per-domain G2 choices | `paper/tables/perdomain-g2.tex` |
+
+## Appendix B. Status of each finding
+
+Fixed after the review at commit `5b8ed76`. Appendix A keeps the review-time audit output, so the transfer counter lines there still show the old accounting.
+
+| Finding | Status | Where |
+| --- | --- | --- |
+| W1 | fixed | Eq. 2 carries τ − ε, §3 defines both constants, §7.5 states the search-split rule, §1 and §8 stop calling the G2 pair the best |
+| W2 | fixed | `below_floor_fraction` is a column in the pair and triple tables, with the G1 share in §7 and §9 |
+| W3 | fixed | §6 states 720 and 480 per row, sizes the Wilson interval on 480, and relabels the detection gate |
+| W4 | fixed | the counters are defined in code and in the text, and the two sentences now match the statistics |
+| W5 | fixed | BLEURT and MAUVE are reported as not measured, the unkept correlation promise is gone, and the hypotheses table records H1 to H4 |
+| W6 | fixed | the abstract, §1 and a new §9 paragraph bound the scope to small open-weight generators and prompted rewriters |
+
+Two findings were withdrawn after verification:
+
+| Finding | Why it was withdrawn |
+| --- | --- |
+| The transfer intervals ignore prompt clustering | `n_prompts` equals `n_documents` in all twelve cells, so there is nothing to cluster. The Wilson interval holds. |
+| The G1 null is miscalibrated | The split-half check gives a held-out false-positive rate of 0.045 on G1 and 0.018 on G2 at a nominal 5%. The fit transfers. The Unicode control tracks one minus the detection rate, which the paper already states. |

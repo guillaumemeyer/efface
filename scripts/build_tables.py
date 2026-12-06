@@ -112,6 +112,28 @@ def format_failed(row: dict[str, Any]) -> str:
     return MISSING if value is None else str(int(value))
 
 
+# Depth-2 and depth-3 chain names are too long for an ``l`` column: the table
+# then runs past the text block. ``tabularx`` gives the chain column the
+# leftover width and wraps it; the numeric columns stay centred. The
+# ``tabularxcolumn`` redefinition centres the wrapped cell vertically so the
+# numbers line up with the middle line of a multi-line chain.
+CHAIN_TABLE_OPEN = (
+    r"\begin{table}[t]",
+    r"\centering",
+    r"\small",
+)
+CHAIN_TABLE_START = (
+    r"\renewcommand{\tabularxcolumn}[1]{m{#1}}",
+    r"\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X cccc@{}}",
+    r"\toprule",
+)
+CHAIN_TABLE_CLOSE = (r"\bottomrule", r"\end{tabularx}", r"\end{table}")
+CHAIN_TABLE_HEADER_ROW = (
+    r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & "
+    r"COMET $\uparrow$ & Length ratio \\"
+)
+
+
 def chain_display(slug: str | None) -> str:
     if not slug:
         return "none admissible"
@@ -136,16 +158,13 @@ def pairs_float(data: dict[str, Any], depth: int = 2) -> str:
     chains = [entry for entry in data["chains"] if entry["strategy"].count("+") + 1 == depth]
     chains.sort(key=lambda entry: -float(entry["removal"]))
     lines = [
-        r"\begin{table}[t]",
-        r"\centering",
-        r"\small",
+        *CHAIN_TABLE_OPEN,
         rf"\caption{{Best ordered pairs on the held-out split ({row_name.upper()}), ranked by "
         r"removal rate. Residual TPR is read from the parametric null at a $1\%$ "
         r"false-positive rate.}",
         r"\label{tab:pairs-" + row_name + "}",
-        r"\begin{tabular}{@{}clcccc@{}}",
-        r"\toprule",
-        r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\",  # noqa: E501
+        *CHAIN_TABLE_START,
+        CHAIN_TABLE_HEADER_ROW,
         r"\midrule",
     ]
     for rank, entry in enumerate(chains, start=1):
@@ -154,7 +173,7 @@ def pairs_float(data: dict[str, Any], depth: int = 2) -> str:
             f"{run(entry['removal'])} & {run(entry.get('tpr_at_fpr'))} & "
             f"{run(entry.get('comet'))} & {run(entry.get('length_ratio'))} \\\\"
         )
-    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}"])
+    lines.extend(CHAIN_TABLE_CLOSE)
     return "\n".join(lines) + "\n"
 
 
@@ -163,15 +182,12 @@ def triples_float(data: dict[str, Any]) -> str:
     chains = [entry for entry in data["chains"] if entry["strategy"].count("+") + 1 == 3]
     chains.sort(key=lambda entry: -float(entry["removal"]))
     lines = [
-        r"\begin{table}[t]",
-        r"\centering",
-        r"\small",
+        *CHAIN_TABLE_OPEN,
         rf"\caption{{Best ordered triples on the held-out split ({row_name.upper()}). The third "
         r"step is compared against the pair it extends.}",
         r"\label{tab:triples-" + row_name + "}",
-        r"\begin{tabular}{@{}clcccc@{}}",
-        r"\toprule",
-        r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\",  # noqa: E501
+        *CHAIN_TABLE_START,
+        CHAIN_TABLE_HEADER_ROW,
         r"\midrule",
     ]
     if chains:
@@ -185,7 +201,7 @@ def triples_float(data: dict[str, Any]) -> str:
         lines.append(
             r"\multicolumn{6}{l}{No depth-3 chain entered the shortlist.} \\"
         )
-    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}"])
+    lines.extend(CHAIN_TABLE_CLOSE)
     return "\n".join(lines) + "\n"
 
 

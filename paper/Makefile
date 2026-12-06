@@ -27,18 +27,23 @@ fallback:
 	pdflatex -interaction=nonstopmode $(MAIN).tex
 	pdflatex -interaction=nonstopmode $(MAIN).tex
 
-clean:
+clean: clean-intermediates
+	rm -f $(MAIN).pdf
+
+# Everything but the PDF. `arxiv` builds into a staging directory and must not
+# delete the paper the reader may still want to open.
+clean-intermediates:
 	rm -f $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).fdb_latexmk \
 		$(MAIN).fls $(MAIN).log $(MAIN).out $(MAIN).toc $(MAIN).synctex.gz
 	rm -rf $(MAIN).tectonic
 
 # Stage the sources in an empty directory, build there, and pack the tarball.
 # The build is the check that the tarball is self-contained.
-arxiv: clean
+arxiv: clean-intermediates
 	rm -rf $(MAIN).arxiv && mkdir -p $(MAIN).arxiv
 	cp -r main.tex refs.bib sections appendix tables figures $(MAIN).arxiv/
 	cd $(MAIN).arxiv && $(TECTONIC) -X compile main.tex --keep-logs
 	tar -czf efface-arxiv.tar.gz -C $(MAIN).arxiv main.tex refs.bib sections appendix tables figures
 	@echo "wrote paper/efface-arxiv.tar.gz"
 
-.PHONY: all pdf tectonic latexmk fallback clean arxiv
+.PHONY: all pdf tectonic latexmk fallback clean clean-intermediates arxiv

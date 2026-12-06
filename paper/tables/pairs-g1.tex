@@ -3,7 +3,8 @@
 \small
 \caption{Best ordered pairs on the held-out split (G1), ranked by removal rate. Residual TPR is read from the parametric null at a $1\%$ false-positive rate.}
 \label{tab:pairs-g1}
-\begin{tabular}{@{}clcccc@{}}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X cccc@{}}
 \toprule
 Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\
 \midrule
@@ -12,5 +13,5 @@ Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\u
 3 & Masked-LM infilling 0.3 + Instruction paraphrase & 0.845 & 0.082 & 0.753 & 1.384 \\
 4 & Multi-hop back-translation + Cross-lingual generation & 0.809 & 0.082 & 0.700 & 1.006 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}

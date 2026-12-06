@@ -21,7 +21,7 @@ make            # tectonic -X compile main.tex --keep-logs -> main.pdf
 make latexmk    # latexmk -pdf main.tex
 make fallback   # pdflatex + bibtex + pdflatex + pdflatex
 make arxiv      # stage in an empty directory, build, write efface-arxiv.tar.gz
-make clean      # remove intermediates
+make clean      # remove build products, including main.pdf
 ```
 
 `make` uses [Tectonic](https://tectonic-typesetting.github.io/), which downloads
@@ -31,7 +31,7 @@ needs a plain `pdflatex`/`bibtex` install. `make arxiv` is the arXiv check: it
 copies the sources to an empty directory, builds there, and packs the result.
 
 The PDF is a build artifact and is not tracked. The release workflow attaches it
-to a GitHub release; see `../.github/workflows/release.yml`.
+to a GitHub release. See `../.github/workflows/release.yml`.
 
 ## Placeholders
 
@@ -41,7 +41,7 @@ invent the number.
 
 ## Conventions
 
-- Citations use `natbib` numeric style; add new entries to `refs.bib` and cite with `\citep{key}`.
+- Citations use `natbib` numeric style. Add new entries to `refs.bib` and cite with `\citep{key}`.
 - Tables use `booktabs` rules and no vertical lines.
 - New sections go in `sections/` with a two-digit prefix and an `\input` line in `main.tex`.
 - Report a number only when a file in `results/` backs it.

@@ -3,11 +3,12 @@
 \small
 \caption{Best ordered triples on the held-out split (G2). The third step is compared against the pair it extends.}
 \label{tab:triples-g2}
-\begin{tabular}{@{}clcccc@{}}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X cccc@{}}
 \toprule
 Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio \\
 \midrule
 1 & Style normalisation + Non-origin regeneration + Discourse paraphrase & 0.892 & 0.044 & 0.834 & 0.726 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}

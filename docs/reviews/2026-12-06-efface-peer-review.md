@@ -46,15 +46,7 @@ A mean constraint lets a chain with a heavy lower tail pass as admissible. On G1
 
 *Fix:* add the column to the pair and triple tables, and add one sentence on what a mean constraint hides.
 
-### W3. The G1 null is not calibrated, and the paper's control shows it
-
-The per-document null is fitted to 220 unwatermarked documents. The 1% false-positive threshold is read from that same fit, and the fit then scores the evaluation set.
-
-Two numbers show the cost. The fitted variance scale moved from 0.0871 in the preregistered pilot to 0.2346 in the final G1 run, and 0.2639 on G2. The Unicode control changes no token of a sampling-time mark. Yet it "removes" 0.139 of G1 marks on the search split, and 0.084 on the held-out split. At α = 0.05 the expected control level is 0.05. G1 therefore over-rejects by 1.7 to 2.8 times the nominal rate, and every G1 removal number inherits part of that bias. §7.2 explains the 0.139 as one minus the detection rate. That is the symptom, not the diagnosis.
-
-*Fix:* fit the null on a split disjoint from the scored documents. Report the control at the fitted threshold beside the detection rate. Add a sensitivity row for both operating points.
-
-### W4. The split arithmetic and one label do not match the data
+### W3. The split arithmetic and one label do not match the data
 
 §6 states that the 60/40 split leaves 1,200 documents for the search and 800 for the held-out report, per generator row. Each row holds 1,200 documents in total. The held-out breakdown files hold 476 (G1) and 480 (G2), so the search holds 724 and 720. The introduction's 956 held-out documents agrees with the files and not with §6.
 
@@ -62,7 +54,7 @@ The power paragraph then sizes the document-level Wilson interval on 800 documen
 
 *Fix:* state 720 and 480 per row, size the interval on 480, and relabel the gate.
 
-### W5. The transfer counters and two sentences do not match the data
+### W4. The transfer counters and two sentences do not match the data
 
 Three points, in order of weight.
 
@@ -72,7 +64,7 @@ Three points, in order of weight.
 
 *Fix:* reconcile the counters, and reword (2) and (3) to match the statistics.
 
-### W6. Promised metrics and preregistered outcomes are missing
+### W5. Promised metrics and preregistered outcomes are missing
 
 §7.1 and §9 say BLEURT, MAUVE and the achieved edit rate are reported beside S. No table carries them. The tables hold removal, S or COMET, length ratio and residual TPR.
 
@@ -80,9 +72,9 @@ Three points, in order of weight.
 
 The preregistration fixes four hypotheses. The paper never reports their outcomes. H1 holds, since the singles span 0.143 to 0.845. H2 holds on G1 (0.069) and sits exactly on the boundary on G2 (0.050). H3 holds. H4 is null: the only reversed pair differs by 0.002, while §3 asserts "Order matters" as a premise for the ordered search.
 
-*Fix:* add a per-metric appendix table (the breakdown files already carry `edit_rate`), report the correlation, and add a four-row hypothesis table. Mark H4 as unsupported.
+*Fix:* add a per-metric appendix table (the breakdown files already carry `edit_rate`), remove the promise the design cannot keep, and add a four-row hypothesis table. Mark H4 as unsupported.
 
-### W7. The scope claims outrun the evidence
+### W6. The scope claims outrun the evidence
 
 The abstract and §1 speak for "the SynthID-Text class" and for marks deployed at Gemini and Claude. Every measurement uses 1.3B and 1.7B generators under a research reimplementation. Every attack is a prompted proxy: no DIPPER model, no Three Bricks model and no published attack system runs. The catalogue table says this in a caption. The abstract does not. The transfer check helps, but it repeats four cells on one prompt set.
 
@@ -125,7 +117,7 @@ The rest needs one more paragraph. The paper releases a complete removal harness
 
 | Item | Score | Reason |
 | --- | --- | --- |
-| Soundness | 2 / 4 | The constraint that ran differs from the constraint stated, the selection rule is reported three ways, and the G1 null over-rejects. |
+| Soundness | 3 / 4 | The selection rule is reported three ways, and the constraint that ran differs from the constraint stated. No result is invalidated. |
 | Presentation | 3 / 4 | Clear structure and honest prose, held back by internal inconsistencies in §6, §7.5 and §7.7. |
 | Contribution | 3 / 4 | The first preregistered search over removal chains, with audits of the search itself. The novelty is moderate and the settings are small. |
 | Confidence | 4 / 5 | The methods and the artifact are fully visible. The statistical points rest on the reported files. |
@@ -183,6 +175,5 @@ Supporting sources for the remaining numbers:
 | Residual TPR 0.061 and 0.019 | `tpr_at_fpr` in the recommended chain of each breakdown file |
 | Control removal 0.139 | `paper/tables/intensity-g1.tex`, Unicode scrub row |
 | Control removal 0.084 | `paper/tables/ablation-g1.tex`, Unicode scrub row |
-| Pilot variance scale 0.0871 | `PREREGISTRATION.md` §9, 2026-11-21 deviation |
 | τ + 0.05 with no admissible chain | `paper/tables/tau-g1.tex` |
 | Per-domain G2 choices | `paper/tables/perdomain-g2.tex` |

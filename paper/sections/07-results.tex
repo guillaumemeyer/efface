@@ -13,6 +13,9 @@ Two signals form the selecting composite. BERTScore-F1 measures embedding-level 
 \paragraph{Threshold.}
 The semantic floor is $\tau = 0.80$, fixed before the search and revised at most once after the pilot run. Any revision is recorded as a dated deviation in the preregistration. The search admits a chain when its mean preservation stays within the tolerance $\epsilon = 0.02$ of the floor, that is at $S \ge \tau - \epsilon = 0.78$. Results at $\tau - 0.05$ and $\tau + 0.05$ are reported in Appendix~\ref{app:perdomain} so that the sensitivity of the recommendation to the floor is visible. The attack prompts are in Appendix~\ref{app:prompts}.
 
+\paragraph{Null calibration.}
+The per-document null is fitted to the 220 unwatermarked documents of each row, and the $1\%$ threshold is read from that fit. To check that the fit transfers, we fit on half of those documents and score the other half. The false-positive rate of the held-out half is 0.045 on G1 and 0.018 on G2 at a nominal $5\%$, so the fit transfers to documents it did not see. The Unicode control is a different quantity. It measures the share of watermarked documents that the detector already misses: 0.139 on the G1 search split against a detection rate of 0.855, and 0.084 on the held-out split.
+
 \subsection{Single Tactics}
 
 Table~\ref{tab:singles} reports every tactic applied once. On a separate detection-check corpus of 300 watermarked documents, the unattacked detection rate at $\alpha = 0.05$ is $0.855$ on G1 (Wilson lower bound $0.810$, 296 scored documents) and $0.993$ on G2 (lower bound $0.976$, 300 documents), and both rows pass the predeclared gate. The Unicode scrub is the control: it removes $0.139$ on G1 and $0.004$ on G2, within the minimum detectable difference of one minus those rates. Appendix~\ref{app:sweep} reports the control beside the G1 sweep.

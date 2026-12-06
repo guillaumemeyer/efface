@@ -1,0 +1,9 @@
+{
+  "row": "g2",
+  "fit_documents": 110,
+  "test_documents": 110,
+  "fpr_at_05": 0.01818181818181818,
+  "fpr_at_01": 0.0,
+  "mean": 0.5006266843663817,
+  "variance_scale": 0.24361044010099417
+}

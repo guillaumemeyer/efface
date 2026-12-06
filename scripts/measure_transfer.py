@@ -11,7 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from efface.attacks import build, needs_model  # noqa: E402
 from efface.attacks.client import OpenAICompatibleChat  # noqa: E402

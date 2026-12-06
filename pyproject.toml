@@ -32,7 +32,7 @@ metrics = [
   "setuptools<81",
 ]
 # MAUVE is GPLv3. It is isolated in its own extra and invoked as a subprocess
-# by the metric runner; importing it from efface/ would relicense the package.
+# by the metric runner; importing it from src/efface/ would relicense the package.
 metrics-gpl = [
   "mauve-text>=0.4,<1",
 ]
@@ -45,7 +45,7 @@ watermark = [
 efface = "efface.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["efface"]
+packages = ["src/efface"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

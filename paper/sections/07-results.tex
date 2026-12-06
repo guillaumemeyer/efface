@@ -26,7 +26,7 @@ Table~\ref{tab:singles} fixes one operating point per tactic. Table~\ref{tab:int
 
 \subsection{Pairs and Triples}
 
-Tables~\ref{tab:pairs-g1},~\ref{tab:pairs-g2},~\ref{tab:triples-g1}, and~\ref{tab:triples-g2} report the best chains at each depth on the held-out split, ordered by removal rate among chains that satisfy the semantic floor. The full ranked list is released with the results archive.
+Tables~\ref{tab:pairs-g1},~\ref{tab:pairs-g2},~\ref{tab:triples-g1}, and~\ref{tab:triples-g2} report the best chains at each depth on the held-out split, ordered by removal rate among chains that satisfy the semantic floor. The full ranked list is released with the results archive. On G2 the first row of the held-out table is not the recommendation. The two chains differ by 0.008, which is below the minimum detectable difference, and the search split ranked the recommendation first.
 
 \input{tables/pairs-g1}
 
@@ -45,7 +45,7 @@ The beam left 20 admissible pairs unextended on each row. The best off-beam pair
 
 \subsection{Frontier}
 
-Figures~\ref{fig:pareto-g1} and~\ref{fig:pareto-g2} plot removal against preservation for every evaluated chain on each row. The frontier is the set of chains not dominated on both axes. The recommendation in \S\ref{sec:discussion} is the frontier point with the highest removal among chains at or above $\tau$.
+Figures~\ref{fig:pareto-g1} and~\ref{fig:pareto-g2} plot removal against preservation for every evaluated chain on each row. The frontier is the set of chains not dominated on both axes. The recommendation is the chain with the highest search-split removal among those admissible at $\tau - \epsilon$. Section~\ref{sec:discussion} reads it on the held-out split.
 
 \begin{figure}[t]
 \centering

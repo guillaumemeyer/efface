@@ -19,7 +19,7 @@ Figure~\ref{fig:pipeline} shows the full loop. A prompt is generated under three
 \node[stage, right=of gen] (chain) {ordered chain $T$\\$t_1,\dots,t_\ell$, $\ell\le3$};
 \node[stage, right=of chain] (det) {detector $D$\\$p_k(T(x))$};
 \node[stage, right=of det] (score) {removal and $S$\\at $\alpha=0.05$};
-\node[stage, below=7mm of score, text width=36mm] (rule) {select $T$: highest removal\\subject to $S\ge\tau$};
+\node[stage, below=7mm of score, text width=36mm] (rule) {select $T$: highest removal\\subject to $S\ge\tau-\epsilon$};
 \draw[arrow] (corpus) -- (gen);
 \draw[arrow] (gen) -- (chain);
 \draw[arrow] (chain) -- (det);
@@ -51,17 +51,17 @@ This is the detector's own question, asked with the key the mark was written wit
 The \emph{corpus operating point} is the true-positive rate at a $1\%$ false-positive rate. Positives are watermarked documents, attacked or not. Negatives are unwatermarked documents. The threshold comes from the unwatermarked null of the scheme's test, standardised as in \S\ref{sec:setup}. It does not come from the empirical quantile of a small negative set. We report both summaries, because a per-document threshold and a corpus-level rate answer different questions. The first asks whether this document still carries a mark. The second asks what a detector tuned for a fixed error budget would conclude.
 
 \paragraph{Preservation.}
-Let $S(x, T(x))$ be a semantic-preservation score in $[0,1]$, aggregated from the metrics in \S\ref{sec:metrics}. The floor $\tau$ is fixed before the search and reported with every result. A chain that falls below $\tau$ is inadmissible, whatever its removal rate.
+Let $S(x, T(x))$ be a semantic-preservation score in $[0,1]$, aggregated from the metrics in \S\ref{sec:metrics}. The floor $\tau$ is fixed before the search and reported with every result. A chain that falls below $\tau - \epsilon$ is inadmissible, whatever its removal rate.
 
 \paragraph{Objective.}
 The problem we study is
 \begin{equation}
   T^\star = \operatorname*{arg\,max}_{T \in \mathcal{T}_{\le 3}} \; \mathbb{E}\left[\mathrm{removed}_\alpha(T(x))\right]
   \quad \text{subject to} \quad
-  \mathbb{E}_{x}\left[S(x, T(x))\right] \ge \tau ,
+  \mathbb{E}_{x}\left[S(x, T(x))\right] \ge \tau - \epsilon ,
   \label{eq:objective}
 \end{equation}
-where $\mathcal{T}_{\le 3}$ is the set of ordered chains of length at most three drawn from $\mathcal{A}$, and $S$ is the document-level composite defined in \S\ref{sec:metrics}. We enforce the constraint on the mean score. For every chain we recommend, we also report the fraction of documents that fall below $\tau$. Equation~\ref{eq:objective} makes the trade-off explicit and prevents the degenerate answer, which is to apply the most destructive transformation available.
+where $\mathcal{T}_{\le 3}$ is the set of ordered chains of length at most three drawn from $\mathcal{A}$, and $S$ is the document-level composite defined in \S\ref{sec:metrics}. We enforce the constraint on the mean score. For every chain we recommend, we also report the fraction of documents that fall below $\tau$. Equation~\ref{eq:objective} makes the trade-off explicit and prevents the degenerate answer, which is to apply the most destructive transformation available. The floor is $\tau = 0.80$ and the tolerance is $\epsilon = 0.02$, both fixed before the search.
 
 \paragraph{Why a floor is necessary.}
 \citet{sand} show that for any watermark occupying a small share of the space of high-quality responses, a quality-oracle random walk reaches an unmarked output. The construction needs a quality oracle and enough mixing steps, and it degrades quality to the extent that the walk is imperfect. A study that reports removal without a preservation constraint measures the attacker's oracle as much as the robustness of the scheme. Fixing $\tau$ and reporting the frontier around it keeps the comparison meaningful.

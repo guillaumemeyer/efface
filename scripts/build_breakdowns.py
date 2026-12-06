@@ -44,7 +44,7 @@ def mean(values: list[float]) -> float | None:
     return statistics.fmean(values) if values else None
 
 
-def summarise(rows: list[dict[str, Any]], fpr: float) -> dict[str, Any]:
+def summarise(rows: list[dict[str, Any]], fpr: float, tau: float = 0.80) -> dict[str, Any]:
     removed = [bool(row["removed"]) for row in rows]
     scored = [row for row in rows if row.get("pvalue") is not None]
     tpr = (
@@ -66,6 +66,9 @@ def summarise(rows: list[dict[str, Any]], fpr: float) -> dict[str, Any]:
         ),
         "edit_rate": mean(
             [float(row["edit_rate"]) for row in rows if row.get("edit_rate") is not None]
+        ),
+        "below_floor_fraction": (
+            sum(1 for row in rows if float(row["S"]) < tau) / len(rows) if rows else None
         ),
     }
 
@@ -125,7 +128,7 @@ def main() -> int:
             "S": chains[slug]["full_preservation"],
             "search_removal": chains[slug].get("subset_removal"),
             "search_S": chains[slug].get("subset_preservation"),
-            **summarise(rows, args.fpr),
+            **summarise(rows, args.fpr, args.tau),
         }
 
     # Decision rule 3 selects on the search split; rule 4 reports the held-out

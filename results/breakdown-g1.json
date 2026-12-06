@@ -16,7 +16,8 @@
     "comet": 0.7386447586933104,
     "bertscore": 0.8862592057019723,
     "length_ratio": 1.2092768969688135,
-    "edit_rate": 0.8061428158319826
+    "edit_rate": 0.8061428158319826,
+    "below_floor_fraction": 0.31512605042016806
   },
   "below_floor_fraction": 0.31512605042016806,
   "chains": [
@@ -31,7 +32,8 @@
       "comet": 0.7386447586933104,
       "bertscore": 0.8862592057019723,
       "length_ratio": 1.2092768969688135,
-      "edit_rate": 0.8061428158319826
+      "edit_rate": 0.8061428158319826,
+      "below_floor_fraction": 0.31512605042016806
     },
     {
       "strategy": "instruction_paraphrase@1+mlm_infill@0.3",
@@ -44,7 +46,8 @@
       "comet": 0.7475840636536855,
       "bertscore": 0.8674253613508048,
       "length_ratio": 1.1875846694282832,
-      "edit_rate": 0.8082899554259142
+      "edit_rate": 0.8082899554259142,
+      "below_floor_fraction": 0.3319327731092437
     },
     {
       "strategy": "mlm_infill@0.3+instruction_paraphrase@1",
@@ -57,7 +60,8 @@
       "comet": 0.75258293287719,
       "bertscore": 0.8687123691334444,
       "length_ratio": 1.3844975236304036,
-      "edit_rate": 0.8122013981300875
+      "edit_rate": 0.8122013981300875,
+      "below_floor_fraction": 0.32563025210084034
     },
     {
       "strategy": "style_normalisation@1+mlm_infill@0.3+instruction_paraphrase@1",
@@ -70,7 +74,8 @@
       "comet": 0.7589104344301364,
       "bertscore": 0.8680966684297353,
       "length_ratio": 1.344762444555865,
-      "edit_rate": 0.8058589483275029
+      "edit_rate": 0.8058589483275029,
+      "below_floor_fraction": 0.28781512605042014
     },
     {
       "strategy": "backtranslate_multi@1+crosslingual_generation@1",
@@ -83,7 +88,8 @@
       "comet": 0.7000960233707388,
       "bertscore": 0.8753201719843039,
       "length_ratio": 1.0063408213811078,
-      "edit_rate": 0.7798830687707649
+      "edit_rate": 0.7798830687707649,
+      "below_floor_fraction": 0.3382352941176471
     },
     {
       "strategy": "instruction_paraphrase@1",
@@ -96,7 +102,8 @@
       "comet": 0.7734409886247972,
       "bertscore": 0.8947785427840818,
       "length_ratio": 1.206148970624204,
-      "edit_rate": 0.7635983755857537
+      "edit_rate": 0.7635983755857537,
+      "below_floor_fraction": 0.21638655462184875
     }
   ],
   "tau_sensitivity": [
@@ -176,7 +183,8 @@
       "bertscore": 0.902715381325745,
       "S": 0.8167944125285963,
       "length_ratio": 0.9599206204026894,
-      "edit_rate": 0.6801311848635181
+      "edit_rate": 0.6801311848635181,
+      "below_floor_fraction": 0.2804878048780488
     },
     {
       "bucket": "250-349",
@@ -187,7 +195,8 @@
       "bertscore": 0.9020905137062073,
       "S": 0.8238083490303585,
       "length_ratio": 0.9360354043917533,
-      "edit_rate": 0.72033850145157
+      "edit_rate": 0.72033850145157,
+      "below_floor_fraction": 0.2857142857142857
     },
     {
       "bucket": "350+",
@@ -198,7 +207,8 @@
       "bertscore": 0.8809569712136781,
       "S": 0.8103529512052084,
       "length_ratio": 1.292872069444076,
-      "edit_rate": 0.8432907399064353
+      "edit_rate": 0.8432907399064353,
+      "below_floor_fraction": 0.32590529247910865
     }
   ]
 }

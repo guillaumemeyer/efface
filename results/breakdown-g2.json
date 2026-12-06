@@ -16,7 +16,8 @@
     "comet": 0.8254636339222391,
     "bertscore": 0.8897662368913491,
     "length_ratio": 0.6730889301737923,
-    "edit_rate": 0.7650247975944534
+    "edit_rate": 0.7650247975944534,
+    "below_floor_fraction": 0.09166666666666666
   },
   "below_floor_fraction": 0.09166666666666666,
   "chains": [
@@ -31,7 +32,8 @@
       "comet": 0.8242229135086139,
       "bertscore": 0.8879099880655607,
       "length_ratio": 0.7171579683394298,
-      "edit_rate": 0.7781790590285943
+      "edit_rate": 0.7781790590285943,
+      "below_floor_fraction": 0.075
     },
     {
       "strategy": "crosslingual_generation@1+document_rewrite@0.5",
@@ -44,7 +46,8 @@
       "comet": 0.8254636339222391,
       "bertscore": 0.8897662368913491,
       "length_ratio": 0.6730889301737923,
-      "edit_rate": 0.7650247975944534
+      "edit_rate": 0.7650247975944534,
+      "below_floor_fraction": 0.09166666666666666
     },
     {
       "strategy": "backtranslate_single@1+discourse_paraphrase@1",
@@ -57,7 +60,8 @@
       "comet": 0.8453070379172762,
       "bertscore": 0.9011421848088503,
       "length_ratio": 0.8382805954872781,
-      "edit_rate": 0.7974860095506414
+      "edit_rate": 0.7974860095506414,
+      "below_floor_fraction": 0.05625
     },
     {
       "strategy": "backtranslate_single@1+document_rewrite@0.5",
@@ -70,7 +74,8 @@
       "comet": 0.8337028242026766,
       "bertscore": 0.8950211852788925,
       "length_ratio": 0.6514270686381135,
-      "edit_rate": 0.755866265322203
+      "edit_rate": 0.755866265322203,
+      "below_floor_fraction": 0.07916666666666666
     },
     {
       "strategy": "style_normalisation@1+regeneration@1+discourse_paraphrase@1",
@@ -83,7 +88,8 @@
       "comet": 0.8335784376909335,
       "bertscore": 0.8942755398650964,
       "length_ratio": 0.7258034922213731,
-      "edit_rate": 0.7913477767673078
+      "edit_rate": 0.7913477767673078,
+      "below_floor_fraction": 0.08125
     },
     {
       "strategy": "instruction_paraphrase@1",
@@ -96,7 +102,8 @@
       "comet": 0.8590820650259654,
       "bertscore": 0.9168495840082566,
       "length_ratio": 0.8408681691781426,
-      "edit_rate": 0.7594921723045908
+      "edit_rate": 0.7594921723045908,
+      "below_floor_fraction": 0.025
     }
   ],
   "tau_sensitivity": [
@@ -176,7 +183,8 @@
       "bertscore": 0.8902340340614319,
       "S": 0.8321774899959564,
       "length_ratio": 0.686049496110364,
-      "edit_rate": 0.7955213885829618
+      "edit_rate": 0.7955213885829618,
+      "below_floor_fraction": 0.28
     },
     {
       "bucket": "250-349",
@@ -187,7 +195,8 @@
       "bertscore": 0.8919828669080194,
       "S": 0.8470800637074236,
       "length_ratio": 0.5814115348098174,
-      "edit_rate": 0.7646948382576948
+      "edit_rate": 0.7646948382576948,
+      "below_floor_fraction": 0.18867924528301888
     },
     {
       "bucket": "350+",
@@ -198,7 +207,8 @@
       "bertscore": 0.8894449027616587,
       "S": 0.8605857919623603,
       "length_ratio": 0.6843697456112957,
-      "edit_rate": 0.7631717455301138
+      "edit_rate": 0.7631717455301138,
+      "below_floor_fraction": 0.06716417910447761
     }
   ]
 }

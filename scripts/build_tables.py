@@ -124,13 +124,13 @@ CHAIN_TABLE_OPEN = (
 )
 CHAIN_TABLE_START = (
     r"\renewcommand{\tabularxcolumn}[1]{m{#1}}",
-    r"\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X cccc@{}}",
+    r"\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X ccccc@{}}",
     r"\toprule",
 )
 CHAIN_TABLE_CLOSE = (r"\bottomrule", r"\end{tabularx}", r"\end{table}")
 CHAIN_TABLE_HEADER_ROW = (
     r"Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & "
-    r"COMET $\uparrow$ & Length ratio \\"
+    r"COMET $\uparrow$ & Length ratio & Below $\tau$ $\downarrow$ \\"
 )
 
 
@@ -171,7 +171,8 @@ def pairs_float(data: dict[str, Any], depth: int = 2) -> str:
         lines.append(
             f"{rank} & {latex_escape(chain_display(entry['strategy']))} & "
             f"{run(entry['removal'])} & {run(entry.get('tpr_at_fpr'))} & "
-            f"{run(entry.get('comet'))} & {run(entry.get('length_ratio'))} \\\\"
+            f"{run(entry.get('comet'))} & {run(entry.get('length_ratio'))} & "
+            f"{run(entry.get('below_floor_fraction'))} \\\\"
         )
     lines.extend(CHAIN_TABLE_CLOSE)
     return "\n".join(lines) + "\n"
@@ -195,7 +196,8 @@ def triples_float(data: dict[str, Any]) -> str:
             lines.append(
                 f"{rank} & {latex_escape(chain_display(entry['strategy']))} & "
                 f"{run(entry['removal'])} & {run(entry.get('tpr_at_fpr'))} & "
-                f"{run(entry.get('comet'))} & {run(entry.get('length_ratio'))} \\\\"
+                f"{run(entry.get('comet'))} & {run(entry.get('length_ratio'))} & "
+                f"{run(entry.get('below_floor_fraction'))} \\\\"
             )
     else:
         lines.append(

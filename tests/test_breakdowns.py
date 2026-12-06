@@ -52,3 +52,8 @@ def test_length_bucket_boundaries():
     assert length_bucket(349) == "250-349"
     assert length_bucket(350) == "350+"
     assert length_bucket(None) is None
+
+
+def test_summarise_reports_the_share_below_the_floor():
+    summary = summarise(rows(True, True, False, False), fpr=0.01, tau=0.95)
+    assert summary["below_floor_fraction"] == 1.0

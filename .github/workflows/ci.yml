@@ -62,13 +62,23 @@ jobs:
 
       - uses: ./.github/actions/tectonic
 
-      - name: Build paper
-        run: make -C paper pdf
+      # The layout check compiles the paper first, so this step also produces
+      # main.pdf. Tectonic compiles a wide table without an error, so the check
+      # reads the log the build just wrote.
+      - name: Build paper and check layout
+        run: make -C paper check-layout
 
-      - name: Upload PDF
+      # The arXiv bundle is a build product. Building it here proves the
+      # sources are self-contained, and the release job reuses the same target.
+      - name: Build the arXiv bundle
+        run: make -C paper arxiv
+
+      - name: Upload paper assets
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: paper
-          path: paper/main.pdf
+          path: |
+            paper/main.pdf
+            paper/efface-arxiv.tar.gz
           if-no-files-found: error
           retention-days: 30

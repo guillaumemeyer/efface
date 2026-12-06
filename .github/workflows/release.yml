@@ -25,11 +25,16 @@ jobs:
 
       - uses: ./.github/actions/tectonic
 
-      - name: Build paper
-        run: make -C paper pdf
+      - name: Build paper and check layout
+        run: make -C paper check-layout
 
-      - name: Copy the PDF to the asset name
-        run: cp paper/main.pdf efface-preprint.pdf
+      - name: Build the arXiv bundle
+        run: make -C paper arxiv
+
+      - name: Name the assets
+        run: |
+          cp paper/main.pdf efface-preprint.pdf
+          cp paper/efface-arxiv.tar.gz efface-arxiv.tar.gz
 
       - name: Create or update the release
         env:
@@ -37,10 +42,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          assets=(efface-preprint.pdf efface-arxiv.tar.gz)
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" efface-preprint.pdf --clobber
+            gh release upload "$TAG" "${assets[@]}" --clobber
           else
-            gh release create "$TAG" efface-preprint.pdf \
+            gh release create "$TAG" "${assets[@]}" \
               --title "EFFACE preprint $TAG" \
               --generate-notes
           fi

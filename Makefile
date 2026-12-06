@@ -1,4 +1,6 @@
-PY ?= .venv/bin/python
+# Local runs use the project venv. CI installs into the runner interpreter,
+# so fall back to python3 when no venv exists.
+PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 UV ?= uv
 ROW ?= g1
 MEASUREMENTS ?= results/measurements-$(ROW).jsonl

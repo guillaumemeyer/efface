@@ -9,7 +9,7 @@ SINGLES ?= results/singles-$(ROW).json
 TABLES ?= paper/tables
 
 .PHONY: install test lint smoke tables figure figures figure-transfer figure-ablation \
-	pdf release check-placeholders check-figures
+	pdf release check-placeholders check-figures check-layout arxiv
 
 install:
 	$(UV) venv --python 3.11 .venv
@@ -61,3 +61,13 @@ check-placeholders:
 # This target fails when a referenced figure is absent or still a placeholder.
 check-figures:
 	$(PY) scripts/check_figures.py
+
+# A wide table still compiles. This target compiles the paper and then fails
+# when a box spills past the text block.
+check-layout:
+	$(MAKE) -C paper check-layout
+
+# The arXiv bundle is a build product, not a tracked file. CI builds it and
+# attaches it to a release.
+arxiv:
+	$(MAKE) -C paper arxiv

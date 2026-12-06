@@ -21,6 +21,7 @@ make            # tectonic -X compile main.tex --keep-logs -> main.pdf
 make latexmk    # latexmk -pdf main.tex
 make fallback   # pdflatex + bibtex + pdflatex + pdflatex
 make arxiv      # stage in an empty directory, build, write efface-arxiv.tar.gz
+make check-layout  # compile, then fail on an overfull box wider than 20pt
 make clean      # remove build products, including main.pdf
 ```
 
@@ -30,8 +31,15 @@ packages on first use and runs BibTeX itself (`brew install tectonic`). The
 needs a plain `pdflatex`/`bibtex` install. `make arxiv` is the arXiv check: it
 copies the sources to an empty directory, builds there, and packs the result.
 
-The PDF is a build artifact and is not tracked. The release workflow attaches it
-to a GitHub release. See `../.github/workflows/release.yml`.
+The PDF and the arXiv bundle are build artifacts and are not tracked. CI builds
+both on every push and uploads them as the `paper` artifact. The release
+workflow rebuilds them and attaches `efface-preprint.pdf` and
+`efface-arxiv.tar.gz` to a GitHub release. See `../.github/workflows/ci.yml` and
+`../.github/workflows/release.yml`.
+
+`make -C .. check-layout` fails when a table or paragraph spills past the text
+block. Tectonic reports an overfull box in the log and still produces a PDF, so
+the check runs as its own CI step.
 
 ## Placeholders
 

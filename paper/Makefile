@@ -1,6 +1,7 @@
 MAIN    = main
 TECTONIC ?= tectonic
 LATEXMK ?= latexmk
+PY ?= $(if $(wildcard ../.venv/bin/python),../.venv/bin/python,python3)
 
 SOURCES = $(MAIN).tex refs.bib $(wildcard sections/*.tex) $(wildcard appendix/*.tex) \
 	$(wildcard tables/*.tex) $(wildcard figures/*.pdf)
@@ -46,4 +47,12 @@ arxiv: clean-intermediates
 	tar -czf efface-arxiv.tar.gz -C $(MAIN).arxiv main.tex refs.bib sections appendix tables figures
 	@echo "wrote paper/efface-arxiv.tar.gz"
 
-.PHONY: all pdf tectonic latexmk fallback clean clean-intermediates arxiv
+# Compile, then fail when a table or paragraph spills past the text block.
+# Tectonic compiles a wide table without an error, so the log needs a check of
+# its own. Compiling here keeps the target usable after `make arxiv`, which
+# deletes the log.
+check-layout:
+	$(TECTONIC) -X compile $(MAIN).tex --keep-logs
+	$(PY) ../scripts/check_layout.py --log $(MAIN).log
+
+.PHONY: all pdf tectonic latexmk fallback clean clean-intermediates arxiv check-layout

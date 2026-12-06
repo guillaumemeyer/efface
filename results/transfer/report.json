@@ -55,7 +55,9 @@
         "Best single": 0.891213389121339,
         "Best pair": 0.9163179916317992,
         "Best triple": 0.9163179916317992
-      }
+      },
+      "single_pair_mcnemar": 0.417692190836533,
+      "pair_chain_mcnemar": 1.0
     },
     "vllm_gumbel": {
       "scheme": "vLLM Gumbel",
@@ -128,7 +130,9 @@
           "low": -0.07531380753138076,
           "high": 0.02510460251046025
         }
-      }
+      },
+      "single_pair_mcnemar": 0.03961701489849968,
+      "pair_chain_mcnemar": 1.0
     },
     "mistral_keyrings": {
       "scheme": "Mistral Keyrings",
@@ -196,7 +200,9 @@
           "low": 0.04712041884816754,
           "high": 0.13089005235602094
         }
-      }
+      },
+      "single_pair_mcnemar": 5.631591193377972e-09,
+      "pair_chain_mcnemar": 0.5
     }
   },
   "comparisons": {}

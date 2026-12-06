@@ -15,8 +15,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from efface.config import load  # noqa: E402
-from efface.evaluate.stats import wilson_interval  # noqa: E402
+from efface.evaluate.stats import holm, wilson_interval  # noqa: E402
 from efface.evaluate.transfer import (  # noqa: E402
+    mcnemar_exact,
     normalised_removal,
     paired_delta,
     spearman,
@@ -60,6 +61,28 @@ SPEARMAN_MACRO = {
     "vllm_gumbel": "TransferVllmSpearman",
     "mistral_keyrings": "TransferMistralSpearman",
 }
+SINGLE_PAIR_MACRO = {
+    "synthid": "TransferSynthidSinglePairP",
+    "vllm_gumbel": "TransferVllmSinglePairP",
+    "mistral_keyrings": "TransferMistralSinglePairP",
+}
+PAIR_CHAIN_MACRO = {
+    "synthid": "TransferSynthidPairChainP",
+    "vllm_gumbel": "TransferVllmPairChainP",
+    "mistral_keyrings": "TransferMistralPairChainP",
+}
+SINGLE_PAIR_HOLM_MACRO = {
+    "synthid": "TransferSynthidSinglePairHolm",
+    "vllm_gumbel": "TransferVllmSinglePairHolm",
+    "mistral_keyrings": "TransferMistralSinglePairHolm",
+}
+
+
+def format_p(value: float) -> str:
+    """A p-value for prose, with a floor for very small values."""
+    if value < 0.001:
+        return "$p < 0.001$"
+    return f"$p = {value:.3f}$"
 
 
 def cell_label(slug: str) -> str:
@@ -90,6 +113,17 @@ def load_documents(path: Path) -> dict[str, list[tuple[str, bool]]]:
             (str(row["prompt_id"]), bool(row["removed"]))
         )
     return grouped
+
+
+def load_flags(path: Path) -> dict[str, dict[str, bool]]:
+    """Removal flags keyed by strategy slug and document id."""
+    flags: dict[str, dict[str, bool]] = {}
+    if not path.exists():
+        return flags
+    for row in read_jsonl(path):
+        slug = normalise_slug(str(row["strategy"]))
+        flags.setdefault(slug, {})[str(row["doc_id"])] = bool(row["removed"])
+    return flags
 
 
 def load_arm(directory: Path) -> dict[str, dict]:
@@ -129,11 +163,13 @@ def main() -> int:
     order = [cell_label(slug) for slug in cells]
 
     arms: dict[str, dict[str, dict]] = {}
+    flags: dict[str, dict[str, dict[str, bool]]] = {}
     for name in config["arms"]:
         directory = Path("results/transfer") / name
         if not (directory / "measurements.jsonl").exists():
             raise SystemExit(f"{directory}/measurements.jsonl is missing")
         arms[name] = load_arm(directory)
+        flags[name] = load_flags(directory / "documents.jsonl")
 
     if config["arms"]:
         arms.setdefault("synthid", {})
@@ -185,6 +221,23 @@ def main() -> int:
                 for slug in cells
                 if slug in table and slug in reference and table[slug]["documents"]
             }
+        single, pair, chain = cells[1], cells[2], cells[3]
+        arm_flags = flags.get(name, {})
+        for field, left, right in (
+            ("single_pair_mcnemar", single, pair),
+            ("pair_chain_mcnemar", pair, chain),
+        ):
+            if left not in arm_flags or right not in arm_flags:
+                continue
+            shared_documents = sorted(set(arm_flags[left]) & set(arm_flags[right]))
+            if not shared_documents:
+                continue
+            block[field] = mcnemar_exact(
+                [
+                    (arm_flags[left][doc], arm_flags[right][doc])
+                    for doc in shared_documents
+                ]
+            )
         report["arms"][name] = block
 
     out = Path(args.out)
@@ -205,9 +258,24 @@ def main() -> int:
                 continue
             macros[f"Transfer{prefix}{short}"] = f"{cell['removal']:.3f}"
             macros[f"Transfer{prefix}{short}S"] = f"{cell['preservation']:.3f}"
+    adjusted: dict[str, float] = {}
+    tested = {
+        name: block["single_pair_mcnemar"]
+        for name, block in report["arms"].items()
+        if "single_pair_mcnemar" in block
+    }
+    if tested:
+        names = sorted(tested)
+        for name, value in zip(names, holm([tested[name] for name in names]), strict=True):
+            adjusted[name] = value
     for name, block in report["arms"].items():
         if "spearman_vs_synthid" in block:
             macros[SPEARMAN_MACRO[name]] = f"{block['spearman_vs_synthid']:.2f}"
+        if "single_pair_mcnemar" in block:
+            macros[SINGLE_PAIR_MACRO[name]] = format_p(block["single_pair_mcnemar"])
+            macros[SINGLE_PAIR_HOLM_MACRO[name]] = format_p(adjusted[name])
+        if "pair_chain_mcnemar" in block:
+            macros[PAIR_CHAIN_MACRO[name]] = format_p(block["pair_chain_mcnemar"])
     # The macros must live outside the float: \newcommand inside an
     # environment is local to it, so the body text would not see them.
     lines = [f"\\newcommand{{\\{macro}}}{{{value}}}" for macro, value in sorted(macros.items())]

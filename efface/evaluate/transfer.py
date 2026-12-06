@@ -6,6 +6,7 @@ paired comparison uses only the prompts the two arms share.
 
 from __future__ import annotations
 
+import math
 import random
 from collections import defaultdict
 from collections.abc import Sequence
@@ -55,6 +56,24 @@ def spearman(left: Sequence[float], right: Sequence[float]) -> float:
     if denom_a == 0.0 or denom_b == 0.0:
         raise ValueError("a constant sequence has no rank correlation")
     return numerator / (denom_a * denom_b)
+
+
+def mcnemar_exact(pairs: Sequence[tuple[bool, bool]]) -> float:
+    """Two-sided exact McNemar p-value for paired removal flags.
+
+    Each pair is ``(cell, baseline)`` for the same document. Only the
+    documents where the two cells disagree carry information. The p-value is
+    the two-sided exact binomial tail on those discordant counts.
+    """
+    if not pairs:
+        raise ValueError("pairs must not be empty")
+    arm_only = sum(1 for cell, base in pairs if cell and not base)
+    base_only = sum(1 for cell, base in pairs if base and not cell)
+    discordant = arm_only + base_only
+    if discordant == 0:
+        return 1.0
+    tail = sum(math.comb(discordant, i) for i in range(min(arm_only, base_only) + 1))
+    return min(1.0, 2.0 * tail / 2**discordant)
 
 
 def paired_delta(

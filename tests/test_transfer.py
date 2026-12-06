@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from efface.evaluate.transfer import normalised_removal, paired_delta, spearman
+from efface.evaluate.transfer import (
+    mcnemar_exact,
+    normalised_removal,
+    paired_delta,
+    spearman,
+)
 
 
 def test_normalised_removal_uses_only_the_available_signal():
@@ -33,3 +38,30 @@ def test_paired_delta_uses_only_shared_prompts():
     # p1: arm 0.5 vs base 0.0 -> +0.5; p2: 1.0 vs 1.0 -> 0.0; mean +0.25
     assert delta == pytest.approx(0.25)
     assert low <= delta <= high
+
+
+def test_mcnemar_is_one_without_disagreement():
+    assert mcnemar_exact([(True, True), (False, False)]) == pytest.approx(1.0)
+
+
+def test_mcnemar_ignores_concordant_documents():
+    # Ten concordant documents do not change the exact test.
+    pairs = [(True, True)] * 5 + [(False, False)] * 5 + [(True, False)] * 1
+    assert mcnemar_exact(pairs) == pytest.approx(1.0)
+
+
+def test_mcnemar_uses_the_two_sided_exact_binomial():
+    # Three documents switch one way only: 2 * P(X <= 0) = 2 / 8.
+    pairs = [(True, False)] * 3
+    assert mcnemar_exact(pairs) == pytest.approx(0.25)
+
+
+def test_mcnemar_matches_the_balanced_case():
+    # Six switches each way give the largest p-value, 1.0.
+    pairs = [(True, False)] * 6 + [(False, True)] * 6
+    assert mcnemar_exact(pairs) == pytest.approx(1.0)
+
+
+def test_mcnemar_rejects_an_empty_pair_set():
+    with pytest.raises(ValueError, match="empty"):
+        mcnemar_exact([])

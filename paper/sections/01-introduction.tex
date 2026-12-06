@@ -13,8 +13,8 @@ This paper closes that gap for the SynthID-Text class. We treat removal as a con
 \begin{itemize}
   \item A catalogue of thirteen rows: twelve removal tactics in four families and one control, each defined operationally, linked to the paper that introduced or evaluated it, and implemented behind one interface (\S\ref{sec:catalogue}).
   \item A three-pass search over ordered chains of up to three tactics: a depth-one intensity map, a diverse beam of width $8$ with logged exclusions, and an intensity adjustment on the shortlist, under a semantic floor (\S\ref{sec:search}).
-  \item An empirical frontier between removal and preservation across \ph{number} documents, \ph{number} generators, and \ph{number} domains, reported at two operating points (\S\ref{sec:results}).
+  \item An empirical frontier between removal and preservation across 956 held-out documents, 2 generators, and 4 domains, reported at two operating points (\S\ref{sec:results}).
 \end{itemize}
 
 \paragraph{Findings.}
-\ph{One paragraph once the runs finish: best single tactic, best pair, best triple, and the marginal value of the third step.}
+Two-tactic chains remove most of the watermark on the held-out split. On G1 the best single, instruction paraphrase, removes 0.809 at $S = 0.834$. The best pair, instruction paraphrase plus synonym substitution at 0.4, removes 0.878 at $S = 0.812$. The best triple removes 0.838 at $S = 0.814$, so the third step costs 0.040 removal and gains 0.002 $S$. On G2 the best single removes 0.867 at $S = 0.888$, the best pair removes 0.917 at $S = 0.858$, and the best triple removes 0.892 at $S = 0.864$: the third step costs 0.025 removal and gains 0.006 $S$. Composition pays up to the pair and not beyond it. A second attacker reproduces the ordering on G2 but breaks the floor on G1 (\S\ref{sec:results}).

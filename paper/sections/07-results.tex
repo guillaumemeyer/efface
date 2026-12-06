@@ -58,7 +58,7 @@ Figure~\ref{fig:pareto} plots removal against preservation for every evaluated c
 
 \subsection{Second-Attacker Ablation}
 
-The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split. Table~\ref{tab:ablation} reports removal under both attackers and the change. The rank correlation across the seven rows is $\rho = \ph{value}$, and the largest absolute removal change is \ph{value}. \ph{One sentence on whether the ranking transfers and what the exception is.}
+The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split. Tables~\ref{tab:ablation-g1} and~\ref{tab:ablation-g2} report removal under both attackers and the change. The ranking transfers in direction: the control stays at the null and the best chain leads under both attackers. On G2, where every Mistral chain stays above the floor, $\rho = 0.505$ and no removal changes by more than 0.035. On G1, $\rho = 0.764$, but every Mistral chain falls below the $0.78$ floor ($S$ 0.695 to 0.723) while every Qwen chain clears it, so that arm's removal gain of up to 0.105 is bought by breaking preservation.
 
 \subsection{Second-Scheme Transfer}
 \label{sec:transfer}

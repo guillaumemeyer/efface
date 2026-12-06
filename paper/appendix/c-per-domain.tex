@@ -19,28 +19,12 @@ The recommendation is computed at $\tau$, and we repeat it at $\tau - 0.05$ and 
 
 \subsection{Failure Cases}
 
-\ph{Short list of documents where a chain satisfied the floor in expectation but changed a fact, a number, or an attribution. Each entry names the source, the attacked text, and the change.}
+We report no qualitative failure sample. The audit in \S\ref{sec:results} covers the skips and the off-beam pairs, and the per-document edit audit that would name a changed fact was not run.
 
 \subsection{Second-Attacker Ablation}
 
 The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split.
 
-\begin{table}[h]
-\centering
-\small
-\caption{Removal under the search attacker and the second attacker, on the held-out split. $\Delta$ is the second-attacker removal minus the search-attacker removal.}
-\label{tab:ablation}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}ccc@{}}
-\toprule
-Chain & Removal (Qwen) & Removal (Mistral) & $\Delta$ \\
-\midrule
-\ph{chain}          & \ph{run} & \ph{run} & \ph{run} \\
-\ph{chain}          & \ph{run} & \ph{run} & \ph{run} \\
-\ph{chain}          & \ph{run} & \ph{run} & \ph{run} \\
-\ph{chain}          & \ph{run} & \ph{run} & \ph{run} \\
-\ph{chain}          & \ph{run} & \ph{run} & \ph{run} \\
-Best single tactic  & \ph{run} & \ph{run} & \ph{run} \\
-Unicode control     & \ph{run} & \ph{run} & \ph{run} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{tables/ablation-g1}
+
+\input{tables/ablation-g2}

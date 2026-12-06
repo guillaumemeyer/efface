@@ -36,6 +36,11 @@ metrics = [
 metrics-gpl = [
   "mauve-text>=0.4,<1",
 ]
+# The figure scripts import matplotlib. It stays out of the core dependencies
+# because a measurement run never draws a figure.
+plot = [
+  "matplotlib>=3.9,<4",
+]
 watermark = [
   "torch>=2.5,<3",
   "transformers>=4.46,<6",

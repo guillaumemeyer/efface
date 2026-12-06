@@ -116,7 +116,7 @@ git clone https://github.com/guillaumemeyer/efface.git
 cd efface
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,plot]"
 ```
 
 Install the detector:

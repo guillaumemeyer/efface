@@ -11,7 +11,7 @@ TABLES ?= paper/tables
 
 install:
 	$(UV) venv --python 3.11 .venv
-	$(UV) pip install -e ".[dev]"
+	$(UV) pip install -e ".[dev,plot]"
 
 test:
 	$(PY) -m pytest

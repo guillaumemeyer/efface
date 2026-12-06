@@ -19,10 +19,11 @@
 # 629cd7915eca399885588c5bb0f079230abdc43f0dfdf75b42c9b35c9fc78f57  2026-11-26  e610256  data sources and checklist answers
 # 17501b331fba0835f165e399ad84e5e72a622438c29ffac60f0b476c1f2c2116  2026-11-28  2ee5812  local attacker deviation
 # b73eb3d58adcb1f7d2ab506cb87bc5089968530d410569f04051f14947eab0b0  2026-12-03  9ab2cf0  ablation deviations
-# 51a6f23fac90a7984acc0df302622fc91ac8b587e0e7d19c6689969f17379995  2026-12-04  8240f6d  current
+# 51a6f23fac90a7984acc0df302622fc91ac8b587e0e7d19c6689969f17379995  2026-12-04  8240f6d  current before the review deviations
+# 383253d74d80842de38567a9772eb7db0730705ef1c272d3effe39179aafef89  2026-12-06  pending   post-hoc reporting deviations
 #
 # Rebuild this file with:
 #   for c in $(git log --reverse --format=%h -- PREREGISTRATION.md); do
 #     printf "%s  %s\n" "$(git show $c:PREREGISTRATION.md | sha256sum | cut -d' ' -f1)" "$c"
 #   done
-51a6f23fac90a7984acc0df302622fc91ac8b587e0e7d19c6689969f17379995  PREREGISTRATION.md
+383253d74d80842de38567a9772eb7db0730705ef1c272d3effe39179aafef89  PREREGISTRATION.md

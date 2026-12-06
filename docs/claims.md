@@ -30,6 +30,7 @@ the tree tagged `v0.2.0` and the files below.
 | G1 Spearman 0.764, largest change 0.105; G2 Spearman 0.505, largest change 0.035 | `results/ablation-g1.json`, `results/ablation-g2.json` |
 | Every G1 Mistral chain sits below the 0.78 floor (S 0.695 to 0.723) | Same files, `mistral_S` |
 | Every row reports `failed_documents: 0` | `results/ablation-g{1,2}.jsonl` |
+| 31.5% of G1 and 9.2% of G2 held-out documents fall below τ | `below_floor_fraction` in `results/breakdown-g{1,2}.json` |
 
 ## Discussion
 
@@ -44,3 +45,10 @@ the tree tagged `v0.2.0` and the files below.
 The conclusion carries no number. Its claims are the existence of the
 protocol, the held-out frontier, and the scope limits, which Sections 3, 5,
 and 9 state.
+
+## Null calibration
+
+| Claim | Source |
+| --- | --- |
+| Split-half false-positive rate is 0.045 on G1 and 0.018 on G2 at a nominal 5% | `results/detection/null-split-half-g{1,2}.json` |
+| The Unicode control tracks one minus the detection rate | `paper/tables/intensity-g1.tex`, `paper/tables/ablation-g1.tex` |

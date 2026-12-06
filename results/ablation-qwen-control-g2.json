@@ -1,0 +1,32 @@
+{
+  "row": "g2",
+  "split": "holdout",
+  "attacker": {
+    "id": "qwen36_a3b",
+    "model": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+    "snapshot": "1355db6a052410cfd62085d94b58866fd0f2c3c5",
+    "precision": "nvfp4",
+    "temperature": 0.9,
+    "timeout": 300.0,
+    "max_tokens": 4096,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "top_p": 0.8
+    }
+  },
+  "n_documents": 480,
+  "chains": [
+    {
+      "strategy": "unicode_scrub@1",
+      "full_removal": 0.0,
+      "full_preservation": 0.9688270897294085,
+      "subset_removal": 0.004166666666666667,
+      "subset_preservation": 0.9693289266278347,
+      "removal_delta": -0.004166666666666667,
+      "preservation_delta": -0.0005018368984262,
+      "n_documents": 480
+    }
+  ]
+}

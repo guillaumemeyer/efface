@@ -279,7 +279,7 @@ Held-out numbers on 476 documents for G1 and 480 for G2. Removal is a per-docume
 
 The third step does not pay on either row: it removes 0.040 less than the pair on G1 and 0.025 less on G2. The search evaluated 138 chains on G1 and 242 on G2; the second attacker reproduces the ordering on G2 (Spearman 0.505) but pushes every G1 chain below the preservation floor (Spearman 0.764, $S$ 0.695 to 0.723).
 
-The full tables are generated from `results/`: `tab:singles` and `tab:intensity` (`paper/tables/singles-g{1,2}.tex`, `intensity-g{1,2}.tex`), `tab:pairs`, `tab:triples`, `tab:perdomain`, `tab:length`, `tab:tau`, `tab:ablation-g1/g2`, and `fig:pareto` (`paper/figures/frontier-g{1,2}.pdf`). Section~\ref{sec:results} of the paper carries every cell and its interval.
+The full tables are generated from `results/`: `tab:singles` and `tab:intensity` (`paper/tables/singles-g{1,2}.tex`, `intensity-g{1,2}.tex`), `tab:pairs`, `tab:triples`, `tab:perdomain`, `tab:length`, `tab:tau`, `tab:ablation-g1/g2`, and the frontier figures `fig:pareto-g1` and `fig:pareto-g2` (`paper/figures/frontier-g{1,2}.pdf`). Section~\ref{sec:results} of the paper carries every cell and its interval.
 
 The recommendation is the frontier point with the highest removal among chains at or above `τ`, chosen on the search split and reported on the held-out split.
 
@@ -294,7 +294,9 @@ Each row names the paper label, the command that produces it, and the measured r
 | `tab:singles`, `tab:intensity` | Single-tactic and intensity tables | `make tables ROW=g1` | seconds |
 | `tab:pairs`, `tab:triples` | Best ordered pairs and triples | `python scripts/build_tables.py --row g1` | seconds |
 | `tab:length`, `tab:tau`, `tab:perdomain` | Bucketed results | `python scripts/build_breakdowns.py --row g1` | seconds |
-| `fig:pareto` | Frontier figure | `make figure ROW=g1` | seconds |
+| `fig:pareto-g1`, `fig:pareto-g2` | Frontier figures, one per row | `make figures` | seconds |
+| `fig:transfer` | Removal and preservation across the four cells, one line per scheme | `make figure-transfer` | seconds |
+| `fig:ablation` | Second-attacker dumbbell for both rows | `make figure-ablation` | seconds |
 | `tab:ablation-g1/g2` | Second-attacker ablation | `python scripts/build_ablation.py --row g1 --table paper/tables` | seconds |
 | `tab:transfer` | Three-arm transfer | `python scripts/build_transfer_report.py` | seconds |
 | audits | False-skip and off-beam samples | `python scripts/run_audits.py --row g1` | about 1 h per row |

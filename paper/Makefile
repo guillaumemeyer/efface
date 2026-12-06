@@ -3,7 +3,7 @@ TECTONIC ?= tectonic
 LATEXMK ?= latexmk
 
 SOURCES = $(MAIN).tex refs.bib $(wildcard sections/*.tex) $(wildcard appendix/*.tex) \
-	$(wildcard tables/*.tex)
+	$(wildcard tables/*.tex) $(wildcard figures/*.pdf)
 
 # Tectonic is the default because it needs no separate BibTeX pass and is the
 # only engine installed on the development machine.

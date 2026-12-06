@@ -42,6 +42,14 @@ jobs:
       - name: Check placeholders
         run: make check-placeholders
 
+      - name: Install poppler-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      # A missing figure still compiles, because a placeholder PDF can sit at
+      # the expected path. This target fails on a missing or placeholder PDF.
+      - name: Check figures
+        run: make check-figures
+
   paper:
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -6,7 +6,8 @@ MEASUREMENTS ?= results/measurements-$(ROW).jsonl
 SINGLES ?= results/singles-$(ROW).json
 TABLES ?= paper/tables
 
-.PHONY: install test lint smoke tables figure pdf release check-placeholders
+.PHONY: install test lint smoke tables figure figures figure-transfer figure-ablation \
+	pdf release check-placeholders check-figures
 
 install:
 	$(UV) venv --python 3.11 .venv
@@ -22,7 +23,20 @@ smoke:
 	$(PY) -m efface.cli smoke
 
 figure:
-	$(PY) scripts/plot_frontier.py --row $(ROW) --measurements $(MEASUREMENTS)
+	$(PY) scripts/plot_frontier.py --row $(ROW) --measurements $(MEASUREMENTS) \
+		--out paper/figures/frontier-$(ROW).pdf
+
+# Both rows, so neither run overwrites the other.
+figures:
+	$(MAKE) figure ROW=g1
+	$(MAKE) figure ROW=g2
+
+figure-transfer:
+	$(PY) scripts/plot_transfer.py --report results/transfer/report.json \
+		--out paper/figures/transfer.pdf
+
+figure-ablation:
+	$(PY) scripts/plot_ablation.py --out paper/figures/ablation.pdf
 
 pdf:
 	$(MAKE) -C paper tectonic
@@ -40,3 +54,8 @@ check-placeholders:
 	else \
 		echo "no placeholders"; \
 	fi
+
+# A missing figure can still compile, because the placeholder PDF exists.
+# This target fails when a referenced figure is absent or still a placeholder.
+check-figures:
+	$(PY) scripts/check_figures.py

@@ -4,6 +4,32 @@
 \paragraph{Setup.}
 A generator $G$ produces a document $x = (x_1, \dots, x_n)$ under a watermark key $k$ drawn from a keyspace $\mathcal{K}$. A detector $D$ takes a document and a key and returns a score whose null distribution is known under the unwatermarked hypothesis; we use the $p$-value $p_k(x)$ reported by the same-config test, so that small values indicate the presence of the mark. The detector is valid only against the scheme configuration and key family used at generation, a limitation we return to in \S\ref{sec:limitations}.
 
+Figure~\ref{fig:pipeline} shows the full loop. A prompt is generated under three keys, each document goes through an ordered chain, the detector scores the result under the generating key, and the search keeps the chain with the highest removal that holds preservation at or above $\tau$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm,
+  stage/.style={draw, rounded corners=1pt, align=center, font=\footnotesize,
+    minimum height=10mm, text width=21mm, inner sep=2pt},
+  arrow/.style={-{Latex[length=1.6mm]}, line width=0.5pt},
+]
+\node[stage] (corpus) {prompts\\$\times$ 3 keys};
+\node[stage, right=of corpus] (gen) {generator $G$\\$x=G(p,k)$};
+\node[stage, right=of gen] (chain) {ordered chain $T$\\$t_1,\dots,t_\ell$, $\ell\le3$};
+\node[stage, right=of chain] (det) {detector $D$\\$p_k(T(x))$};
+\node[stage, right=of det] (score) {removal and $S$\\at $\alpha=0.05$};
+\node[stage, below=7mm of score, text width=36mm] (rule) {select $T$: highest removal\\subject to $S\ge\tau$};
+\draw[arrow] (corpus) -- (gen);
+\draw[arrow] (gen) -- (chain);
+\draw[arrow] (chain) -- (det);
+\draw[arrow] (det) -- (score);
+\draw[arrow] (score) -- (rule);
+\end{tikzpicture}
+\caption{One evaluation of one ordered chain. Each prompt is generated under three keys, the chain rewrites each document, and the detector scores the result under the key that wrote it. The search repeats this loop over every admissible chain of length at most three and keeps the one that maximises removal above the floor $\tau$.}
+\label{fig:pipeline}
+\end{figure}
+
 \paragraph{Attack catalogue.}
 Let $\mathcal{A} = \{t_1, \dots, t_m\}$ be a catalogue of transformations. Each $t$ maps a document to a document, $t: \mathcal{X} \to \mathcal{X}$, and carries an intensity parameter $\theta_t$ that controls how much it changes. Table~\ref{tab:catalogue} lists the catalogue. A transformation may be stochastic, in which case $t(x)$ denotes a draw from its output distribution.
 

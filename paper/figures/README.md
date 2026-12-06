@@ -1,10 +1,15 @@
 # Figures
 
-Generated figure assets live here. `frontier.pdf` is produced by
-`make figure` (or `python scripts/plot_frontier.py --row g1`) from the
-results archive. The directory is tracked so that the build in
-`paper/README.md` has a real target.
+Generated figure assets live here. A script writes every file. Do not change a
+file by hand.
 
-The tracked `frontier.pdf` is a placeholder page that says the figure is
-pending. Replace it by running `make figure` after the G1 sweep writes
-`results/measurements-g1-*.jsonl`. Do not hand-edit the PDF.
+| File | Script | Command |
+| --- | --- | --- |
+| `frontier-g1.pdf` | `scripts/plot_frontier.py` | `make figures` |
+| `frontier-g2.pdf` | `scripts/plot_frontier.py` | `make figures` |
+| `transfer.pdf` | `scripts/plot_transfer.py` | `make figure-transfer` |
+| `ablation.pdf` | `scripts/plot_ablation.py` | `make figure-ablation` |
+
+`make check-figures` fails when a `\includegraphics` target is missing or when
+a PDF still carries the placeholder sentence. We track the directory so that
+the build in `paper/README.md` has a real target.

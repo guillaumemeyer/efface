@@ -11,7 +11,7 @@ The text carries held-out numbers and no placeholders as of 2026-12-06.
 | `sections/` | One file per section, numbered in reading order |
 | `appendix/` | Prompts, hyperparameters, extra results, reproducibility checklist |
 | `tables/` | Generated table fragments, written by the scripts in `../scripts/` |
-| `figures/` | Generated figures: `frontier-g1.pdf` and `frontier-g2.pdf`, written by `make figure` |
+| `figures/` | Generated figures: `frontier-g{1,2}.pdf`, `transfer.pdf`, `ablation.pdf`, written by `make figures`, `make figure-transfer`, and `make figure-ablation` |
 | `refs.bib` | BibTeX entries for every work cited |
 
 ## Build

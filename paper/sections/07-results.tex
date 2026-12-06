@@ -11,20 +11,18 @@ We report the removal rate at $\alpha = 0.05$ under the generating key, with a $
 Two signals form the selecting composite. BERTScore-F1 measures embedding-level similarity to the source \citep{bertscore}. COMET measures adequacy and fluency, with the source document on the source side, the attacked document as the hypothesis, and the watermarked source as the reference \citep{comet}. Both are normalised to $[0,1]$, and $S$ is their unweighted mean; the harness takes no other metric into $S$. BLEURT provides a second learned judgement \citep{bleurt}, MAUVE measures distributional closeness between the attacked and unattacked sets \citep{mauve}, and the length ratio is recorded per document; all three are reported alongside $S$ and none enters $S$ or $\tau$, so adding BLEURT at the larger tier cannot move which chain is selected. We also report the achieved edit rate, because a tactic that shortens the document can inflate similarity scores while dropping content. Per-metric values are always reported so a reader can reweight them, and the fraction of documents below $\tau$ is reported for every recommended chain.
 
 \paragraph{Threshold.}
-The semantic floor is $\tau = 0.80$, fixed before the search and revised at most once after the pilot run, with any revision recorded as a dated deviation in the preregistration. Results at $\tau - 0.05$ and $\tau + 0.05$ are reported in Appendix~\ref{app:perdomain} so that the sensitivity of the recommendation to the floor is visible. The attack prompts are in Appendix~\ref{app:prompts}.
+The semantic floor is $\tau = 0.80$, fixed before the search and revised at most once after the pilot run, with any revision recorded as a dated deviation in the preregistration. The search admits a chain when its mean preservation stays within the tolerance $\epsilon = 0.02$ of the floor, that is at $S \ge \tau - \epsilon = 0.78$. Results at $\tau - 0.05$ and $\tau + 0.05$ are reported in Appendix~\ref{app:perdomain} so that the sensitivity of the recommendation to the floor is visible. The attack prompts are in Appendix~\ref{app:prompts}.
 
 \subsection{Single Tactics}
 
-Table~\ref{tab:singles} reports every tactic applied once. On the search split, the unattacked detection rate at $\alpha = 0.05$ is $0.855$ on G1 (Wilson lower bound $0.810$, 296 documents) and $0.993$ on G2 (lower bound $0.976$, 300 documents), and both rows pass the predeclared gate. The Unicode scrub is the control: it removes $0.139$ on G1 and $0.004$ on G2, within the minimum detectable difference of one minus those rates. Table~\ref{tab:intensity} reports the control beside the G1 sweep.
+Table~\ref{tab:singles} reports every tactic applied once. On the search split, the unattacked detection rate at $\alpha = 0.05$ is $0.855$ on G1 (Wilson lower bound $0.810$, 296 documents) and $0.993$ on G2 (lower bound $0.976$, 300 documents), and both rows pass the predeclared gate. The Unicode scrub is the control: it removes $0.139$ on G1 and $0.004$ on G2, within the minimum detectable difference of one minus those rates. Appendix~\ref{app:sweep} reports the control beside the G1 sweep.
 
 \input{tables/singles-g1}
 
 \subsection{Intensity sweep}
 \label{sec:intensity}
 
-Table~\ref{tab:intensity} reports each depth-1 setting at every intensity the tactic exposes, with the control row separated at the foot. The sweep shows how removal and $S$ move within a tactic, while Table~\ref{tab:singles} fixes one operating point per tactic.
-
-\input{tables/intensity-g1}
+Table~\ref{tab:singles} fixes one operating point per tactic. Table~\ref{tab:intensity} in Appendix~\ref{app:sweep} reports each depth-1 setting at every intensity the tactic exposes, with the control row separated at the foot. The sweep shows how removal and $S$ move within a tactic, and Figure~\ref{fig:pareto-g1} places the same settings on the removal--preservation plane.
 
 \subsection{Pairs and Triples}
 
@@ -47,18 +45,32 @@ The beam left 20 admissible pairs unextended on each row. The best off-beam pair
 
 \subsection{Frontier}
 
-Figure~\ref{fig:pareto} plots removal against preservation for every evaluated chain. The frontier is the set of chains not dominated on both axes. The recommendation in \S\ref{sec:discussion} is the frontier point with the highest removal among chains at or above $\tau$.
+Figures~\ref{fig:pareto-g1} and~\ref{fig:pareto-g2} plot removal against preservation for every evaluated chain on each row. The frontier is the set of chains not dominated on both axes. The recommendation in \S\ref{sec:discussion} is the frontier point with the highest removal among chains at or above $\tau$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/frontier.pdf}
-\caption{Removal against preservation for the depth-1 settings on the G1 search split. Each point is one tactic at one intensity; filled markers are at or above the semantic floor $\tau = 0.80$ and hollow markers below it. The solid vertical line marks $\tau$ and the dotted lines mark $\tau \pm 0.05$. This version shows single tactics only; pairs and triples are added once their measurements are in the results archive.}
-\label{fig:pareto}
+\includegraphics[width=\linewidth]{figures/frontier-g1.pdf}
+\caption{Removal against preservation for every evaluated G1 chain, at depths one to three. Each point is one ordered chain at its own intensities, and its marker shape and colour give the family of the last tactic. Filled markers are at or above the semantic floor $\tau = 0.80$ and hollow markers below it. The solid vertical line marks $\tau$, and the dotted lines mark $\tau \pm 0.05$.}
+\label{fig:pareto-g1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/frontier-g2.pdf}
+\caption{Removal against preservation for every evaluated G2 chain, with the axes, the marker encoding, and the floor of Figure~\ref{fig:pareto-g1}. The G2 search finds higher removal at a higher preservation score, so most of its chains sit above $\tau$.}
+\label{fig:pareto-g2}
 \end{figure}
 
 \subsection{Second-Attacker Ablation}
 
-The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split. Tables~\ref{tab:ablation-g1} and~\ref{tab:ablation-g2} report removal under both attackers and the change. The ranking transfers in direction: the control stays at the null and the best chain leads under both attackers. On G2, where every Mistral chain stays above the floor, $\rho = 0.505$ and no removal changes by more than 0.035. On G1, $\rho = 0.764$, but every Mistral chain falls below the $0.78$ floor ($S$ 0.695 to 0.723) while every Qwen chain clears it, so that arm's removal gain of up to 0.105 is bought by breaking preservation.
+The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split. Tables~\ref{tab:ablation-g1} and~\ref{tab:ablation-g2} report removal under both attackers and the change. The ranking transfers in direction: the control stays at the null and the leading chains are the same few tactics on both rows, though not in the same cell. Under Qwen the best chain is instruction paraphrase with synonym substitution at 0.878. Under Mistral it is masked-LM infilling followed by instruction paraphrase at 0.945, with the Qwen leader close behind at 0.943. On G2, where every Mistral chain stays above the floor, $\rho = 0.505$ and no removal changes by more than 0.035. On G1, $\rho = 0.764$, but every Mistral chain falls below the admissible floor $\tau - \epsilon = 0.78$ ($S$ 0.695 to 0.723). Every Qwen chain stays above that floor, though only five of the six clear $\tau$ itself: the multi-hop and cross-lingual pair scores $0.788$. That arm's removal gain of up to 0.105 is therefore bought by breaking preservation. Figure~\ref{fig:ablation} shows both rows.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/ablation.pdf}
+\caption{Removal under the search attacker (Qwen) and the second attacker (Mistral), one dumbbell per chain, on the held-out split. The line length is the change in removal, printed at the right of each row. (a) On G1, five rows move up, the control stays at zero, and only the multi-hop chain falls. (b) On G2, the rank correlation is lower and every change is at most 0.035 in size.}
+\label{fig:ablation}
+\end{figure}
 
 \subsection{Second-Scheme Transfer}
 \label{sec:transfer}
@@ -72,6 +84,15 @@ Three arms share a prompt set. It holds 60 prompts per domain from the search sp
 Removal rises with chain depth in every arm. The SynthID arm moves from \TransferSynthidControl{} at the Unicode control to \TransferSynthidSingle{} at the best single, \TransferSynthidPair{} at the best pair, and \TransferSynthidChain{} at the best triple. Preservation falls from \TransferSynthidControlS{} to \TransferSynthidChainS{} on the same cells. The vLLM arm gives \TransferVllmSingle{}, \TransferVllmPair{}, and \TransferVllmChain{}, at preservation \TransferVllmChainS{}. The Mistral arm gives \TransferMistralSingle{}, \TransferMistralPair{}, and \TransferMistralChain{}. Every control cell stays below 0.01.
 
 The single-to-pair step is significant in the Mistral arm (\TransferMistralSinglePairP{}). The vLLM arm points the same way, but the test does not survive correction across the three arms (\TransferVllmSinglePairP{}, Holm \TransferVllmSinglePairHolm{}). In the SynthID arm the step adds six net documents and is not significant (\TransferSynthidSinglePairP{}).
+
+Figure~\ref{fig:transfer} plots both quantities across the four cells. It shows the two facts the table carries: the cell order agrees in every arm, and the absolute level does not.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/transfer.pdf}
+\caption{Removal and preservation across the four cells, one line per scheme. (a) Removal rate with Wilson 95\% intervals. (b) The preservation composite $S$, with the semantic floor drawn. The cell order agrees across schemes, while the level and the size of each step do not.}
+\label{fig:transfer}
+\end{figure}
 
 The order of the cells agrees in direction. SynthID and vLLM saturate at depth 2, and their pair and triple cells tie (\TransferSynthidPairChainP{} and \TransferVllmPairChainP{}). The Mistral arm separates the single, the pair, and the triple, but the triple adds two documents over the pair (189 to 191 of 192) and that step is not significant (\TransferMistralPairChainP{}). The Spearman correlation is \TransferVllmSpearman{} for vLLM and \TransferMistralSpearman{} for Mistral. With three cells the statistic is descriptive: a rank correlation of one over three points has a smallest two-sided p of 0.333. We report the cell order as a replication in direction, not as a tested rank transfer.
 

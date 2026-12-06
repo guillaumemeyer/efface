@@ -5,7 +5,7 @@ abstract: >-
   A study of how much of a SynthID-Text-style statistical text watermark survives
   meaning-preserving rewriting, and of which single tactic or ordered chain of up
   to three tactics removes the mark most reliably at a fixed semantic floor.
-version: 0.3.0
+version: 0.4.0
 date-released: 2026-12-06
 type: software
 license: MIT

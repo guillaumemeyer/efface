@@ -8,17 +8,17 @@
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](#setup)
 
-This repository holds the paper and the code for **EFFACE**, a study of how much of a SynthID-Text-style watermark survives a given amount of meaning-preserving rewrite. The question is a constrained one: among the known removal tactics, and among ordered compositions of up to three of them, which achieves the highest removal rate without dropping below a fixed semantic-preservation floor?
+This repository holds the paper and the code for **EFFACE**. EFFACE studies how much of a SynthID-Text-style watermark survives a given amount of meaning-preserving rewrite. The question is constrained. Among the known removal tactics, and among ordered compositions of up to three of them, which one gives the highest removal rate? It must stay at or above a fixed semantic-preservation floor.
 
 ## Status
 
-> **Preprint v0.2.0.** The paper source is in [`paper/`](paper/), and every number in it comes from the files in `results/`. The study is complete on both generator rows and the second-attacker ablation. The remaining work is submission: arXiv packaging and the public announcement.
+> **Preprint v0.2.0.** The paper source is in [`paper/`](paper/). Every number in it comes from the files in `results/`. The study is complete on both generator rows and on the second-attacker ablation. What remains is submission: arXiv packaging and the public announcement.
 
 Working documents: [`PLAN.md`](PLAN.md) for the task list, [`docs/decisions.md`](docs/decisions.md) for the locked design choices, and [`PREREGISTRATION.md`](PREREGISTRATION.md) for the frozen analysis protocol.
 
 ## Abstract
 
-Text watermarking schemes of the SynthID-Text class embed a statistical signal in the sampling process, so the mark lives in the choice of tokens. Prior work measures how well such marks survive individual transformations: paraphrasing, back-translation, token substitution, regeneration. Each study picks its own operating point, and few report what the transformation costs in meaning. This paper poses the joint question. Given a semantic floor, which single transformation, or which ordered chain of at most three, removes the watermark most reliably? We formalise the problem as a constrained search over an attack catalogue, measure removal against a same-config detector at a per-document threshold and at a corpus-level true-positive rate, and measure preservation with complementary automatic metrics, reported per metric and as a fixed composite. We release the catalogue, the search procedure, and the evaluation harness.
+Text watermarking schemes of the SynthID-Text class embed a statistical signal in the sampling process, so the mark lives in the choice of tokens and not in attached metadata. Prior work measures how well such marks survive individual transformations. Each study uses its own operating point and rarely reports what the transformation costs in meaning. This paper asks the joint question. Given a fixed semantic-preservation floor, which single transformation, or which ordered chain of at most three, removes the watermark most reliably? We formalise the problem as a constrained search over an attack catalogue. We measure removal against a same-config detector under the generating key, at a per-document threshold and at a corpus-level true-positive rate. We select chains with a document-level composite of BERTScore and COMET and report the other metrics beside it. We evaluate the selection on a held-out split, cluster every interval by prompt, and audit the chains the search skips. On held-out prompts, two-tactic chains remove 0.88 to 0.92 of the marks while the preservation score stays between 0.81 and 0.86. A transfer check repeats the four selected cells under two further watermark schemes. Removal rises with chain depth in all three arms, and we report the cell order as a directional replication. We release the catalogue, the search procedure, and the evaluation harness.
 
 New to the topic? Read [PLAIN_WORDS.md](PLAIN_WORDS.md) first. It explains the title and the abstract without jargon.
 
@@ -29,7 +29,7 @@ New to the topic? Read [PLAIN_WORDS.md](PLAIN_WORDS.md) first. It explains the t
 | LaTeX source | [`paper/main.tex`](paper/main.tex) |
 | Build instructions | [`paper/README.md`](paper/README.md) |
 | Bibliography | [`paper/refs.bib`](paper/refs.bib) |
-| Compiled PDF | `paper/main.pdf`, produced by `make -C paper`; not tracked |
+| Compiled PDF | `paper/main.pdf`, produced by `make -C paper`. Not tracked. |
 
 Section map:
 
@@ -57,23 +57,23 @@ make -C paper
 
 The object of study is a **statistical, sampling-time text watermark** of the SynthID-Text class, detected from the token sequence alone. The study covers:
 
-- removal tactics that change the token stream: paraphrase, back-translation, token edits, regeneration;
-- ordered chains of up to three such tactics;
-- removal measured at a per-document threshold and at a corpus operating point;
+- removal tactics that change the token stream: paraphrase, back-translation, token edits, and regeneration.
+- ordered chains of up to three such tactics.
+- removal measured at a per-document threshold and at a corpus operating point.
 - preservation measured with BERTScore and COMET, with BLEURT, MAUVE, and length ratio reported beside them.
 
 Out of scope:
 
-- file metadata and C2PA manifests, which carry provenance outside the text;
-- image, audio, and video watermarks;
-- invisible-Unicode and other edit-based text carriers, which appear only as a control row;
+- file metadata and C2PA manifests, which carry provenance outside the text.
+- image, audio, and video watermarks.
+- invisible-Unicode and other edit-based text carriers, which appear only as a control row.
 - watermark stealing, forgery, and spoofing, which are a different threat model.
 
 ## Contributions
 
-1. **A catalogue.** Twelve removal tactics in four families, plus one control, each defined operationally, traced to the paper that introduced or evaluated it, and implemented behind one interface.
-2. **A search.** Ordered chains of up to three tactics, scored against a semantic floor fixed in advance, with pruning that keeps the evaluation budget bounded and a held-out split that keeps the headline number honest.
-3. **A frontier.** Removal and preservation measured on the same documents across generators and domains, reported at two operating points, with the marginal value of the third step made explicit.
+1. **A catalogue.** Twelve removal tactics in four families, plus one control. Each tactic is defined operationally, traced to the paper that introduced or evaluated it, and implemented behind one interface.
+2. **A search.** The search scores ordered chains of up to three tactics against a semantic floor fixed in advance. Pruning keeps the evaluation budget bounded, and a held-out split keeps the headline number honest.
+3. **A frontier.** Removal and preservation are measured on the same documents across generators and domains and reported at two operating points. The frontier makes the marginal value of the third step explicit.
 
 These are the paper's claims, and the held-out results in [`paper/sections/07-results.tex`](paper/sections/07-results.tex) support them.
 
@@ -109,7 +109,7 @@ efface/
 
 ## Setup
 
-Requirements: Python 3.11 or newer, a MarkLLM checkout for the detector, and API keys for the hosted models you configure. Preservation metrics need the `metrics` extra (`uv pip install -e ".[metrics]"`), which pulls BERTScore and `unbabel-comet`; the first run downloads `roberta-large` and a COMET checkpoint. See [`docs/metric-calibration.md`](docs/metric-calibration.md).
+Requirements: Python 3.11 or newer, a MarkLLM checkout for the detector, and API keys for the hosted models you configure. Preservation metrics need the `metrics` extra (`uv pip install -e ".[metrics]"`), which pulls BERTScore and `unbabel-comet`. The first run downloads `roberta-large` and a COMET checkpoint. See [`docs/metric-calibration.md`](docs/metric-calibration.md).
 
 ```sh
 git clone https://github.com/guillaumemeyer/efface.git
@@ -126,7 +126,7 @@ git clone https://github.com/THU-BPM/MarkLLM.git ~/MarkLLM
 export MARKLLM_DIR="$HOME/MarkLLM"
 ```
 
-Configure the models. Keys live in the environment; `.env` is ignored by git.
+Configure the models. Keys live in the environment. Git ignores `.env`.
 
 | Variable | Purpose |
 | --- | --- |
@@ -135,13 +135,13 @@ Configure the models. Keys live in the environment; `.env` is ignored by git.
 | `MISTRAL_BASE_URL` | Ablation attacker endpoint, `http://localhost:8001/v1` |
 | `MISTRAL_API_KEY` | vLLM key for the ablation attacker |
 | `MARKLLM_DIR` | Path to the MarkLLM checkout used as the detector |
-| `EFFACE_RESULTS_DIR` | Where run reports are written; defaults to `results/` |
+| `EFFACE_RESULTS_DIR` | Where run reports are written. Defaults to `results/`. |
 
 Both attackers are local open-weight models served by vLLM. See
 [`docs/models.md`](docs/models.md) for every model in the study. The container
 definitions live in `~/compose.yaml`, outside this repository.
 
-Every model identifier and version is pinned in `configs/`. A run whose config does not record the model version is rejected, so that a hosted-model change cannot silently alter a result.
+Every model identifier and version is pinned in `configs/`. A run whose config does not record the model version is rejected. A hosted-model update cannot shift a result without notice.
 
 ## Quickstart
 
@@ -177,7 +177,7 @@ python -m efface.cli score --input results/docs.jsonl \
 
 The catalogue is the unit of comparison. Each tactic has one interface, one intensity parameter, and one implementation. Semantic cost is the expected loss of fidelity at the intensity used in the main sweep. The intensity unit is recorded per tactic in [`configs/tactics.yaml`](configs/tactics.yaml): target rewrite ratio, fraction of word positions, rule set, rewrite strength, pivot count or chain, fraction of content words, character error rate, full generation, or a full scrub.
 
-The Closest relative column names a published system or study, not the system executed. Every model-backed row is a prompt to Qwen3.6-35B-A3B, except masked infilling, which uses the local `roberta-large` filler; the local rows are deterministic rules. No DIPPER or Three Bricks model is executed, and the He et al. pipelines are not reimplemented. [`docs/attack-catalogue.md`](docs/attack-catalogue.md) gives the operational difference per row.
+The Closest relative column names a published system or study, not the system executed. Every model-backed row sends its prompt to Qwen3.6-35B-A3B, except masked infilling, which uses the local `roberta-large` filler. The local rows apply deterministic rules. No DIPPER or Three Bricks model is executed, and the He et al. pipelines are not reimplemented. [`docs/attack-catalogue.md`](docs/attack-catalogue.md) gives the operational difference per row.
 
 | Tactic | Family | What it changes | Semantic cost | Closest relative | Implementation |
 | --- | --- | --- | --- | --- | --- |
@@ -195,9 +195,9 @@ The Closest relative column names a published system or study, not the system ex
 | Non-origin regeneration | Regeneration | The entire token stream, restated from its claims | High | He et al. 2024 regeneration study | `src/efface/attacks/model.py` |
 | Unicode scrub (control) | Control | Invisible and zero-width characters only | None | MarkMyWords invisible-character probe (Piet et al. 2025) | `src/efface/attacks/local.py` |
 
-The control row exists to separate two channels. A sampling-time mark is not carried by invisible characters, so the scrub should leave its detection score unchanged; if it does not, the measurement is picking up something other than the statistical signal.
+The control row exists to separate two channels. A sampling-time mark does not travel in invisible characters, so the scrub should leave its detection score unchanged. If the score moves, the measurement is picking up something other than the statistical signal.
 
-Cross-lingual generation is the pivot-chain variant: one model translates the document into French, the default and only pivot, rewrites the French translation at intensity 1.0, and translates the result back into English; its intensity unit is the pivot count.
+Cross-lingual generation is the pivot-chain variant. One model translates the document into French, the default and only pivot, rewrites the French translation at intensity 1.0, and translates the result back into English. Its intensity unit is the pivot count.
 
 Two properties of the catalogue matter for the results. First, the families differ in how much of the token stream they replace, which is why a fixed semantic floor ranks them differently from a fixed edit budget. Second, every tactic that calls a model uses a model from a family different from the generator, so the attacker cannot reintroduce the generator's own mark.
 
@@ -248,7 +248,14 @@ Data:
 | Creative writing | self-authored, CC BY 4.0 | 100 | 400 tokens |
 | MarkMyWords tasks | Piet et al. 2025, CC BY 4.0 | 100 | 400 tokens |
 
-Fixed settings: temperature 0.7, top-p 0.9, at most 400 new tokens and at least 200, batch 8; three watermark keys per prompt (3, 42, 1234), with each document scored under its generating key; a fixed seed list per stochastic tactic; documents below 150 tokens discarded and counted (8 on G1, none on G2). All of these live in `configs/` and are restated in Appendix B of the paper.
+Fixed settings:
+
+- temperature 0.7, top-p 0.9, at most 400 new tokens and at least 200, batch size 8.
+- three watermark keys per prompt (3, 42, 1234). Each document is scored under its generating key.
+- a fixed seed list per stochastic tactic.
+- documents below 150 tokens discarded and counted (8 on G1, none on G2).
+
+All of these live in `configs/` and are restated in Appendix B of the paper.
 
 ## Metrics and decision rule
 
@@ -260,24 +267,24 @@ Removal:
 
 Preservation:
 
-- **BERTScore-F1** for embedding-level similarity to the source;
-- **COMET** for adequacy and fluency against the source;
-- **BLEURT** as a second learned judgement;
-- **MAUVE** for distributional closeness between attacked and unattacked sets;
+- **BERTScore-F1** for embedding-level similarity to the source.
+- **COMET** for adequacy and fluency against the source.
+- **BLEURT** as a second learned judgement.
+- **MAUVE** for distributional closeness between attacked and unattacked sets.
 - **Length ratio**, because a tactic that shortens a document can inflate similarity scores.
 
-The selecting preservation score `S` is the unweighted mean of BERTScore-F1 and COMET, normalised to `[0, 1]`; the harness takes no other metric into `S`. BLEURT, MAUVE, and length ratio are recorded as reported columns on the same documents and stay outside `S` and `τ`, so a tier change cannot move which chain wins. Per-metric values are reported so the composite can be reweighted. The semantic floor `τ` is fixed before the search and reported with every recommendation, along with results at `τ ± 0.05` and the fraction of documents below the floor.
+The selecting preservation score `S` is the unweighted mean of BERTScore-F1 and COMET, normalised to `[0, 1]`. The harness takes no other metric into `S`. BLEURT, MAUVE, and length ratio are recorded as reported columns on the same documents and stay outside `S` and `τ`, so a tier change cannot move which chain wins. Per-metric values are reported so the composite can be reweighted. The semantic floor `τ` is fixed before the search and reported with every recommendation, along with results at `τ ± 0.05` and the fraction of documents below the floor.
 
 ## Results
 
-Held-out numbers on 476 documents for G1 and 480 for G2. Removal is a per-document rate at $\alpha = 0.05$; $S$ is the mean of BERTScore-F1 and COMET.
+Held-out numbers on 476 documents for G1 and 480 for G2. Removal is a per-document rate at $\alpha = 0.05$. $S$ is the mean of BERTScore-F1 and COMET.
 
 | Row | Unattacked detection | Best single | Best pair | Best triple | Control |
 | --- | --- | --- | --- | --- | --- |
 | G1 (OPT-1.3B) | 0.855 | 0.809 at $S$ 0.834 | 0.878 at $S$ 0.812 | 0.838 at $S$ 0.814 | 0.084 at $S$ 0.971 |
 | G2 (SmolLM2-1.7B) | 0.993 | 0.867 at $S$ 0.888 | 0.917 at $S$ 0.858 | 0.892 at $S$ 0.864 | 0.000 at $S$ 0.969 |
 
-The third step does not pay on either row: it removes 0.040 less than the pair on G1 and 0.025 less on G2. The search evaluated 138 chains on G1 and 242 on G2; the second attacker reproduces the ordering on G2 (Spearman 0.505) but pushes every G1 chain below the preservation floor (Spearman 0.764, $S$ 0.695 to 0.723).
+The third step does not pay on either row: it removes 0.040 less than the pair on G1 and 0.025 less on G2. The search evaluated 138 chains on G1 and 242 on G2. The second attacker reproduces the ordering on G2 (Spearman 0.505), but it pushes every G1 chain below the preservation floor (Spearman 0.764, $S$ 0.695 to 0.723).
 
 The full tables are generated from `results/`: `tab:singles` and `tab:intensity` (`paper/tables/singles-g{1,2}.tex`, `intensity-g{1,2}.tex`), `tab:pairs`, `tab:triples`, `tab:perdomain`, `tab:length`, `tab:tau`, `tab:ablation-g1/g2`, and the frontier figures `fig:pareto-g1` and `fig:pareto-g2` (`paper/figures/frontier-g{1,2}.pdf`). Section~\ref{sec:results} of the paper carries every cell and its interval.
 
@@ -313,42 +320,42 @@ Answers to the Machine Learning Reproducibility Checklist v2.0 (Pineau et al., 2
 
 | Item | Status |
 | --- | --- |
-| Mathematical setting and algorithm described | Yes — paper §3 |
-| Assumptions stated | Yes — paper §3, §9 |
-| Complexity analysis (time, space, sample size) | Partial — per-tactic wall clock in §6; the search budget and the evaluated-chain count in §5 bound the sample size |
-| Dataset statistics and splits | Yes — paper Table 3 |
-| Excluded data and preprocessing described | Yes — paper §6 |
-| Dataset downloadable | Yes — `data/prompts/*.jsonl`, rebuilt by `scripts/build_prompts.py`; the manifest records every digest |
-| Dependencies specified | Yes — `pyproject.toml` pins the runtime and the `metrics` extra |
-| Evaluation code | Yes — `src/efface/evaluate/`, with the tests in `tests/` |
-| Pretrained models named and versioned | Yes — `configs/generators.yaml` and `configs/attackers.yaml` pin every revision |
-| README maps each result to a command | Yes — the reproduction table above |
-| Hyperparameter ranges and selection method | Yes — paper Appendix B |
-| Number of evaluation runs | Yes — paper §6 |
-| Statistic definitions | Yes — paper §7.1 and this README |
-| Central tendency and variation | Yes — Wilson intervals for rates, mean and SD elsewhere |
-| Runtime or energy cost | Partial — 55.3 h on G1 and 48.3 h on G2; energy is not measured |
-| Computing infrastructure | Yes — one NVIDIA GB10 with 128 GB of unified memory and CUDA 13 |
+| Mathematical setting and algorithm described | Yes, paper §3 |
+| Assumptions stated | Yes, paper §3 and §9 |
+| Complexity analysis (time, space, sample size) | Partial. Per-tactic wall clock is in §6. The search budget and the evaluated-chain count in §5 bound the sample size. |
+| Dataset statistics and splits | Yes, paper Table 3 |
+| Excluded data and preprocessing described | Yes, paper §6 |
+| Dataset downloadable | Yes. `data/prompts/*.jsonl`, rebuilt by `scripts/build_prompts.py`. The manifest records every digest. |
+| Dependencies specified | Yes. `pyproject.toml` pins the runtime and the `metrics` extra. |
+| Evaluation code | Yes. `src/efface/evaluate/`, with the tests in `tests/`. |
+| Pretrained models named and versioned | Yes. `configs/generators.yaml` and `configs/attackers.yaml` pin every revision. |
+| README maps each result to a command | Yes, the reproduction table above |
+| Hyperparameter ranges and selection method | Yes, paper Appendix B |
+| Number of evaluation runs | Yes, paper §6 |
+| Statistic definitions | Yes, paper §7.1 and this README |
+| Central tendency and variation | Yes. Wilson intervals for rates, mean and SD elsewhere. |
+| Runtime or energy cost | Partial. 55.3 h on G1 and 48.3 h on G2. Energy is not measured. |
+| Computing infrastructure | Yes. One NVIDIA GB10 with 128 GB of unified memory and CUDA 13. |
 
 ## Limitations
 
 - **The detector is a same-config oracle.** It is configured with the scheme parameters and key family used at generation, which makes the study reproducible and bounds it. A vendor detector may aggregate differently, and nothing here certifies what a deployed checker reports.
 - **One scheme family.** The study measures the SynthID-Text sampling bias, not the whole design space. Anthropic's Claude mark is a version of the same scheme, so the family result speaks to it. OpenAI's [textGrain](https://cdn.openai.com/pdf/e9508624-d767-41b6-a26d-e34ca798ada6/textgrain-entropy-calibrated-watermarking-for-language-model-text.pdf) uses a different construction, an optimal-transport coupling under an entropy budget, and this study does not measure it. The tactic catalogue and the method still apply, so the ordering of tactic classes should hold, but no removal rate transfers.
 - **Semantic metrics are proxies.** They miss some factual corruptions and can be gamed by a tactic that keeps the opening intact. A specific failure mode is best read from the per-metric table rather than the composite.
-- **No human evaluation.** A human rating study was out of scope, so preservation rests on the automatic metrics; their blind spots are a limitation of the preservation claim.
-- **Composition compounds loss.** A chain at the floor on average can still fail on individual documents; the per-document distribution is reported alongside the mean.
+- **No human evaluation.** A human rating study was out of scope, so preservation rests on the automatic metrics. Their blind spots limit the preservation claim.
+- **Composition compounds loss.** A chain at the floor on average can still fail on individual documents. The per-document distribution is reported alongside the mean.
 - **Length effects.** Detector power grows with tokens, and removal rates do not transfer to short passages.
-- **Model drift.** Hosted models change without notice; a committed record of model identifiers and dates is the only mitigation.
+- **Model drift.** Hosted models change without notice. A committed record of model identifiers and dates is the only mitigation.
 - **Language coverage.** The evaluation is English-centric, while watermark strength is known to vary across languages.
-- **Ceiling on guarantees.** Impossibility results rule out a scheme-independent guarantee; EFFACE measures what a named detector reports at a named operating point.
+- **Ceiling on guarantees.** Impossibility results rule out a scheme-independent guarantee. EFFACE measures what a named detector reports at a named operating point.
 
 ## Responsible use
 
-The work measures the robustness of a deployed provenance mark. That measurement is what scheme designers and standards bodies need in order to decide how much rewriting a mark should survive. The removal targets are model-generated documents; prompts come from self-authored sets and public benchmark tasks. No third-party document is attacked. EFFACE ships no service and no hosted endpoint, and reports results at the level of tactic classes and frontiers. The author maintains [`watermarks-remover`](https://github.com/guillaumemeyer/watermarks-remover), a separate MIT tool that removes provenance marks from content its users own; EFFACE reuses its strategy parser and statistics code. That tool is a competing interest and is disclosed here. The compliance record, including the provider-terms review, is in [`docs/ethics.md`](docs/ethics.md).
+The work measures the robustness of a deployed provenance mark. Scheme designers and standards bodies need that measurement to decide how much rewriting a mark should survive. The removal targets are model-generated documents. Prompts come from self-authored sets and public benchmark tasks. No third-party document is attacked. EFFACE ships no service and no hosted endpoint, and reports results at the level of tactic classes and frontiers. The author maintains [`watermarks-remover`](https://github.com/guillaumemeyer/watermarks-remover), a separate MIT tool that removes provenance marks from content its users own. EFFACE reuses its strategy parser and statistics code. That tool is a competing interest and is disclosed here. The compliance record, including the provider-terms review, is in [`docs/ethics.md`](docs/ethics.md).
 
 ## Citation
 
-Machine-readable metadata is in [`CITATION.cff`](CITATION.cff); GitHub renders a "Cite this repository" panel from it. Until the arXiv ID lands:
+Machine-readable metadata is in [`CITATION.cff`](CITATION.cff). GitHub renders a "Cite this repository" panel from it. Until the arXiv ID lands:
 
 ```bibtex
 @misc{efface2026,
@@ -401,7 +408,7 @@ External projects the study depends on or compares against. Each is governed by 
 | --- | --- | --- |
 | MarkLLM | Reference schemes and the same-config detector | [THU-BPM/MarkLLM](https://github.com/THU-BPM/MarkLLM) |
 | MarkMyWords | Benchmark tasks and tamper-resistance comparisons | [wagner-group/MarkMyWords](https://github.com/wagner-group/MarkMyWords) |
-| DIPPER | Discourse-paraphrase method reference (not executed; the paraphrase family uses the attacker model) | [martiansideofthemoon/ai-detection-paraphrases](https://github.com/martiansideofthemoon/ai-detection-paraphrases) |
+| DIPPER | Discourse-paraphrase method reference. Not executed, because the paraphrase family uses the attacker model. | [martiansideofthemoon/ai-detection-paraphrases](https://github.com/martiansideofthemoon/ai-detection-paraphrases) |
 | Three Bricks | Token-substitution reference | [facebookresearch/three_bricks](https://github.com/facebookresearch/three_bricks) |
 | Impossibility watermark | Quality-oracle random-walk attack implementation | [hlzhang109/impossibility-watermark](https://github.com/hlzhang109/impossibility-watermark) |
 | Cross-lingual watermark project | Data and code for the pivot round-trip study | [cross-lingual-watermark.github.io](https://cross-lingual-watermark.github.io/) |
@@ -410,10 +417,10 @@ External projects the study depends on or compares against. Each is governed by 
 
 Copyright © 2026 Guillaume Meyer.
 
-Code is released under the [MIT License](LICENSE); the paper text and figures are released under [CC BY 4.0](LICENSE-paper).
+Code is released under the [MIT License](LICENSE). The paper text and figures are released under [CC BY 4.0](LICENSE-paper).
 
-MAUVE is GPLv3. It is isolated in the optional `metrics-gpl` extra and invoked as a separate process, so the core install remains MIT; see [`NOTICE`](NOTICE) and [`docs/ethics.md`](docs/ethics.md). `facebook/opt-1.3b` is used under the OPT-175B non-commercial research license; no weights or OPT-derived text are redistributed. MarkMyWords task text is third-party content and is not redistributed. Third-party material cited in the paper remains under its own license.
+MAUVE is GPLv3. It is isolated in the optional `metrics-gpl` extra and invoked as a separate process, so the core install remains MIT. See [`NOTICE`](NOTICE) and [`docs/ethics.md`](docs/ethics.md). `facebook/opt-1.3b` is used under the OPT-175B non-commercial research license. No weights or OPT-derived text are redistributed. MarkMyWords task text is third-party content and is not redistributed. Third-party material cited in the paper remains under its own license.
 
 ## Contact
 
-Guillaume Meyer, independent researcher — [guillaume.meyer@outlook.com](mailto:guillaume.meyer@outlook.com) — [ORCID 0009-0006-4683-3704](https://orcid.org/0009-0006-4683-3704). Open an issue for questions about the paper or the harness.
+Guillaume Meyer, independent researcher. Email [guillaume.meyer@outlook.com](mailto:guillaume.meyer@outlook.com) or ORCID [0009-0006-4683-3704](https://orcid.org/0009-0006-4683-3704). Open an issue for questions about the paper or the harness.

@@ -224,17 +224,16 @@ Review at T+21. Keep the actions that produced researcher replies. Drop the acti
 
 ## 11. Pre-publication checklist
 
-1. Send the disclosure notice at least 10 days before posting, or receive written no-objection.
-2. Confirm the arXiv link resolves and the PDF matches the tag.
-3. Confirm the DOI resolves.
-4. Run the reproduction commands on a clean checkout.
-5. Confirm the README has the responsible-use notice and the competing-interest line.
-6. Add alt text to every figure.
-7. Fill every bracketed result placeholder from a result file.
+1. Confirm the arXiv link resolves and the PDF matches the tag.
+2. Confirm the DOI resolves.
+3. Run the reproduction commands on a clean checkout.
+4. Confirm the README has the responsible-use notice and the competing-interest line.
+5. Add alt text to every figure.
+6. Fill every bracketed result placeholder from a result file.
 
 ## 12. Open items
 
-1. Set T-0 after the disclosure window closes.
+1. Set T-0 when the arXiv ID is assigned.
 2. Fill the bracketed results from result files.
 3. Decide whether to use the job-signal post.
 4. Record baseline follower counts and GitHub stars before launch.

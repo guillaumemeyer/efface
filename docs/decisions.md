@@ -344,7 +344,7 @@ Recorded in `docs/ethics.md` on 2026-11-17.
 | --- | --- | --- |
 | E1 | Both attackers are local open-weight checkpoints, with pinned revisions and thinking disabled | No study text leaves the machine; the fallback is a hosted API |
 | E2 | MAUVE stays in the metric set as an optional GPLv3 extra, invoked as a subprocess | `mauve-text` is out of the `metrics` extra; the MIT core does not import it |
-| E3 | Disclosure floor of ten days before posting | Follow up after five business days; grant up to 90 days if a maintainer asks |
+| E3 | Pre-publication notice period for maintainers (withdrawn 2026-12-06, see E7) | Superseded. The study reports a robustness measurement, not a vulnerability |
 | E4 | Disclose the author's separate removal tool in the paper and README | Competing interest stated; EFFACE itself ships no service |
 | E5 | Load MarkMyWords task text; do not redistribute it | The bundled text is third-party content; the manifest records the loader and checksums |
 | E6 | Release code, configs, and aggregate results only | No attacked corpus, model weights, or hosted endpoint |

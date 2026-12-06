@@ -223,38 +223,17 @@ redistributed.
 result JSON is CC BY 4.0. No OPT-derived text, no attacked corpus, and no model
 weights are released.
 
-## 7. Responsible disclosure
+## 7. No pre-publication notice
 
 The study measures a known property of a research implementation. It does not
 find a code-execution vulnerability, a key leak, or an unexpected bypass in the
-implementation under test. The notice is a courtesy, not a security embargo.
+implementation under test. No contact with maintainers or vendors is planned,
+and the paper makes no promise of one. This section records that decision; the
+earlier draft, which specified a notice window, was withdrawn on 2026-12-06
+(E7).
 
-**Recipients and channels:**
-
-| Recipient | Why | Channel |
-| --- | --- | --- |
-| MarkLLM maintainers | The implementation under test | Lijie Wen `wenlj@tsinghua.edu.cn` (corresponding author); Aiwei Liu `liuaw20@mails.tsinghua.edu.cn`; GitHub `THU-BPM/MarkLLM` issue or private security advisory |
-| Google DeepMind SynthID team | The scheme family; production detector not tested | `security@google.com`; Google Bug Hunters AI VRP at `https://bughunters.google.com/` |
-| Anthropic | Claude's deployed mark uses the same scheme family | `usersafety@anthropic.com`; watermark detection API interest form |
-
-**Timeline.** Notify at least ten days before posting, matching `PLAN.md` W5.8.
-Follow up after five business days if there is no acknowledgement. Grant up to
-90 days if a maintainer asks for more time. If a recipient confirms in writing
-that it has no objection, the preprint may post earlier. The ten-day floor is a
-minimum, not a target.
-
-**Notice content:**
-
-- the study's scope and the detector commit (`0a4fe8c`);
-- the tactic classes that remove the mark and the measured preservation cost;
-- the affected configurations;
-- no exploit code and no attacked corpus;
-- an offer to share the draft;
-- a request to confirm any factual error or objection.
-
-**Log.** Every contact is recorded in `docs/disclosure-log.md` with date,
-recipient, channel, message reference, response, and window end. No contact has
-been sent at the time of writing.
+The study still ships no exploit code, no attacked corpus, and no hosted
+endpoint, and it reports results at the level of tactic classes.
 
 ## 8. Conflicts of interest and funding
 
@@ -333,8 +312,7 @@ checklist.
 
 **Before the arXiv submission:**
 
-- [ ] Disclosure notice sent at least ten days earlier; log complete.
-- [ ] Paper §9 consistent with this file.
+- [ ] Paper §9 makes no disclosure promise, and this file agrees.
 - [ ] Metadata, licence, categories, and AI-use statement set.
 - [ ] Claims audit closed.
 
@@ -344,9 +322,10 @@ checklist.
 | --- | --- | --- | --- | --- |
 | E1 | 2026-11-28 | Move both attackers to local open-weight checkpoints, with pinned revisions and thinking disabled | No study text leaves the machine, the licence record is Apache-2.0 for both, and the cost per call is zero | Before each run |
 | E2 | 2026-11-17 | Keep MAUVE as an optional GPLv3 extra invoked as a separate process | Preserves the preregistered Tier A metric without relicensing the MIT core | At W2.7 and before release |
-| E3 | 2026-11-17 | Ten-day disclosure floor, with follow-up and extensions | Matches `PLAN.md` W5.8; the finding is a design trade-off, not a vulnerability | Before posting |
+| E3 | 2026-11-17 | Pre-publication notice period for maintainers (withdrawn 2026-12-06, see E7) | Superseded: the study sends no notice | — |
 | E4 | 2026-11-17 | Disclose the prior removal tool in the paper and README | It is a competing interest and the code is reused | Done in this change |
 | E5 | 2026-11-17 | Load MarkMyWords task text; do not redistribute it | The repository licence covers the code, and the bundled text is third-party | At W2.10 |
+| E7 | 2026-12-06 | Send no pre-publication notice, and remove the promise from the paper, the README, and the plan | The finding is a robustness measurement of a research implementation, not a vulnerability. §7 of this file records the withdrawal of E3 | Before the release tag |
 | E6 | 2026-11-17 | Release code, configs, and aggregate results only | Measurement and reproducibility without releasing an attacked corpus or a service | Before release |
 
 ## 12. Sources

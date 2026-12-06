@@ -1,1 +1,28 @@
-17501b331fba0835f165e399ad84e5e72a622438c29ffac60f0b476c1f2c2116  PREREGISTRATION.md
+# Digest history for PREREGISTRATION.md
+#
+# Two records live here. The comments below are the audit trail: one digest per
+# committed state of the file, oldest first, with the commit that produced it.
+# The last line is a real `sha256sum` record, so `sha256sum -c` checks the
+# working copy and ignores everything above it.
+#
+# FROZEN  c4b6c25326ba45c560edbd7d30bb5025f1b04c142e5b1b0d995fb8bd1b6ac688
+#         2026-11-17, commit 818ccf9, blob d33c2f1. This is the protocol the
+#         2026-11-21 review locked. Accept bar B8 says this line never changes.
+#
+# a17fea537fae39844cc7e05479a169a1b1ba9709abbba83481becedda93bfbd5  2026-11-17  fbaab79  first committed draft
+# c4b6c25326ba45c560edbd7d30bb5025f1b04c142e5b1b0d995fb8bd1b6ac688  2026-11-17  818ccf9  FROZEN, the reviewed protocol
+# f25cdacc34a82337c4f0a56d0964c9281c626d1a084f8c07293a9e4381a23fca  2026-11-21  5c42d86  accept bar written, before any attack score
+# 8d240cbf3f3774c734f6c45bf045a3375844824aeec4a80c7237df556d6a9303  2026-11-21  ed48346  R1-R6 added
+# 4506b88608c469603eef964120c04523485bd0ed0b82487ccef8100d612e2415  2026-11-21  986d497  detector null and power in prompts
+# be9966896df4629fe2e216d63787265117e6331bfc8c9fb43c8b5b30bc369c8a  2026-11-21  0e4b820  deviation log opened
+# 99630c5a3499192b8a98ac18ea2747cfa15eb1734141f1840598ce4e905e4b21  2026-11-24  49fc2d6  holdout and audit samples
+# 629cd7915eca399885588c5bb0f079230abdc43f0dfdf75b42c9b35c9fc78f57  2026-11-26  e610256  data sources and checklist answers
+# 17501b331fba0835f165e399ad84e5e72a622438c29ffac60f0b476c1f2c2116  2026-11-28  2ee5812  local attacker deviation
+# b73eb3d58adcb1f7d2ab506cb87bc5089968530d410569f04051f14947eab0b0  2026-12-03  9ab2cf0  ablation deviations
+# 51a6f23fac90a7984acc0df302622fc91ac8b587e0e7d19c6689969f17379995  2026-12-04  8240f6d  current
+#
+# Rebuild this file with:
+#   for c in $(git log --reverse --format=%h -- PREREGISTRATION.md); do
+#     printf "%s  %s\n" "$(git show $c:PREREGISTRATION.md | sha256sum | cut -d' ' -f1)" "$c"
+#   done
+51a6f23fac90a7984acc0df302622fc91ac8b587e0e7d19c6689969f17379995  PREREGISTRATION.md

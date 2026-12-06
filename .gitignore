@@ -93,3 +93,6 @@ data/sources/
 data/prompts/markmywords.jsonl
 data/prompts/all.jsonl
 results/search-summary-*-depth1.json
+
+# Local plan: kept out of the public tree
+PLAN.md

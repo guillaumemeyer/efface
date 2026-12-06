@@ -33,6 +33,11 @@ jobs:
       - name: Install project
         run: pip install -e ".[dev]"
 
+      # The figure tests read figure text, so poppler must be present before
+      # the test step, not only before the check-figures target.
+      - name: Install poppler-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
       - name: Lint
         run: ruff check .
 
@@ -41,9 +46,6 @@ jobs:
 
       - name: Check placeholders
         run: make check-placeholders
-
-      - name: Install poppler-utils
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       # A missing figure still compiles, because a placeholder PDF can sit at
       # the expected path. This target fails on a missing or placeholder PDF.

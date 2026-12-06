@@ -61,10 +61,14 @@ def test_placeholder_detection_ignores_real_figures():
 
 
 def test_every_referenced_figure_exists_in_the_paper():
+    if shutil.which("pdftotext") is None:
+        pytest.skip("pdftotext is not installed")
     assert check(PAPER) == []
 
 
 def test_script_exits_non_zero_on_a_placeholder(tmp_path):
+    if shutil.which("pdftotext") is None:
+        pytest.skip("pdftotext is not installed")
     write_tex(tmp_path, "\\includegraphics{figures/frontier.pdf}\n")
     figures = tmp_path / "figures"
     figures.mkdir()

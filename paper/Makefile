@@ -32,4 +32,13 @@ clean:
 		$(MAIN).fls $(MAIN).log $(MAIN).out $(MAIN).toc $(MAIN).synctex.gz
 	rm -rf $(MAIN).tectonic
 
-.PHONY: all pdf tectonic latexmk fallback clean
+# Stage the sources in an empty directory, build there, and pack the tarball.
+# The build is the check that the tarball is self-contained.
+arxiv: clean
+	rm -rf $(MAIN).arxiv && mkdir -p $(MAIN).arxiv
+	cp -r main.tex refs.bib sections appendix tables figures $(MAIN).arxiv/
+	cd $(MAIN).arxiv && $(TECTONIC) -X compile main.tex --keep-logs
+	tar -czf efface-arxiv.tar.gz -C $(MAIN).arxiv main.tex refs.bib sections appendix tables figures
+	@echo "wrote paper/efface-arxiv.tar.gz"
+
+.PHONY: all pdf tectonic latexmk fallback clean arxiv

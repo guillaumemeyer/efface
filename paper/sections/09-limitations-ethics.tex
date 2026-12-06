@@ -24,6 +24,9 @@ A chain that satisfies the floor on average can still fail badly on individual d
 \paragraph{Length effects.}
 Detector power grows with the number of tokens. The stored documents have a median of 397 tokens on G1 and 400 on G2, so a removal rate measured at about 400 tokens does not transfer to a paragraph. We report results by length bucket in Appendix~\ref{app:perdomain}, and we do not extrapolate beyond the buckets we measured.
 
+\paragraph{Detection is the precondition.}
+Every removal rate is read against the unattacked detector first. On the same-config oracle at $\alpha = 0.05$, the unattacked detection rate is 0.855 on G1 (Wilson 0.810--0.890) and 0.993 on G2 (0.976--0.998). A row whose unattacked rate fell below 0.80 would be reported as a detection result and its attack sweep would stop, so no removal number here comes from a weak mark. The rate is also the ceiling a removal claim is measured against: on G1 the detector starts at 0.855, not at 1.0.
+
 \paragraph{Model drift.}
 The attacker weights are pinned by revision, and a pinned checkpoint is
 reproducible exactly. The generator checkpoints and the metric models are

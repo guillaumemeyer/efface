@@ -1,6 +1,7 @@
 # Paper source
 
-LaTeX source for **EFFACE: The Removal–Preservation Frontier of SynthID-Text**. The paper is a draft: every field wrapped in red `[TODO: …]` is a placeholder for a measurement or a fact the experiments must still supply.
+LaTeX source for **EFFACE: The Removal–Preservation Frontier of SynthID-Text**.
+The text carries held-out numbers and no placeholders as of 2026-12-06.
 
 ## Layout
 
@@ -9,8 +10,9 @@ LaTeX source for **EFFACE: The Removal–Preservation Frontier of SynthID-Text**
 | `main.tex` | Preamble, title block, section includes, bibliography, appendices |
 | `sections/` | One file per section, numbered in reading order |
 | `appendix/` | Prompts, hyperparameters, extra results, reproducibility checklist |
+| `tables/` | Generated table fragments, written by the scripts in `../scripts/` |
+| `figures/` | Generated figures: `frontier-g1.pdf` and `frontier-g2.pdf`, written by `make figure` |
 | `refs.bib` | BibTeX entries for every work cited |
-| `figures/` | Generated figure assets; `frontier.pdf` is produced by `make figure` from the results archive |
 
 ## Build
 
@@ -18,20 +20,28 @@ LaTeX source for **EFFACE: The Removal–Preservation Frontier of SynthID-Text**
 make            # tectonic -X compile main.tex --keep-logs -> main.pdf
 make latexmk    # latexmk -pdf main.tex
 make fallback   # pdflatex + bibtex + pdflatex + pdflatex
+make arxiv      # stage in an empty directory, build, write efface-arxiv.tar.gz
 make clean      # remove intermediates
 ```
 
-`make` uses [Tectonic](https://tectonic-typesetting.github.io/), which downloads packages on first use and runs BibTeX itself (`brew install tectonic`). The `latexmk` target needs a full TeX Live installation, and the `fallback` target needs a plain `pdflatex`/`bibtex` install.
+`make` uses [Tectonic](https://tectonic-typesetting.github.io/), which downloads
+packages on first use and runs BibTeX itself (`brew install tectonic`). The
+`latexmk` target needs a full TeX Live installation, and the `fallback` target
+needs a plain `pdflatex`/`bibtex` install. `make arxiv` is the arXiv check: it
+copies the sources to an empty directory, builds there, and packs the result.
 
-The PDF is a build artifact and is not tracked. Cite the arXiv version once one exists.
+The PDF is a build artifact and is not tracked. The release workflow attaches it
+to a GitHub release; see `../.github/workflows/release.yml`.
 
 ## Placeholders
 
-Run `grep -rn '\\ph{' sections appendix` to list every open placeholder. Each marker names the quantity that is missing, so the list doubles as a to-do list for the experimental runs. The results tables in `sections/07-results.tex` and the generator, attacker, and data tables in `sections/06-experimental-setup.tex` are the main consumers.
+`make -C .. check-placeholders` must report "no placeholders". When a sentence
+needs a number that no result file provides, delete the sentence rather than
+invent the number.
 
 ## Conventions
 
 - Citations use `natbib` numeric style; add new entries to `refs.bib` and cite with `\citep{key}`.
 - Tables use `booktabs` rules and no vertical lines.
 - New sections go in `sections/` with a two-digit prefix and an `\input` line in `main.tex`.
-- Numbers that come from a run are always `\ph{}` until the run is in the results archive.
+- Report a number only when a file in `results/` backs it.

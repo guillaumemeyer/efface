@@ -12,7 +12,7 @@ This repository holds the paper and the code for **EFFACE**, a study of how much
 
 ## Status
 
-> **Draft, preprint in preparation.** The paper source is in [`paper/`](paper/). Every number in the paper and in this README is a `TODO` placeholder until the runs land. At this commit the paper is a protocol: it specifies the estimand, the search, and the detection gate, and it reports no removal result. The code interface shown below is the planned one. Results will be replaced with held-out numbers, and a DOI will be added to the citation block.
+> **Preprint v0.2.0.** The paper source is in [`paper/`](paper/), and every number in it comes from the files in `results/`. The study is complete on both generator rows and the second-attacker ablation. The remaining work is submission: arXiv packaging and the public announcement.
 
 Working documents: [`PLAN.md`](PLAN.md) for the task list, [`docs/decisions.md`](docs/decisions.md) for the locked design choices, and [`PREREGISTRATION.md`](PREREGISTRATION.md) for the frozen analysis protocol.
 
@@ -75,7 +75,7 @@ Out of scope:
 2. **A search.** Ordered chains of up to three tactics, scored against a semantic floor fixed in advance, with pruning that keeps the evaluation budget bounded and a held-out split that keeps the headline number honest.
 3. **A frontier.** Removal and preservation measured on the same documents across generators and domains, reported at two operating points, with the marginal value of the third step made explicit.
 
-These are the paper's claims. They become findings once the runs in [`paper/sections/07-results.tex`](paper/sections/07-results.tex) are filled in.
+These are the paper's claims, and the held-out results in [`paper/sections/07-results.tex`](paper/sections/07-results.tex) support them.
 
 ## Repository layout
 
@@ -85,13 +85,13 @@ efface/
 ├── LICENSE                    MIT, for code
 ├── LICENSE-paper              CC BY 4.0, for the paper text
 ├── CITATION.cff               machine-readable citation metadata
-├── paper/                     LaTeX source of the paper (present)
+├── paper/                     LaTeX source of the paper
 │   ├── main.tex
 │   ├── sections/
 │   ├── appendix/
 │   ├── refs.bib
 │   └── Makefile
-├── efface/                    Python package (planned)
+├── efface/                    Python package
 │   ├── watermark/             generation through the MarkLLM SynthID reimplementation
 │   ├── attacks/               one module per tactic in the catalogue
 │   ├── chains/                composition, ordering, intensity
@@ -102,15 +102,11 @@ efface/
 ├── configs/                   generators, attackers, tactics, search, metrics
 ├── data/                      prompt sets and download manifests
 ├── scripts/                   thin wrappers for the commands in this README
-├── results/                   generated reports; not tracked
+├── results/                   generated reports and the JSON the tables read
 └── tests/                     unit tests and a smoke run
 ```
 
-Directories marked *planned* do not exist yet.
-
 ## Setup
-
-> Not runnable yet. The package, `pyproject.toml`, and `configs/` land with the first code release. The commands below describe the intended workflow so that the reproduction table has a stable target.
 
 Requirements: Python 3.11 or newer, a MarkLLM checkout for the detector, and API keys for the hosted models you configure. Preservation metrics need the `metrics` extra (`uv pip install -e ".[metrics]"`), which pulls BERTScore and `unbabel-comet`; the first run downloads `roberta-large` and a COMET checkpoint. See [`docs/metric-calibration.md`](docs/metric-calibration.md).
 
@@ -148,7 +144,7 @@ Every model identifier and version is pinned in `configs/`. A run whose config d
 
 ## Quickstart
 
-The three commands below are the planned interface. They are listed here so the reproduction table has a stable target.
+The three commands below cover one prompt end to end.
 
 ```sh
 # 1. Generate watermarked documents: one per prompt per key
@@ -246,12 +242,12 @@ Data:
 
 | Domain | Source | Prompts | Target length |
 | --- | --- | --- | --- |
-| News writing | TODO | TODO | TODO |
-| Long-form question answering | TODO | TODO | TODO |
-| Creative writing | TODO | TODO | TODO |
-| MarkMyWords tasks | Piet et al. 2025 | TODO | TODO |
+| News writing | self-authored, CC BY 4.0 | 100 | 400 tokens |
+| Long-form question answering | self-authored, CC BY 4.0 | 100 | 400 tokens |
+| Creative writing | self-authored, CC BY 4.0 | 100 | 400 tokens |
+| MarkMyWords tasks | Piet et al. 2025, CC BY 4.0 | 100 | 400 tokens |
 
-Fixed settings: TODO temperature, top-p, and maximum length per generator; three watermark keys per prompt, with each document scored under its generating key; a fixed seed list per stochastic tactic; documents below a minimum length discarded and counted. All of these live in `configs/` and are restated in Appendix B of the paper.
+Fixed settings: temperature 0.7, top-p 0.9, at most 400 new tokens and at least 200, batch 8; three watermark keys per prompt (3, 42, 1234), with each document scored under its generating key; a fixed seed list per stochastic tactic; documents below 150 tokens discarded and counted (8 on G1, none on G2). All of these live in `configs/` and are restated in Appendix B of the paper.
 
 ## Metrics and decision rule
 
@@ -273,45 +269,34 @@ The selecting preservation score `S` is the unweighted mean of BERTScore-F1 and 
 
 ## Results
 
-All cells below are placeholders. They mirror the paper's tables by label and will be filled from `results/` once the sweep completes.
+Held-out numbers on 476 documents for G1 and 480 for G2. Removal is a per-document rate at $\alpha = 0.05$; $S$ is the mean of BERTScore-F1 and COMET.
 
-**Table 1 — single tactics** (`paper` label `tab:singles`):
-
-| Tactic | Removal rate ↑ | TPR@1%FPR ↓ | BERTScore ↑ | COMET ↑ | Length ratio |
+| Row | Unattacked detection | Best single | Best pair | Best triple | Control |
 | --- | --- | --- | --- | --- | --- |
-| Instruction paraphrase | TODO | TODO | TODO | TODO | TODO |
-| Discourse paraphrase | TODO | TODO | TODO | TODO | TODO |
-| Masked-LM infilling | TODO | TODO | TODO | TODO | TODO |
-| Style normalisation | TODO | TODO | TODO | TODO | TODO |
-| Document rewrite | TODO | TODO | TODO | TODO | TODO |
-| Single-pivot back-translation | TODO | TODO | TODO | TODO | TODO |
-| Multi-hop back-translation | TODO | TODO | TODO | TODO | TODO |
-| Cross-lingual generation | TODO | TODO | TODO | TODO | TODO |
-| Synonym substitution | TODO | TODO | TODO | TODO | TODO |
-| Random word edits | TODO | TODO | TODO | TODO | TODO |
-| Typo and noise injection | TODO | TODO | TODO | TODO | TODO |
-| Non-origin regeneration | TODO | TODO | TODO | TODO | TODO |
-| Unicode scrub (control) | TODO | TODO | TODO | TODO | TODO |
+| G1 (OPT-1.3B) | 0.855 | 0.809 at $S$ 0.834 | 0.878 at $S$ 0.812 | 0.838 at $S$ 0.814 | 0.084 at $S$ 0.971 |
+| G2 (SmolLM2-1.7B) | 0.993 | 0.867 at $S$ 0.888 | 0.917 at $S$ 0.858 | 0.892 at $S$ 0.864 | 0.000 at $S$ 0.969 |
 
-**Table 2 — best ordered pairs** (`tab:pairs`), **Table 3 — best ordered triples** (`tab:triples`), **Table 4 — per domain** (`tab:perdomain`), **Figure 1 — removal vs preservation frontier** (`fig:pareto`): see [`paper/sections/07-results.tex`](paper/sections/07-results.tex).
+The third step does not pay on either row: it removes 0.040 less than the pair on G1 and 0.025 less on G2. The search evaluated 138 chains on G1 and 242 on G2; the second attacker reproduces the ordering on G2 (Spearman 0.505) but pushes every G1 chain below the preservation floor (Spearman 0.764, $S$ 0.695 to 0.723).
 
-The recommendation the paper will make is the frontier point with the highest removal among chains at or above `τ`, chosen on the search split and reported on the held-out split.
+The full tables are generated from `results/`: `tab:singles` and `tab:intensity` (`paper/tables/singles-g{1,2}.tex`, `intensity-g{1,2}.tex`), `tab:pairs`, `tab:triples`, `tab:perdomain`, `tab:length`, `tab:tau`, `tab:ablation-g1/g2`, and `fig:pareto` (`paper/figures/frontier-g{1,2}.pdf`). Section~\ref{sec:results} of the paper carries every cell and its interval.
+
+The recommendation is the frontier point with the highest removal among chains at or above `τ`, chosen on the search split and reported on the held-out split.
 
 ## Reproducing the paper
 
-Each row names the paper label, the command that produces it, and the expected runtime. Some commands are planned; runtimes are placeholders until the remaining runs land.
+Each row names the paper label, the command that produces it, and the measured runtime. The table builders read `results/` and finish in seconds.
 
 | Paper label | What it produces | Command | Runtime |
 | --- | --- | --- | --- |
-| `tab:singles` | Single-tactic table | `make tables` | TODO |
-| `tab:intensity` | Depth-one intensity table | `make tables` | TODO |
-| `tab:pairs` | Best ordered pairs | `python -m efface.cli search --depth 2 --beam TODO` | TODO |
-| `tab:triples` | Best ordered triples | `python -m efface.cli search --depth 3 --beam TODO` | TODO |
-| `tab:perdomain` | Per-domain recommendation | `python -m efface.cli report --by domain` | TODO |
-| `fig:pareto` | Frontier figure | `make figure` | TODO |
-| `tab:length` | Results by length bucket | `python -m efface.cli report --by length` | TODO |
-| `tab:tau` | Sensitivity to the floor | `python -m efface.cli report --tau-grid 0.05` | TODO |
-| `tab:ablation` | Second-attacker ablation | `python -m efface.cli report --ablation` | TODO |
+| search log | Every evaluated chain | `python scripts/run_search.py --row g1` | 55.3 h on G1, 48.3 h on G2 |
+| holdout pass | Removal and $S$ per held-out document | `python scripts/measure_shortlist.py --row g1 --split holdout --attacker mistral_nemo --control` | about 8 h on G1, 4 h on G2 |
+| `tab:singles`, `tab:intensity` | Single-tactic and intensity tables | `make tables ROW=g1` | seconds |
+| `tab:pairs`, `tab:triples` | Best ordered pairs and triples | `python scripts/build_tables.py --row g1` | seconds |
+| `tab:length`, `tab:tau`, `tab:perdomain` | Bucketed results | `python scripts/build_breakdowns.py --row g1` | seconds |
+| `fig:pareto` | Frontier figure | `make figure ROW=g1` | seconds |
+| `tab:ablation-g1/g2` | Second-attacker ablation | `python scripts/build_ablation.py --row g1 --table paper/tables` | seconds |
+| `tab:transfer` | Three-arm transfer | `python scripts/build_transfer_report.py` | seconds |
+| audits | False-skip and off-beam samples | `python scripts/run_audits.py --row g1` | about 1 h per row |
 
 A smoke run that takes under two minutes and exercises one tactic on one prompt set:
 
@@ -327,20 +312,20 @@ Answers to the Machine Learning Reproducibility Checklist v2.0 (Pineau et al., 2
 | --- | --- |
 | Mathematical setting and algorithm described | Yes — paper §3 |
 | Assumptions stated | Yes — paper §3, §9 |
-| Complexity analysis (time, space, sample size) | Partial — per-tactic wall clock in §6; sample-size analysis TODO |
+| Complexity analysis (time, space, sample size) | Partial — per-tactic wall clock in §6; the search budget and the evaluated-chain count in §5 bound the sample size |
 | Dataset statistics and splits | Yes — paper Table 3 |
 | Excluded data and preprocessing described | Yes — paper §6 |
-| Dataset downloadable | TODO — manifest in `data/` |
-| Dependencies specified | TODO — `pyproject.toml` with pins, first code release |
-| Evaluation code | TODO — `efface/evaluate/` |
-| Pretrained models named and versioned | TODO — `configs/` |
-| README maps each result to a command | Partial — reproduction table above; commands planned |
+| Dataset downloadable | Yes — `data/prompts/*.jsonl`, rebuilt by `scripts/build_prompts.py`; the manifest records every digest |
+| Dependencies specified | Yes — `pyproject.toml` pins the runtime and the `metrics` extra |
+| Evaluation code | Yes — `efface/evaluate/`, with the tests in `tests/` |
+| Pretrained models named and versioned | Yes — `configs/generators.yaml` and `configs/attackers.yaml` pin every revision |
+| README maps each result to a command | Yes — the reproduction table above |
 | Hyperparameter ranges and selection method | Yes — paper Appendix B |
 | Number of evaluation runs | Yes — paper §6 |
 | Statistic definitions | Yes — paper §7.1 and this README |
 | Central tendency and variation | Yes — Wilson intervals for rates, mean and SD elsewhere |
-| Runtime or energy cost | TODO |
-| Computing infrastructure | TODO |
+| Runtime or energy cost | Partial — 55.3 h on G1 and 48.3 h on G2; energy is not measured |
+| Computing infrastructure | Yes — one NVIDIA GB10 with 128 GB of unified memory and CUDA 13 |
 
 ## Limitations
 
@@ -360,15 +345,15 @@ The work measures the robustness of a deployed provenance mark. That measurement
 
 ## Citation
 
-Machine-readable metadata is in [`CITATION.cff`](CITATION.cff); GitHub renders a "Cite this repository" panel from it. Until the preprint is announced:
+Machine-readable metadata is in [`CITATION.cff`](CITATION.cff); GitHub renders a "Cite this repository" panel from it. Until the arXiv ID lands:
 
 ```bibtex
-@article{efface2026,
+@misc{efface2026,
   title   = {{EFFACE}: The Removal--Preservation Frontier of {SynthID-Text}},
   author  = {Meyer, Guillaume},
-  journal = {arXiv preprint arXiv:TODO},
   year    = {2026},
-  note    = {Preprint in preparation}
+  version = {0.2.0},
+  note    = {Preprint, \url{https://github.com/guillaumemeyer/efface/releases/tag/v0.2.0}}
 }
 ```
 

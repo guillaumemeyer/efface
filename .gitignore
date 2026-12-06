@@ -17,6 +17,9 @@ paper/*.toc
 paper/*.vrb
 paper/*.xdv
 paper/*.pdf
+paper/*.tectonic/
+paper/main.arxiv/
+paper/efface-arxiv.tar.gz
 paper/*-blx.bib
 
 # Python

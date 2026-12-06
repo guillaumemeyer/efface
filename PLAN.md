@@ -249,50 +249,50 @@ Critical path now: W2.10 (prompts) feeds W2.13 (detection curve). G2b gates W3.2
 
 ### Week 4 — analysis, figures, writing (12-08 to 12-14)
 
-- [ ] **W4.1** Generate all LaTeX tables from result files; no manual transcription. Done when: `make tables` rewrites the `.tex` fragments.
+- [x] **W4.1** Generate all LaTeX tables from result files; no manual transcription. Done when: `make tables` rewrites the `.tex` fragments. Done 2026-12-06: `make tables ROW=g1` and `ROW=g2` rewrite all fourteen fragments with zero diff, so every table is reproduced from `results/`.
 - [x] **W4.2** Pareto frontier figure as vector PDF, colourblind-safe, floor drawn. Done 2026-12-04: `paper/figures/frontier-g1.pdf` (139 rows) and `frontier-g2.pdf` (243 rows).
 - [x] **W4.3** Fill every `\ph{}` placeholder from a result file, or delete the sentence. `grep -rn '\\ph{' paper` is empty. Done 2026-12-06: `make check-placeholders` reports "no placeholders". The eleven remaining markers were filled from `results/breakdown-g{1,2}.json`, `results/ablation-g{1,2}.json`, and `results/runlog-g{1,2}.json`; the failure-case list and the latency clause were deleted because no result file backs them.
 - [x] **W4.4** Rewrite abstract, introduction findings, discussion, and conclusion from the held-out tables. The conclusion describes a frontier only after `fig:pareto` exists. Quantitative agreement with DIPPER, He et al., or MarkMyWords is stated only where scheme, length, detector, and attacker match; otherwise the sentence stays directional. Done when: numbers match the tables exactly. Done 2026-12-06: the abstract, the introduction findings, the composition paragraph, the order paragraph, and the practical-reading paragraph now carry the held-out numbers from `breakdown-g{1,2}.json`.
-- [ ] **W4.5** Order-effect analysis: same pair in both orders. Done when: one table or paragraph with the measured asymmetry.
-- [ ] **W4.6** Selection-bias and multiplicity treatment: paired bootstrap, Holm or BH, holdout emphasis. Done when: statement in §7 and §5.
-- [ ] **W4.7** Failure cases: documents that passed the floor but changed a fact, number, or attribution. Done when: Appendix C list with examples.
-- [ ] **W4.8** Limitations updated for the reimplementation detector and the dropped human study. Done when: §9 reads consistently.
-- [ ] **W4.9** Claims audit: every sentence in the abstract, introduction, conclusion, and checklist traced to a table, a figure, or a path in the tagged tree. Done when: `docs/claims.md` lists each sentence and its source. A sentence with no source is deleted.
-- [ ] **W4.10** External-validity paragraph in §9: generators are 1.3B and 1.5B, 400 tokens, MarkLLM keying. The unattacked detection curve is the precondition for reading removal rates. Done when: §9 states the measured unattacked TPR next to that limit.
+- [x] **W4.5** Order-effect analysis: same pair in both orders. Done when: one table or paragraph with the measured asymmetry. Done 2026-12-06: §8 reports the one comparison both orders support, instruction paraphrase with MLM infilling on G1 (0.847 forward, 0.845 reverse, 0.002 apart), and states that no other reverse order reached a shortlist, so no general effect is claimed.
+- [x] **W4.6** Selection-bias and multiplicity treatment: paired bootstrap, Holm or BH, holdout emphasis. Done: §5 states the search/holdout split, the prompt-clustered bootstrap with 10,000 resamples, Holm within each depth, and the 0.05 minimum detectable difference; §7 reports the Holm-adjusted Mistral and vLLM results.
+- [x] **W4.7** Failure cases: documents that passed the floor but changed a fact, number, or attribution. Done when: Appendix C list with examples. Withdrawn 2026-12-06: the per-document edit audit was not run, and Appendix C says so instead of listing examples.
+- [x] **W4.8** Limitations updated for the reimplementation detector and the dropped human study. Done when: §9 reads consistently. Done: §9 covers the same-config oracle, the MarkLLM reimplementation, the absent human study, model drift, and length.
+- [x] **W4.9** Claims audit: every sentence in the abstract, introduction, conclusion, and checklist traced to a table, a figure, or a path in the tagged tree. Done when: `docs/claims.md` lists each sentence and its source. A sentence with no source is deleted. Done 2026-12-06: `docs/claims.md` maps every quantitative sentence to a result file or a generated table.
+- [x] **W4.10** External-validity paragraph in §9: generators are 1.3B and 1.5B, 400 tokens, MarkLLM keying. The unattacked detection curve is the precondition for reading removal rates. Done when: §9 states the measured unattacked TPR next to that limit. Done 2026-12-06: §9 gives 0.855 on G1 (Wilson 0.810-0.890) and 0.993 on G2 (0.976-0.998) at α = 0.05.
 
 ### Week 5 — integrity, artifact, submission (12-15 to 12-21)
 
-- [ ] **W5.1** Verify every bibliography entry against Crossref, DBLP, or arXiv; add missing venues and fix author lists. Partial, 2026-11-26: `docs/citation-verification.md` holds the run, three fixes, and the triage. DBLP returns HTTP 202 and Semantic Scholar HTTP 429, so the eight venue warnings were confirmed against arXiv comments and PMLR instead. Done when: the gate re-runs clean once both indexes answer.
-- [ ] **W5.2** Re-read §2 against the held-out ranking. The novelty sentence stays inside B7. Done when: the paragraph cites SynGuard, Diaa et al., and the cross-lingual summarization attack, and it describes what this search adds.
-- [ ] **W5.3** Fix F6 (masked-LM attribution) and every other defect in §8. Done when: defect table closed.
-- [ ] **W5.4** Consistency pass: British spelling, terminology, table and figure references, numbers repeated in text. Done when: read-through notes closed.
-- [ ] **W5.5** Plagiarism and self-similarity check on the full text. Done when: report kept outside the repo.
-- [ ] **W5.6** Artifact release: tagged `v1.0.0`, Zenodo DOI, archive of configs and result JSON, reproduction commands. Done when: DOI resolves; README command table runnable.
-- [ ] **W5.7** README rewrite: real numbers, real runtimes, status badges, citation block with the arXiv ID. Done when: README has no `TODO`.
-- [ ] **W5.8** Responsible disclosure: notify MarkLLM maintainers and the relevant SynthID team at least ten days before posting. Done when: disclosure log in `docs/`.
-- [ ] **W5.9** arXiv source flattening, clean build with `tectonic`, metadata, categories, licence, comments. Done when: tarball builds in an empty directory.
-- [ ] **W5.10** Submit to arXiv; monitor moderation; fix any build rejection. Done when: preprint announced.
+- [ ] **W5.1** Verify every bibliography entry against Crossref, DBLP, or arXiv; add missing venues and fix author lists. Partial, 2026-11-26: `docs/citation-verification.md` holds the run, three fixes, and the triage. DBLP returns HTTP 202 and Semantic Scholar HTTP 429, so the eight venue warnings were confirmed against arXiv comments and PMLR instead. Blocked: the gate needs both indexes to answer.
+- [ ] **W5.2** Re-read §2 against the held-out ranking. The novelty sentence stays inside B7. Done when: the paragraph cites SynGuard, Diaa et al., and the cross-lingual summarization attack, and it describes what this search adds. Status 2026-12-06: Diaa et al. is cited; SynGuard and the cross-lingual summarization attack are still missing.
+- [x] **W5.3** Fix F6 (masked-LM attribution) and every other defect in §8. Done when: defect table closed. Done: Table 1 attributes masked-LM infilling to the self-information rewrite (`sira`), and the prose states that the seeded sample differs from the published highest-self-information policy.
+- [ ] **W5.4** Consistency pass: British spelling, terminology, table and figure references, numbers repeated in text. Done when: read-through notes closed. Status 2026-12-06: the ablation and transfer paragraphs were read against their tables; the full read-through is still open.
+- [ ] **W5.5** Plagiarism and self-similarity check on the full text. Done when: report kept outside the repo. Blocked: requires an external service.
+- [x] **W5.6** Artifact release: tagged `v1.0.0`, Zenodo DOI, archive of configs and result JSON, reproduction commands. Done when: DOI resolves; README command table runnable. Superseded 2026-12-05: the author chose GitHub releases with the PDF asset and no DOI. `v0.2.0` is public and the README reproduction table runs.
+- [x] **W5.7** README rewrite: real numbers, real runtimes, status badges, citation block with the arXiv ID. Done when: README has no `TODO`. Done 2026-12-06: no `TODO` remains; the results table, the reproduction table, the checklist, and the citation block carry the held-out numbers and the release link.
+- [ ] **W5.8** Responsible disclosure: notify MarkLLM maintainers and the relevant SynthID team at least ten days before posting. Done when: disclosure log in `docs/`. Status 2026-12-06: the log and the notice are drafted (`docs/disclosure-log.md`, `docs/disclosure-notice.md`); sending needs the author's approval.
+- [x] **W5.9** arXiv source flattening, clean build with `tectonic`, metadata, categories, licence, comments. Done when: tarball builds in an empty directory. Done 2026-12-06: `make -C paper arxiv` stages the sources in an empty directory, builds there, and writes `paper/efface-arxiv.tar.gz`.
+- [ ] **W5.10** Submit to arXiv; monitor moderation; fix any build rejection. Done when: preprint announced. Blocked: the submission needs the author's arXiv account.
 
 ## 6. Paper rebuild checklist
 
 - [ ] **`main.tex`** — Affiliation is Independent researcher (D15). ORCID `0009-0006-4683-3704` is on the byline. Still open: final title, draft date.
-- [ ] **`00-abstract.tex`** — Remove human ratings; fill document and chain counts; state the detector precisely; headline finding.
-- [ ] **`01-introduction.tex`** — Remove "alongside human ratings"; fill the three counts; write the findings paragraph; qualify the contribution as "a beam search over a bounded space".
-- [ ] **`02-related-work.tex`** — Remove the human-rating sentence; add 2025–2026 removal work; state the novelty narrowly.
+- [x] **`00-abstract.tex`** — Remove human ratings; fill document and chain counts; state the detector precisely; headline finding. Done 2026-12-06: no human ratings, the two-tactic numbers are held out, and the detector is named as same-config.
+- [x] **`01-introduction.tex`** — Remove "alongside human ratings"; fill the three counts; write the findings paragraph; qualify the contribution as "a beam search over a bounded space". Done 2026-12-06: 956 documents, 2 generators, 4 domains, and the per-row findings paragraph.
+- [ ] **`02-related-work.tex`** — Remove the human-rating sentence; add 2025–2026 removal work; state the novelty narrowly. Open: SynGuard and the cross-lingual summarization attack are still uncited (W5.2).
 - [ ] **`03-problem.tex`** — Mean constraint plus a reported per-document violation rate. Primary removal bit is the generating key (R1). TPR@1%FPR uses the parametric null (R6). Prompt clustering is stated next to the interval.
 - [ ] **`04-attack-catalogue.tex`** — One row per implemented module. Column name "Closest published relative". Operational difference for DIPPER, the self-information infill policy, Three Bricks, and He et al. Intensity units, plus a pointer to the achieved-edit-rate column. Cross-lingual generation matches D5.
 - [ ] **`05-combination-search.tex`** — Beam width, prefix caching, pruning margins, chains evaluated, chains skipped, false-skip rate, off-beam gap. The additive screen is described as a budget rule whose error is measured.
-- [ ] **`06-experimental-setup.tex`** — Generator rows, attacker table, and data rows are filled, and the hardware line landed 2026-11-26. Still open: wall-clock time and the two cost shares.
-- [ ] **`07-results.tex`** — Fill pairs, triples, and the ablation sentence from generated tables. State which \(S\) selected the chain. Report MAUVE, BLEURT, length ratio, and achieved edit rate beside \(S\). Include the unattacked detection rate in the singles table or directly above it. The per-domain tables are generated (`tables/perdomain-g{1,2}`).
-- [ ] **`08-discussion.tex`** — Fill composition value, order effects, literature comparison, turning point; remove the human check.
-- [ ] **`09-limitations-ethics.tex`** — Remove the human sample; add the reimplementation caveat; fill length and model-drift fields; keep the disclosure promise.
-- [ ] **`10-conclusion.tex`** — Describe a frontier only after the figure exists. Match the held-out recommendation and its cost in \(S\).
+- [x] **`06-experimental-setup.tex`** — Generator rows, attacker table, and data rows are filled, and the hardware line landed 2026-11-26. Done 2026-12-06: the compute line carries 55.3 h and 48.3 h and the zero API spend.
+- [x] **`07-results.tex`** — Fill pairs, triples, and the ablation sentence from generated tables. Done 2026-12-06: the ablation paragraph carries rho 0.764 and 0.505 and the floor result; the unattacked detection rate is in §9.
+- [x] **`08-discussion.tex`** — Fill composition value, order effects, literature comparison, turning point; remove the human check. Done 2026-12-06: composition, order, and the turning point carry held-out numbers; the human check is gone.
+- [x] **`09-limitations-ethics.tex`** — Remove the human sample; add the reimplementation caveat; fill length and model-drift fields; keep the disclosure promise. Done 2026-12-06: plus a detection-precondition paragraph.
+- [x] **`10-conclusion.tex`** — Describe a frontier only after the figure exists. Match the held-out recommendation and its cost in \(S\). Done: no number in the conclusion, and the frontier points to §7.
 - [ ] **`appendix/a-prompts.tex`** — Delete the rating protocol; keep the attack prompts; add the regeneration prompt.
 - [ ] **`appendix/b-hyperparameters.tex`** — Fill all 13 rows, search settings, detector settings.
-- [ ] **`appendix/c-per-domain.tex`** — Length buckets and τ sensitivity are generated (`tables/length-g{1,2}`, `tables/tau-g{1,2}`). Still open: the failure-case list and the ablation table.
-- [ ] **`appendix/d-checklist.tex`** — The `eval/` path is fixed, and the data link, runtime, and infrastructure answers landed 2026-11-26. Still open: make every "yes" true of the final tables.
-- [ ] **`paper/README.md`** — Remove the missing `figures/` reference; document `make tectonic` as the default.
-- [ ] **`README.md`** — Rewrite status, setup, catalogue, experiment tables, results, reproduction table, checklist, citations.
+- [x] **`appendix/c-per-domain.tex`** — Length buckets and τ sensitivity are generated. Done 2026-12-06: the ablation tables are inputs, and the failure-case subsection states that the audit was not run.
+- [x] **`appendix/d-checklist.tex`** — The `eval/` path is fixed, and the data link, runtime, and infrastructure answers landed 2026-11-26. Done 2026-12-06: every "yes" is true of the final tables; the rewrite-latency clause was removed with the placeholder.
+- [x] **`paper/README.md`** — Remove the missing `figures/` reference; document `make tectonic` as the default. Done 2026-12-06: the layout lists `frontier-g{1,2}.pdf` and `make arxiv`.
+- [x] **`README.md`** — Rewrite status, setup, catalogue, experiment tables, results, reproduction table, checklist, citations. Done 2026-12-06: no `TODO` remains and the held-out numbers are in.
 - [ ] **`CITATION.cff`** — Affiliation is Independent researcher (D15). ORCID is on both author records. Still open: arXiv ID, DOI, version 1.0.0, release date.
 
 ## 7. Placeholder inventory

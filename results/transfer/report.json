@@ -36,7 +36,7 @@
           "n_documents": 239,
           "failed_documents": 2,
           "removed": 219,
-          "scored": 239,
+          "scored": 237,
           "wilson_low": 0.8742873829088397,
           "wilson_high": 0.9451773039135817
         },
@@ -46,7 +46,7 @@
           "n_documents": 239,
           "failed_documents": 2,
           "removed": 219,
-          "scored": 239,
+          "scored": 237,
           "wilson_low": 0.8742873829088397,
           "wilson_high": 0.9451773039135817
         }
@@ -145,7 +145,7 @@
           "removed": 0,
           "scored": 174,
           "wilson_low": 0.0,
-          "wilson_high": 0.021600468451887907
+          "wilson_high": 0.01961514606675411
         },
         "Best single": {
           "removal": 0.796875,
@@ -153,7 +153,7 @@
           "n_documents": 192,
           "failed_documents": 20,
           "removed": 153,
-          "scored": 192,
+          "scored": 172,
           "wilson_low": 0.7344044198137055,
           "wilson_high": 0.8476990872091593
         },
@@ -163,7 +163,7 @@
           "n_documents": 192,
           "failed_documents": 1,
           "removed": 189,
-          "scored": 192,
+          "scored": 191,
           "wilson_low": 0.9550757206357001,
           "wilson_high": 0.9946721066121318
         },
@@ -173,7 +173,7 @@
           "n_documents": 192,
           "failed_documents": 1,
           "removed": 191,
-          "scored": 192,
+          "scored": 191,
           "wilson_low": 0.9710925028432594,
           "wilson_high": 0.9990800088615152
         }

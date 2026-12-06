@@ -65,3 +65,22 @@ def test_mcnemar_matches_the_balanced_case():
 def test_mcnemar_rejects_an_empty_pair_set():
     with pytest.raises(ValueError, match="empty"):
         mcnemar_exact([])
+
+
+def test_transfer_cells_account_for_every_document():
+    """Every cell must name a denominator that the counters can add up to."""
+    import json
+    from pathlib import Path
+
+    report = json.loads(
+        (Path(__file__).resolve().parents[1] / "results/transfer/report.json").read_text()
+    )
+    for arm, payload in report["arms"].items():
+        for cell, data in payload["cells"].items():
+            assert data["scored"] + data["failed_documents"] == data["n_documents"], (
+                arm,
+                cell,
+                data["scored"],
+                data["failed_documents"],
+                data["n_documents"],
+            )

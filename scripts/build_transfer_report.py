@@ -132,15 +132,12 @@ def load_arm(directory: Path) -> dict[str, dict]:
     for entry in read_jsonl(directory / "measurements.jsonl"):
         slug = slug_of(entry)
         rows = documents.get(slug, [])
+        failed = int(entry.get("failed_documents", 0))
+        total = int(entry["n_documents"])
         success = sum(1 for _, removed in rows if removed)
-        total = len(rows)
-        if total == 0:
-            # A measurement without per-document rows still has an exact
-            # document mean. Rebuild the counts from the row itself.
-            scored = int(entry["n_documents"]) - int(entry.get("failed_documents", 0))
-            scored = max(0, scored)
-            success = round(float(entry["removal"]) * scored)
-            total = scored
+        if not rows:
+            success = round(float(entry["removal"]) * total)
+        scored = max(0, total - failed)
         low, high = wilson_interval(success, total) if total else (0.0, 0.0)
         cells[slug] = {
             "removal": float(entry["removal"]),
@@ -148,7 +145,7 @@ def load_arm(directory: Path) -> dict[str, dict]:
             "n_documents": int(entry["n_documents"]),
             "failed_documents": int(entry.get("failed_documents", 0)),
             "removed": success,
-            "scored": total,
+            "scored": scored,
             "wilson_low": low,
             "wilson_high": high,
             "documents": rows,
@@ -284,7 +281,7 @@ def main() -> int:
         "\\centering",
         "\\small",
         "\\caption{Transfer of the four selected cells across three schemes, on",
-        "prompts from the search split, 240 documents per cell where the length",
+        "prompts from the search split, 239 or 240 documents per cell after the length",
         "guard and the detector allow it. Removal is the fraction of documents",
         "whose mark is not detected at the arm's own operating point. The control",
         "is a Unicode scrub, so its removal is the share of unedited watermarked",

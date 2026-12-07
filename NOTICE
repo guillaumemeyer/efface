@@ -36,3 +36,5 @@ MarkMyWords task text bundled with the upstream benchmark contains third-party
 content (the task metadata records Codewars sources). The MarkMyWords
 repository license covers its code; the bundled text is not redistributed by
 this project. `data/manifest.json` records the upstream commit and checksums.
+
+Third-party material cited in the paper remains under its own license.

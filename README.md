@@ -2,7 +2,7 @@
 
 **The Removal–Preservation Frontier of SynthID-Text.**
 
-[![Status: draft](https://img.shields.io/badge/status-draft-orange)](#status)
+[![Status: preprint](https://img.shields.io/badge/status-preprint-blue)](#status)
 [![arXiv: pending](https://img.shields.io/badge/arXiv-pending-lightgrey)](#citation)
 [![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey)](LICENSE-paper)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
@@ -12,9 +12,7 @@ This repository holds the paper and the code for **EFFACE**. EFFACE studies how 
 
 ## Status
 
-> **Preprint v0.2.0.** The paper source is in [`paper/`](paper/). Every number in it comes from the files in `results/`. The study is complete on both generator rows and on the second-attacker ablation. What remains is submission: arXiv packaging and the public announcement.
-
-Working documents: [`PLAN.md`](PLAN.md) for the task list, [`docs/decisions.md`](docs/decisions.md) for the locked design choices, and [`PREREGISTRATION.md`](PREREGISTRATION.md) for the frozen analysis protocol.
+> **Preprint.** The paper source is in [`paper/`](paper/). Every number in it comes from the files in `results/`. The study is complete on both generator rows and on the second-attacker ablation. What remains is submission: arXiv packaging and the public announcement.
 
 ## Abstract
 
@@ -419,7 +417,7 @@ Copyright © 2026 Guillaume Meyer.
 
 Code is released under the [MIT License](LICENSE). The paper text and figures are released under [CC BY 4.0](LICENSE-paper).
 
-MAUVE is GPLv3. It is isolated in the optional `metrics-gpl` extra and invoked as a separate process, so the core install remains MIT. See [`NOTICE`](NOTICE) and [`docs/ethics.md`](docs/ethics.md). `facebook/opt-1.3b` is used under the OPT-175B non-commercial research license. No weights or OPT-derived text are redistributed. MarkMyWords task text is third-party content and is not redistributed. Third-party material cited in the paper remains under its own license.
+[`NOTICE`](NOTICE) is the single license inventory. It lists the adapted code, the third-party dependencies, the GPL isolation of MAUVE, the model terms, and the dataset terms. The provider-terms review is in [`docs/ethics.md`](docs/ethics.md).
 
 ## Contact
 

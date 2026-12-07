@@ -87,6 +87,8 @@ skills-lock.json
 
 # Local agent state: plans, cache, and run logs
 .hermes/
+# Local agent instructions: kept out of the public tree
+AGENTS.md
 
 # Third-party prompt text (MarkMyWords, CC-BY-4.0) is not redistributed
 data/sources/
@@ -96,3 +98,6 @@ results/search-summary-*-depth1.json
 
 # Local plan: kept out of the public tree
 PLAN.md
+
+# Local review notes: kept out of the public tree
+review.md

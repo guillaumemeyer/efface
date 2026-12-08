@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Shortlisted chains on the fixed 240-document subset and on the full search split (G1). $\Delta$ is the full split minus the subset. The search selected on the subset.}
+\label{tab:rescore-g1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}cccccc@{}}
+\toprule
+Chain & Subset & Full & $\Delta$ & Subset & Full & $\Delta$ \\
+ & removal & removal & removal & $S$ & $S$ & $S$ \\
+\midrule
+Instruction paraphrase + Synonym substitution 0.4 & 0.908 & 0.883 & -0.025 & 0.798 & 0.815 & +0.017 \\
+Instruction paraphrase + Masked-LM infilling 0.3 & 0.908 & 0.885 & -0.022 & 0.795 & 0.805 & +0.011 \\
+Multi-hop back-translation + Cross-lingual generation & 0.870 & 0.863 & -0.007 & 0.785 & 0.794 & +0.009 \\
+Masked-LM infilling 0.3 + Instruction paraphrase & 0.866 & 0.876 & +0.010 & 0.806 & 0.809 & +0.003 \\
+Style normalisation + Masked-LM infilling 0.3 + Instruction paraphrase & 0.857 & 0.877 & +0.020 & 0.798 & 0.805 & +0.007 \\
+Instruction paraphrase & 0.845 & 0.851 & +0.006 & 0.821 & 0.834 & +0.013 \\
+\bottomrule
+\end{tabular}
+\end{table}

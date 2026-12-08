@@ -25,6 +25,21 @@ The recommendation is computed at $\tau$, and we repeat it at $\tau - 0.05$ and 
 
 \input{tables/tau-g2}
 
+\subsection{Shortlist Re-score}
+\label{app:rescore}
+
+The depth-1 and depth-2 decisions use the fixed 240-document subset of the search split. Table~\ref{tab:rescore-g1} and Table~\ref{tab:rescore-g2} repeat every shortlisted chain on the full split: 716 documents for G1 and 720 for G2, from 240 prompts each. The full split gives the tighter interval, so the re-score is the better estimate of removal.
+
+On G1 the subset overstates removal for the two leading chains, by $0.022$ and $0.025$, and understates it for the other four, by up to $0.020$. The top two swap: instruction paraphrase with masked-LM infilling reaches $0.885$, and the selected pair reaches $0.883$. The gap is $0.002$, well below the minimum detectable difference, so the re-score does not separate them. The selected pair keeps the higher preservation score, $0.815$ against $0.805$. The triple moves from fifth to third. It sits $0.006$ below the pair, which matches the held-out result: the third step adds nothing.
+
+On G2 every chain loses between $0.001$ and $0.022$ removal. The selected pair stays first at $0.940$ with $S = 0.852$, and the single stays last. The middle four swap places, with gaps below $0.015$.
+
+No chain crosses the floor in either direction. The largest move is $0.025$.
+
+\input{tables/rescore-g1}
+
+\input{tables/rescore-g2}
+
 \subsection{Failure Cases}
 
 We report no qualitative failure sample. The audit in \S\ref{sec:results} covers the skips and the off-beam pairs, and the per-document edit audit that would name a changed fact was not run.

@@ -8,7 +8,7 @@ MEASUREMENTS ?= results/measurements-$(ROW).jsonl
 SINGLES ?= results/singles-$(ROW).json
 TABLES ?= paper/tables
 
-.PHONY: install test lint smoke tables figure figures figure-transfer figure-ablation \
+.PHONY: install test lint smoke tables rescore figure figures figure-transfer figure-ablation \
 	pdf release check-placeholders check-figures check-layout arxiv
 
 install:
@@ -49,6 +49,10 @@ release:
 tables:
 	$(PY) scripts/build_tables.py --row $(ROW) --measurements $(MEASUREMENTS) \
 		--singles $(SINGLES) --out $(TABLES)
+
+# Shortlist re-score on the full search split (App. C).
+rescore:
+	$(PY) scripts/build_rescore.py --row $(ROW) --out $(TABLES)
 
 check-placeholders:
 	@if grep -rn '\\ph{' paper/sections paper/appendix paper/main.tex; then \

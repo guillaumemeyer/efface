@@ -2,7 +2,7 @@
 
 This file is the one explanation of Efface. Part 1 needs no research background. It covers the title and the abstract. Part 2 follows `paper/main.pdf` chapter by chapter. The lexicon at the end lists field words in alphabetical order.
 
-A **Read more...** line in Part 2 points at an outside source. Open the PDF when you need a table, a figure, or a proof step.
+Links in Part 2 point at outside sources. Open the PDF when you need a table, a figure, or a proof step.
 
 ## Part 1. Plain language
 
@@ -77,7 +77,7 @@ On held-out prompts, two-step chains strip 0.88 to 0.92 of the marks. The mean m
 
 A later check repeats four chosen cells on two more watermark schemes. In those three arms, removal does not fall as the chain gets longer. The step from one tactic to two is clear in one arm and weak in a second. The rank over three cells is a direction, not a formal order test.
 
-**Read more...** [SynthID-Text, Nature 2024](https://doi.org/10.1038/s41586-024-08025-4)
+[SynthID-Text, Nature 2024](https://doi.org/10.1038/s41586-024-08025-4)
 
 ## 1. Introduction
 
@@ -109,9 +109,9 @@ The highest G2 pair on the held-out split is document rewrite plus discourse par
 
 A second attacker copies the G2 order. On G1 it breaks the meaning floor.
 
-**Read more...** [Kirchenbauer and others, green-list watermark, 2023](https://arxiv.org/abs/2301.10226)
+[Kirchenbauer and others, green-list watermark, 2023](https://arxiv.org/abs/2301.10226)
 
-**Read more...** [Anthropic on Claude's text watermark](https://www.anthropic.com/news/claude-text-watermark)
+[Anthropic on Claude's text watermark](https://www.anthropic.com/news/claude-text-watermark)
 
 ## 2. Related work
 
@@ -125,11 +125,11 @@ SynthID-Text generalises that idea with **tournament sampling**. Several candida
 
 This study targets the SynthID-Text class because it is deployed, because Google publishes a sampler, and because the test is specified. The code that runs is MarkLLM's research copy, not Google's production detector.
 
-**Read more...** [Kuditipudi and others, distortion-free watermarks](https://arxiv.org/abs/2307.15593)
+[Kuditipudi and others, distortion-free watermarks](https://arxiv.org/abs/2307.15593)
 
-**Read more...** [Christ, Gunn, and Zamir, undetectable watermarks](https://arxiv.org/abs/2306.09194)
+[Christ, Gunn, and Zamir, undetectable watermarks](https://arxiv.org/abs/2306.09194)
 
-**Read more...** [MarkLLM toolkit](https://arxiv.org/abs/2405.10051)
+[MarkLLM toolkit](https://arxiv.org/abs/2405.10051)
 
 ### What people already tried
 
@@ -143,15 +143,15 @@ Other work steals a scheme and then forges or strips marks. A blog study reports
 
 **Back-translation** translates into another language and back. The ideas often survive. The tokens are the translator's tokens. Watermark strength is not the same in every language.
 
-**Read more...** [Reliability of watermarks, ICLR 2024](https://arxiv.org/abs/2306.04634)
+[Reliability of watermarks, ICLR 2024](https://arxiv.org/abs/2306.04634)
 
-**Read more...** [DIPPER](https://arxiv.org/abs/2303.13408)
+[DIPPER](https://arxiv.org/abs/2303.13408)
 
-**Read more...** [Can watermarks survive translation?](https://arxiv.org/abs/2402.14007)
+[Can watermarks survive translation?](https://arxiv.org/abs/2402.14007)
 
-**Read more...** [Watermarks in the Sand](https://arxiv.org/abs/2311.04378)
+[Watermarks in the Sand](https://arxiv.org/abs/2311.04378)
 
-**Read more...** [Probing SynthID-Text, ETH SRI blog](https://www.sri.inf.ethz.ch/blog/probingsynthid)
+[Probing SynthID-Text, ETH SRI blog](https://www.sri.inf.ethz.ch/blog/probingsynthid)
 
 ### What this search does not run
 
@@ -162,7 +162,7 @@ Four families sit outside the study.
 - **Cross-lingual summarization** shortens the text as it translates. A withdrawn preprint lacked length controls and meaning scores. The paper uses it only as a warning.
 - **Copy-paste mixing** builds one document from spans of many documents. The unit of analysis stops being one prompt.
 
-**Read more...** [Adaptive attacks against watermarks](https://arxiv.org/abs/2410.02440)
+[Adaptive attacks against watermarks](https://arxiv.org/abs/2410.02440)
 
 ### How meaning is scored
 
@@ -198,9 +198,9 @@ The floor is τ = 0.80. A chain is allowed when mean S is at least τ − ε. Th
 
 Pick the chain of length at most 3 with the highest expected removal, among chains whose mean S clears the gate. The floor blocks the useless answer, which is "destroy the text."
 
-**Read more...** [BERTScore](https://arxiv.org/abs/1904.09675)
+[BERTScore](https://arxiv.org/abs/1904.09675)
 
-**Read more...** [COMET](https://arxiv.org/abs/2009.09025)
+[COMET](https://arxiv.org/abs/2009.09025)
 
 ## 4. Attack catalogue
 
@@ -250,11 +250,11 @@ These rows replace the token stream.
 
 Adaptive paraphrasers, cross-lingual summarization, and copy-paste mixing stay out. Section 2 gives the reason. Section 9 says what that omission limits.
 
-**Read more...** [MarkMyWords](https://arxiv.org/abs/2312.00273)
+[MarkMyWords](https://arxiv.org/abs/2312.00273)
 
-**Read more...** [Self-information rewrite attacks](https://arxiv.org/abs/2505.05190)
+[Self-information rewrite attacks](https://arxiv.org/abs/2505.05190)
 
-**Read more...** [Three Bricks](https://arxiv.org/abs/2308.00113)
+[Three Bricks](https://arxiv.org/abs/2308.00113)
 
 ## 5. Searching over chains
 
@@ -367,9 +367,9 @@ This is a **same-config oracle**. It detects the scheme it was given, under the 
 
 Compute was 55.3 hours on G1 and 48.3 hours on G2.
 
-**Read more...** [Hugging Face, SynthID Text](https://huggingface.co/blog/synthid-text)
+[Hugging Face, SynthID Text](https://huggingface.co/blog/synthid-text)
 
-**Read more...** [Google's SynthID text code](https://github.com/google-deepmind/synthid-text)
+[Google's SynthID text code](https://github.com/google-deepmind/synthid-text)
 
 ## 7. Results
 
@@ -496,7 +496,7 @@ The evaluation is English, with pivots chosen for translation quality. A chain t
 
 The removal targets are model-generated documents. Prompts are self-authored or public benchmark tasks. No third-party document is attacked. The paper reports which tactic class is cheapest to defend against, and where the frontier turns. The author also maintains a separate tool, `watermarks-remover`, that strips provenance marks from content its users own. This study reuses that tool's strategy parser and statistics code. The tool is a competing interest. It is not part of this artifact.
 
-**Read more...** [textGrain technical report](https://cdn.openai.com/pdf/e9508624-d767-41b6-a26d-e34ca798ada6/textgrain-entropy-calibrated-watermarking-for-language-model-text.pdf)
+[textGrain technical report](https://cdn.openai.com/pdf/e9508624-d767-41b6-a26d-e34ca798ada6/textgrain-entropy-calibrated-watermarking-for-language-model-text.pdf)
 
 ## 10. Conclusion
 
@@ -546,7 +546,7 @@ The attacker request uses temperature 0.9 and top-p 0.8. Generation uses tempera
 
 The paper answers the Machine Learning Reproducibility Checklist, version 2.0, for this commit. The mathematical setting, the assumptions, the splits, and the statistic definitions are marked yes. Complexity, evaluation-code completeness, and energy cost are partial. Energy was not measured. Generation is about 6.0 seconds per document on G1 and 12.4 seconds on G2, at a batch of eight. A detector pass takes 0.02 to 0.04 seconds. Prompts live in `data/prompts/`. The code lives in `src/efface/`. Model revisions are in each run manifest.
 
-**Read more...** Pineau and others, the NeurIPS 2019 reproducibility report, JMLR 2021.
+Pineau and others, the NeurIPS 2019 reproducibility report, JMLR 2021.
 
 ## A ten-minute path through the PDF
 

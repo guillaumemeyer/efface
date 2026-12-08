@@ -51,7 +51,7 @@ This is the detector's own question, asked with the key the mark was written wit
 The \emph{corpus operating point} is the true-positive rate at a $1\%$ false-positive rate. Positives are watermarked documents, attacked or not. Negatives are unwatermarked documents. The threshold comes from the unwatermarked null of the scheme's test, standardised as in \S\ref{sec:setup}. It does not come from the empirical quantile of a small negative set. We report both summaries, because a per-document threshold and a corpus-level rate answer different questions. The first asks whether this document still carries a mark. The second asks what a detector tuned for a fixed error budget would conclude.
 
 \paragraph{Preservation.}
-Let $S(x, T(x))$ be a semantic-preservation score in $[0,1]$, aggregated from the metrics in \S\ref{sec:metrics}. The floor $\tau$ is fixed before the search and reported with every result. A chain that falls below $\tau - \epsilon$ is inadmissible, whatever its removal rate.
+Let $S(x, T(x))$ be a semantic-preservation score in $[0,1]$, aggregated from the metrics in \S\ref{sec:metrics}. The floor $\tau$ bounds the mean score, not each document. It is fixed before the search and reported with every result. A chain that falls below $\tau - \epsilon$ is inadmissible, whatever its removal rate.
 
 \paragraph{Objective.}
 The problem we study is

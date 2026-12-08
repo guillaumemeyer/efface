@@ -1,17 +1,18 @@
 \begin{table}[t]
 \centering
-\small
-\caption{Best ordered pairs on the held-out split (G1), ranked by removal rate. Residual TPR is read from the parametric null at a $1\%$ false-positive rate.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Best ordered pairs on the held-out split (G1), ranked by removal rate. 476 documents, 160 prompts. $\pm$ is the half-width of the prompt-clustered $95\%$ bootstrap. Residual TPR is read from the parametric null at a $1\%$ false-positive rate.}
 \label{tab:pairs-g1}
 \renewcommand{\tabularxcolumn}[1]{m{#1}}
 \begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X ccccc@{}}
 \toprule
-Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio & Below $\tau$ $\downarrow$ \\
+Rank & Chain & Removal $\pm$95\% CI $\uparrow$ & $S$ $\pm$95\% CI $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & Length ratio & Below $\tau$ $\downarrow$ \\
 \midrule
-1 & Instruction paraphrase + Synonym substitution 0.4 & 0.878 & 0.061 & 0.739 & 1.209 & 0.315 \\
-2 & Instruction paraphrase + Masked-LM infilling 0.3 & 0.847 & 0.095 & 0.748 & 1.188 & 0.332 \\
-3 & Masked-LM infilling 0.3 + Instruction paraphrase & 0.845 & 0.082 & 0.753 & 1.384 & 0.326 \\
-4 & Multi-hop back-translation + Cross-lingual generation & 0.809 & 0.082 & 0.700 & 1.006 & 0.338 \\
+1 & Instruction paraphrase + Synonym substitution 0.4 & 0.878 $\pm$0.030 & 0.812 $\pm$0.010 & 0.061 & 1.209 & 0.315 \\
+2 & Instruction paraphrase + Masked-LM infilling 0.3 & 0.847 $\pm$0.032 & 0.808 $\pm$0.010 & 0.095 & 1.188 & 0.332 \\
+3 & Masked-LM infilling 0.3 + Instruction paraphrase & 0.845 $\pm$0.032 & 0.811 $\pm$0.010 & 0.082 & 1.384 & 0.326 \\
+4 & Multi-hop back-translation + Cross-lingual generation & 0.809 $\pm$0.038 & 0.788 $\pm$0.013 & 0.082 & 1.006 & 0.338 \\
 \bottomrule
 \end{tabularx}
 \end{table}

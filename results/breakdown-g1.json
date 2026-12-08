@@ -5,6 +5,7 @@
   "epsilon": 0.02,
   "fpr": 0.01,
   "n_documents": 476,
+  "n_prompts": 160,
   "recommended": {
     "strategy": "instruction_paraphrase@1+synonym_substitution@0.4",
     "removal": 0.8781512605042017,

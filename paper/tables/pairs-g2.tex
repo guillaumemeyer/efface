@@ -1,17 +1,18 @@
 \begin{table}[t]
 \centering
-\small
-\caption{Best ordered pairs on the held-out split (G2), ranked by removal rate. Residual TPR is read from the parametric null at a $1\%$ false-positive rate.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Best ordered pairs on the held-out split (G2), ranked by removal rate. 480 documents, 160 prompts. $\pm$ is the half-width of the prompt-clustered $95\%$ bootstrap. Residual TPR is read from the parametric null at a $1\%$ false-positive rate.}
 \label{tab:pairs-g2}
 \renewcommand{\tabularxcolumn}[1]{m{#1}}
 \begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X ccccc@{}}
 \toprule
-Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio & Below $\tau$ $\downarrow$ \\
+Rank & Chain & Removal $\pm$95\% CI $\uparrow$ & $S$ $\pm$95\% CI $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & Length ratio & Below $\tau$ $\downarrow$ \\
 \midrule
-1 & Document rewrite 0.5 + Discourse paraphrase & 0.925 & 0.019 & 0.824 & 0.717 & 0.075 \\
-2 & Cross-lingual generation + Document rewrite 0.5 & 0.917 & 0.019 & 0.825 & 0.673 & 0.092 \\
-3 & Single-pivot back-translation + Discourse paraphrase & 0.917 & 0.029 & 0.845 & 0.838 & 0.056 \\
-4 & Single-pivot back-translation + Document rewrite 0.5 & 0.912 & 0.027 & 0.834 & 0.651 & 0.079 \\
+1 & Document rewrite 0.5 + Discourse paraphrase & 0.925 $\pm$0.024 & 0.856 $\pm$0.005 & 0.019 & 0.717 & 0.075 \\
+2 & Cross-lingual generation + Document rewrite 0.5 & 0.917 $\pm$0.024 & 0.858 $\pm$0.004 & 0.019 & 0.673 & 0.092 \\
+3 & Single-pivot back-translation + Discourse paraphrase & 0.917 $\pm$0.023 & 0.873 $\pm$0.004 & 0.029 & 0.838 & 0.056 \\
+4 & Single-pivot back-translation + Document rewrite 0.5 & 0.912 $\pm$0.027 & 0.864 $\pm$0.004 & 0.027 & 0.651 & 0.079 \\
 \bottomrule
 \end{tabularx}
 \end{table}

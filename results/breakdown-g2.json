@@ -5,6 +5,7 @@
   "epsilon": 0.02,
   "fpr": 0.01,
   "n_documents": 480,
+  "n_prompts": 160,
   "recommended": {
     "strategy": "crosslingual_generation@1+document_rewrite@0.5",
     "removal": 0.9166666666666666,

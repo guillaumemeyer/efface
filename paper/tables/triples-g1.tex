@@ -1,14 +1,15 @@
 \begin{table}[t]
 \centering
-\small
-\caption{Best ordered triples on the held-out split (G1). The third step is compared against the pair it extends.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Best ordered triples on the held-out split (G1). 476 documents, 160 prompts. Intervals are prompt-clustered $95\%$ bootstrap. The third step is compared against the pair it extends.}
 \label{tab:triples-g1}
 \renewcommand{\tabularxcolumn}[1]{m{#1}}
 \begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X ccccc@{}}
 \toprule
-Rank & Chain & Removal $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & COMET $\uparrow$ & Length ratio & Below $\tau$ $\downarrow$ \\
+Rank & Chain & Removal $\pm$95\% CI $\uparrow$ & $S$ $\pm$95\% CI $\uparrow$ & Residual TPR@1\%FPR $\downarrow$ & Length ratio & Below $\tau$ $\downarrow$ \\
 \midrule
-1 & Style normalisation + Masked-LM infilling 0.3 + Instruction paraphrase & 0.838 & 0.080 & 0.759 & 1.345 & 0.288 \\
+1 & Style normalisation + Masked-LM infilling 0.3 + Instruction paraphrase & 0.838 $\pm$0.034 & 0.814 $\pm$0.010 & 0.080 & 1.345 & 0.288 \\
 \bottomrule
 \end{tabularx}
 \end{table}

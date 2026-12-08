@@ -213,6 +213,7 @@ def main() -> int:
         "epsilon": args.epsilon,
         "fpr": args.fpr,
         "n_documents": len(by_strategy[recommended["strategy"]]),
+        "n_prompts": len({row["prompt_id"] for row in by_strategy[recommended["strategy"]]}),
         "recommended": recommended,
         "below_floor_fraction": tau_rows[1]["below_floor_fraction"],
         "chains": sorted(aggregates.values(), key=lambda entry: -entry["removal"]),

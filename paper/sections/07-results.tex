@@ -5,7 +5,7 @@
 \label{sec:metrics}
 
 \paragraph{Removal.}
-We report the removal rate at $\alpha = 0.05$ under the generating key, with a $95\%$ prompt-clustered bootstrap interval and a document-level Wilson interval beside it. We also report the corpus-level true-positive rate at a $1\%$ false-positive rate from the parametric null. The first is the per-document question, the second is the detector-tuning question, and they can disagree. A chain can push most documents below the per-document threshold while leaving a detectable residual in the pooled distribution. Reporting both makes the disagreement visible.
+We report the removal rate at $\alpha = 0.05$ under the generating key. The chain tables carry a $95\%$ prompt-clustered bootstrap interval on removal and on $S$. The single-tactic table carries a document-level Wilson interval on removal, because it has no per-document file. We also report the corpus-level true-positive rate at a $1\%$ false-positive rate from the parametric null. The first is the per-document question, the second is the detector-tuning question, and they can disagree. A chain can push most documents below the per-document threshold while leaving a detectable residual in the pooled distribution. Reporting both makes the disagreement visible.
 
 \paragraph{Preservation.}
 Two signals form the selecting composite. BERTScore-F1 measures embedding-level similarity to the source \citep{bertscore}. COMET measures adequacy and fluency, with the source document on the source side, the attacked document as the hypothesis, and the watermarked source as the reference \citep{comet}. Both are normalised to $[0,1]$, and $S$ is their unweighted mean. The harness takes no other metric into $S$. The length ratio and the achieved edit rate are recorded for every document, and neither enters $S$ or $\tau$. We report the achieved edit rate because a tactic that shortens the document can inflate similarity scores while dropping content. BLEURT and MAUVE were planned beside $S$ and are not measured in this study. Per-metric values are always reported so a reader can reweight them, and the fraction of documents below $\tau$ is reported for every recommended chain.
@@ -18,14 +18,18 @@ The per-document null is fitted to the 220 unwatermarked documents of each row, 
 
 \subsection{Single Tactics}
 
-Table~\ref{tab:singles} reports every tactic applied once. On a separate detection-check corpus of 300 watermarked documents, the unattacked detection rate at $\alpha = 0.05$ is $0.855$ on G1 (Wilson lower bound $0.810$, 296 scored documents) and $0.993$ on G2 (lower bound $0.976$, 300 documents), and both rows pass the predeclared gate. The Unicode scrub is the control: it removes $0.139$ on G1 and $0.004$ on G2, within the minimum detectable difference of one minus those rates. Appendix~\ref{app:sweep} reports the control beside the G1 sweep.
+Table~\ref{tab:singles-g1} reports every tactic applied once on G1, and Table~\ref{tab:singles-g2} does the same on G2. On a separate detection-check corpus of 300 watermarked documents, the unattacked detection rate at $\alpha = 0.05$ is $0.855$ on G1 (Wilson lower bound $0.810$, 296 scored documents) and $0.993$ on G2 (lower bound $0.976$, 300 documents), and both rows pass the predeclared gate. The Unicode scrub is the control: it removes $0.139$ on G1 and $0.004$ on G2, within the minimum detectable difference of one minus those rates. Appendix~\ref{app:sweep} reports the control beside the G1 sweep.
 
 \input{tables/singles-g1}
+
+\input{tables/singles-g2}
+
+Document rewrite is the twelfth tactic and it is absent from the G1 table, because no G1 intensity clears the floor: the three swept levels reach $S = 0.747$, $0.760$, and $0.750$ against $\tau - \epsilon = 0.78$. Table~\ref{tab:intensity} reports them. On G2 every level is admissible and the tactic appears.
 
 \subsection{Intensity sweep}
 \label{sec:intensity}
 
-Table~\ref{tab:singles} fixes one operating point per tactic. Table~\ref{tab:intensity} in Appendix~\ref{app:sweep} reports each depth-1 setting at every intensity the tactic exposes, with the control row separated at the foot. The sweep shows how removal and $S$ move within a tactic, and Figure~\ref{fig:pareto-g1} places the same settings on the removal--preservation plane.
+Table~\ref{tab:singles-g1} fixes one operating point per tactic. Table~\ref{tab:intensity} in Appendix~\ref{app:sweep} reports each depth-1 setting at every intensity the tactic exposes, with the control row separated at the foot. The sweep shows how removal and $S$ move within a tactic, and Figure~\ref{fig:pareto-g1} places the same settings on the removal--preservation plane.
 
 \subsection{Pairs and Triples}
 

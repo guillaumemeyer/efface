@@ -39,12 +39,14 @@ clean-intermediates:
 	rm -rf $(MAIN).tectonic
 
 # Stage the sources in an empty directory, build there, and pack the tarball.
-# The build is the check that the tarball is self-contained.
+# The build is the check that the tarball is self-contained. figures/README.md
+# is repository documentation and stays out of the archive.
 arxiv: clean-intermediates
 	rm -rf $(MAIN).arxiv && mkdir -p $(MAIN).arxiv
 	cp -r main.tex refs.bib sections appendix tables figures $(MAIN).arxiv/
 	cd $(MAIN).arxiv && $(TECTONIC) -X compile main.tex --keep-logs
-	tar -czf efface-arxiv.tar.gz -C $(MAIN).arxiv main.tex refs.bib sections appendix tables figures
+	tar -czf efface-arxiv.tar.gz -C $(MAIN).arxiv --exclude='figures/README.md' \
+		main.tex refs.bib sections appendix tables figures
 	@echo "wrote paper/efface-arxiv.tar.gz"
 
 # Compile, then fail when a table or paragraph spills past the text block.

@@ -1,10 +1,8 @@
 \section{Ethical Considerations}
 
-\paragraph{Harms.} A provenance mark that fails is a mark that cannot support an accusation, and a mark that is trusted too far is a mark that supports a false one. The first harm is that unmarked or de-marked text passes as machine-generated evidence. The second is that a weak detector misses a mark and the omission is read as innocence. Both harms grow as removal becomes cheaper, which is why the cost of removal needs a measurement and not an assumption.
+\paragraph{Harms and benefit.} A provenance mark that fails is a mark that cannot support an accusation, and a mark trusted too far supports a false one. Both harms grow as removal gets cheaper, which is why its cost needs a measurement and not an assumption. The result is a map of which tactic class buys the most removal for a given loss of meaning, and a defender reads the same map from the other side: the chains that work are the chains a detector must survive. The study attacks model-generated documents only. Prompts come from self-authored sets and public benchmark tasks, and no third-party document is attacked.
 
-\paragraph{Why publishing helps.} The result is a map of which tactic class buys the most removal for a given loss of meaning. A defender reads the same map from the other side: the chains that work are the chains their detector must survive, and the preservation floor says what an attacker must spend. The study attacks model-generated documents only. Prompts come from self-authored sets and public benchmark tasks, and no third-party document is attacked.
-
-\paragraph{Scope of the claim.} The generators are two small open-weight models, and the detector is a research reimplementation of a published scheme. No production endpoint, key, or user data is involved. The paper reports results at the level of tactic classes and publishes no ready-made removal service, no hosted endpoint, and no attacked corpus.
+\paragraph{Scope of the claim.} The generators are two small open-weight models, and the detector is a research reimplementation of a published scheme. No production endpoint, key, or user data is involved. The paper reports results at the level of tactic classes, and it publishes no removal service, no hosted endpoint, and no attacked corpus.
 
 \paragraph{Disclosure.} We sent no pre-publication notice to a provider. The study measures a property of a published research implementation, and it ships no exploit. The project record, including the decision and its date, sits in the artifact. If the program committee prefers a notice before publication, we will send one.
 
@@ -12,4 +10,4 @@
 
 \section{Artifact Availability}
 
-The artifact holds the attack catalogue, the constrained search, the evaluation harness, the measurements behind every table, and the scripts that regenerate the figures. Code carries the MIT licence and the paper prose carries CC BY 4.0. The artifact contains no third-party document and no model weight. Reviewers reach it through the anonymized link recorded in the submission form, which stays frozen for the review period.
+The artifact holds the attack catalogue, the constrained search, the evaluation harness, the measurements behind every table, and the scripts that regenerate the figures. Code carries the MIT licence and the paper prose carries CC BY 4.0. It contains no third-party document and no model weight. Reviewers reach it through the anonymized link in the submission form, which stays frozen for the review period.

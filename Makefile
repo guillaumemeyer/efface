@@ -55,7 +55,7 @@ rescore:
 	$(PY) scripts/build_rescore.py --row $(ROW) --out $(TABLES)
 
 check-placeholders:
-	@if grep -rn '\\ph{' paper/sections paper/appendix paper/main.tex; then \
+	@if grep -rn '\\ph{' paper/sections paper/appendix paper/body.tex paper/venues; then \
 		echo "placeholders remain"; exit 1; \
 	else \
 		echo "no placeholders"; \

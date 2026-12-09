@@ -42,13 +42,44 @@ No chain crosses the floor in either direction. The largest move is $0.025$.
 
 \input{tables/rescore-g2}
 
+\ifvenuetrim
+\subsection{Per-Domain Results}
+\label{app:perdomain-tables}
+
+Tables~\ref{tab:perdomain-g1} and~\ref{tab:perdomain-g2} repeat the selection within each domain, in the same form as \S\ref{sec:results}.
+
+\input{tables/perdomain-g1}
+
+\input{tables/perdomain-g2}
+\fi
+
+\ifvenuetrim
+\subsection{Attacks This Search Does Not Run}
+\input{sections/02b-out-of-scope}
+\fi
+
+\ifvenuetrim
+\subsection{Search-Rule Audits}
+\label{sec:audits}
+\input{sections/07b-audits}
+
+\subsection{Depth-Three Tables}
+\input{tables/triples-g1}
+
+\input{tables/triples-g2}
+\fi
+
 \subsection{Failure Cases}
 
 We report no qualitative failure sample. The audit in \S\ref{sec:results} covers the skips and the off-beam pairs, and the per-document edit audit that would name a changed fact was not run.
 
 \subsection{Second-Attacker Ablation}
 
+\ifvenuetrim
+\input{sections/07c-ablation}
+\else
 The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split.
+\fi
 
 \input{tables/ablation-g1}
 

@@ -5,12 +5,15 @@
 \label{sec:metrics}
 
 \paragraph{Removal.}
+
 We report the removal rate at $\alpha = 0.05$ under the generating key. The chain tables carry a $95\%$ prompt-clustered bootstrap interval on removal and on $S$. The single-tactic table carries a document-level Wilson interval on removal, because it has no per-document file. We also report the corpus-level true-positive rate at a $1\%$ false-positive rate from the parametric null. The first is the per-document question, the second is the detector-tuning question, and they can disagree. A chain can push most documents below the per-document threshold while leaving a detectable residual in the pooled distribution. Reporting both makes the disagreement visible.
 
 \paragraph{Preservation.}
+
 Two signals form the selecting composite. BERTScore-F1 measures embedding-level similarity to the source \citep{bertscore}. COMET measures adequacy and fluency, with the source document on the source side, the attacked document as the hypothesis, and the watermarked source as the reference \citep{comet}. Both are normalised to $[0,1]$, and $S$ is their unweighted mean. The harness takes no other metric into $S$. The length ratio and the achieved edit rate are recorded for every document, and neither enters $S$ or $\tau$. We report the achieved edit rate because a tactic that shortens the document can inflate similarity scores while dropping content. BLEURT and MAUVE were planned beside $S$ and are not measured in this study. Per-metric values are always reported so a reader can reweight them, and the fraction of documents below $\tau$ is reported for every recommended chain.
 
 \paragraph{Threshold.}
+
 The semantic floor is $\tau = 0.80$, fixed before the search and revised at most once after the pilot run. Any revision is recorded as a dated deviation in the preregistration. The search admits a chain when its mean preservation stays within the tolerance $\epsilon = 0.02$ of the floor, that is at $S \ge \tau - \epsilon = 0.78$. Results at $\tau - 0.05$ and $\tau + 0.05$ are reported in Appendix~\ref{app:perdomain} so that the sensitivity of the recommendation to the floor is visible. The attack prompts are in Appendix~\ref{app:prompts}.
 
 \paragraph{Null calibration.}
@@ -39,18 +42,23 @@ Tables~\ref{tab:pairs-g1},~\ref{tab:pairs-g2},~\ref{tab:triples-g1}, and~\ref{ta
 
 \input{tables/pairs-g2}
 
+\ifvenuetrim
+% Moved to Appendix C for a venue with a page limit.
+\else
 \input{tables/triples-g1}
 
 \input{tables/triples-g2}
+\fi
 
 \input{tables/hypotheses}
 
+\ifvenuetrim
+% Moved to Appendix C for a venue with a page limit.
+\else
 \subsection{Search-rule audits}
 \label{sec:audits}
-
-The headroom rule refused 73 extensions on G1 and none on G2. We ran seven G1 refusals, which is $10\%$ of them and below the cap of 30. One of the seven cleared the floor tolerance, so the false-skip rate is $1/7 = 0.14$. Measured preservation exceeded the additive prediction in all seven, by $0.05$ to $0.20$ with a mean of $0.14$. That makes the rule conservative on this row. The low predicted score comes from the additive approximation, not from the extensions themselves.
-
-The beam left 20 admissible pairs unextended on each row. On the search subset, the best off-beam pair removes $0.836$ on G1 against $0.908$ for the selected pair, a gap of $0.071$. On G2 the subset gives $0.925$ against $0.954$, a gap of $0.029$, which is below the minimum detectable difference. The audit stays on the subset, because the off-beam pairs were not re-scored on the full split. No off-beam pair exceeded the selected pair on either row.
+\input{sections/07b-audits}
+\fi
 
 \subsection{Frontier}
 
@@ -58,28 +66,24 @@ Figures~\ref{fig:pareto-g1} and~\ref{fig:pareto-g2} plot removal against preserv
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/frontier-g1.pdf}
+\includegraphics[width=\venuefigwidth]{figures/frontier-g1.pdf}
 \caption{Removal against preservation for every evaluated G1 chain, at depths one to three. Each point is one ordered chain at its own intensities, and its marker shape and colour give the family of the last tactic. Filled markers are at or above the semantic floor $\tau = 0.80$ and hollow markers below it. The solid vertical line marks $\tau$, and the dotted lines mark $\tau \pm 0.05$. One label marks the highest-removal chain and abbreviates its tactics: instr.\ para.\ is instruction paraphrase, syn.\ sub.\ is synonym substitution, MLM infill is masked-LM infilling, and BT is back-translation. Tables~\ref{tab:pairs-g1} and~\ref{tab:triples-g1} give the full names.}
 \label{fig:pareto-g1}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/frontier-g2.pdf}
+\includegraphics[width=\venuefigwidth]{figures/frontier-g2.pdf}
 \caption{Removal against preservation for every evaluated G2 chain, with the axes, the marker encoding, and the floor of Figure~\ref{fig:pareto-g1}. The G2 search finds higher removal at a higher preservation score, so most of its chains sit above $\tau$.}
 \label{fig:pareto-g2}
 \end{figure}
 
+\ifvenuetrim
+% Moved to Appendix C for a venue with a page limit.
+\else
 \subsection{Second-Attacker Ablation}
-
-The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split. Tables~\ref{tab:ablation-g1} and~\ref{tab:ablation-g2} report removal under both attackers and the change. The ranking transfers in direction: the control stays at the null and the leading chains are the same few tactics on both rows, though not in the same cell. Under Qwen the best chain is instruction paraphrase with synonym substitution at 0.878. Under Mistral it is masked-LM infilling followed by instruction paraphrase at 0.945, with the Qwen leader close behind at 0.943. On G2, where every Mistral chain stays above the floor, $\rho = 0.505$ and no removal changes by more than 0.035. On G1, $\rho = 0.764$, but every Mistral chain falls below the admissible floor $\tau - \epsilon = 0.78$ ($S$ 0.695 to 0.723). Every Qwen chain stays above that floor, though only five of the six clear $\tau$ itself. The multi-hop and cross-lingual pair scores $0.788$. That arm's removal gain of up to 0.105 is therefore bought by breaking preservation. Figure~\ref{fig:ablation} shows both rows.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/ablation.pdf}
-\caption{Removal under the search attacker (Qwen) and the second attacker (Mistral), one dumbbell per chain, on the held-out split. The line length is the change in removal, printed at the right of each row. (a) On G1, five rows move up, the control stays at zero, and only the multi-hop chain falls. (b) On G2, the rank correlation is lower and every change is at most 0.035 in size.}
-\label{fig:ablation}
-\end{figure}
+\input{sections/07c-ablation}
+\fi
 
 \subsection{Second-Scheme Transfer}
 \label{sec:transfer}
@@ -98,7 +102,7 @@ Figure~\ref{fig:transfer} plots both quantities across the four cells. The cell 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/transfer.pdf}
+\includegraphics[width=\venuefigwidth]{figures/transfer.pdf}
 \caption{Removal and preservation across the four cells, one line per scheme. (a) Removal rate with Wilson 95\% intervals. (b) The preservation composite $S$, with the semantic floor drawn. The cell order agrees across schemes, while the level and the size of each step do not.}
 \label{fig:transfer}
 \end{figure}
@@ -109,6 +113,8 @@ Absolute removal is not comparable across arms. The schemes differ in length, de
 
 A failed detection counts as a kept mark, so each Mistral rate is a lower bound. Table~\ref{tab:transfer} prints the documents in each cell and the failed detections. The failures stay in the denominator, and the interval covers them. The hosted generator sometimes stops before the length floor, so its cells hold 192 of 240 documents. The arms share most prompts but no documents. We compare the ordering of cells inside each arm, and not the level between arms.
 
+% A venue with a page limit moves this subsection to Appendix C.
+\ifvenuetrim\else
 \subsection{Per-Domain Results}
 
 Tables~\ref{tab:perdomain-g1} and~\ref{tab:perdomain-g2} repeat the selection within each domain. Domain effects are expected: news writing constrains entities and numbers, question answering constrains facts, and creative writing leaves more room for paraphrase.
@@ -116,3 +122,4 @@ Tables~\ref{tab:perdomain-g1} and~\ref{tab:perdomain-g2} repeat the selection wi
 \input{tables/perdomain-g1}
 
 \input{tables/perdomain-g2}
+\fi

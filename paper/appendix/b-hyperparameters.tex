@@ -38,3 +38,15 @@ Both attackers run in vLLM on one NVIDIA GB10 with 128\,GB of unified memory. Th
 
 \paragraph{Detector settings.}
 Scheme parameters are those used at generation: the MarkLLM SynthID configuration recorded in the run manifest, with temperature $0.7$, top-$p$ $0.9$, and $400$ new tokens per document. Watermark depth is 30, implemented as a 30-entry key array (\S\ref{sec:setup}). The scheme's logits processor requires top-$k \le 0$, so decoding uses top-$p$ sampling only. Detection threshold $\alpha = 0.05$ per document, and the corpus operating point at $1\%$ false-positive rate.
+
+\ifvenuetrim
+\subsection{Generators, Attackers, and Power}
+
+\input{sections/06e-setup-core}
+
+\subsection{Generation, Oracles, and Compute}
+
+\input{sections/06b-setup-detail}
+
+\input{sections/06c-setup-detail}
+\fi

@@ -1,0 +1,9 @@
+\begin{abstract}
+Provenance marks for generated text now ship to end users. Google deploys SynthID-Text with Gemini, Anthropic applies a variant of the same scheme to Claude, and other providers follow. A mark of this class lives in the sampling choices and not in attached metadata, so an adversary who can rewrite a document can attack it with tools that are already available. This paper measures what that costs the attacker and what it costs the text.
+
+We ask one question under a stated budget. Given a fixed floor on meaning preservation, which single transformation, or which ordered chain of at most three, removes the most marks? We formalise the question as a constrained search over a catalogue of twelve tactics and one control. We measure removal against a same-config detector under the generating key, at a corpus-level true-positive rate, and we score preservation with a document-level composite of BERTScore and COMET.
+
+On held-out prompts, two-tactic chains remove 0.88 to 0.92 of the marks, and the mean preservation score stays between 0.81 and 0.86. The floor binds on the mean and not on each document: 0.315 of the G1 documents fall below the 0.80 target [0.275, 0.354]. A transfer check repeats the four selected cells under two further watermark schemes. Removal does not fall with chain depth in the three transfer arms. The single-to-pair step is significant in one arm and marginal in a second. The ranking over three cells is descriptive.
+
+The generators are two small open-weight models, and the detector is a research reimplementation. The figures are therefore a named test and not a claim about a production deployment. We release the catalogue, the search procedure, and the evaluation harness, so that defenders can reproduce the frontier and check where their own scheme sits.
+\end{abstract}

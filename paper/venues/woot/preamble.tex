@@ -1,0 +1,69 @@
+% WOOT '27 submission preamble: USENIX two-column format, double-blind.
+%
+% Geometry and type follow the USENIX style file (vendored as
+% usenix2019_v3.sty): 7 x 9 inch text block, 10pt, 0.33in gutter, 0.75in side
+% margins, 1in top and bottom. The packages are set here rather than loaded
+% from the style file because the paper uses natbib, which conflicts with the
+% plain `cite' package the style file pulls in.
+
+\documentclass[letterpaper,twocolumn,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in,top=1in,bottom=1in,left=0.75in,right=0.75in]{geometry}
+\setlength{\columnsep}{0.33in}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\Urlmuskip=0mu plus 1mu
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\ph}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\efface}{\textsc{Efface}}
+
+% Competing interest. Neutral wording: the review is double-blind, so the
+% tool is described and not named.
+\newcommand{\competinginterest}{The authors maintain a separate open-source tool in this area. This study reuses its strategy parser and statistics code. That tool is a competing interest and is not part of this artifact.}
+
+% A security venue gets the attack first, before the survey of deployments.
+\newcommand{\venueopening}{\par The mark is meant to be the last line of provenance defence. It is not. A document that carries a SynthID-Text mark can be rewritten until the mark no longer survives detection, and the tools needed are ordinary: a paraphraser, a translation round trip, a sampler. The question a deployer should ask is not whether removal is possible, because prior work settles that. The question is how much removal a given budget of meaning buys, because an attack that destroys the text is easy to dismiss.\par This paper answers that question for the SynthID-Text class, and it answers it for an adversary who chooses the order of tactics. We treat removal as a constrained search: maximise the share of documents whose mark is no longer detected, subject to a floor on meaning. The floor is the part that matters. Without it, the strongest tactic is simply the most destructive one.\par}
+
+% Double-blind: no author block, no affiliation, no email.
+% Wide tables were designed for a single column. A two-column layout puts them
+% across both columns instead of overflowing the narrow one. Figures stay in
+% the column and are scaled to fit instead (see sections/03-problem).
+\makeatletter
+\renewenvironment{table}{\begin{table*}}{\end{table*}}
+\makeatother
+
+
+% Page-budget switch. A venue with a page limit moves detail into the
+% appendix; a venue without one keeps it inline.
+\newif\ifvenuetrim
+\venuetrimtrue
+
+% Generated tables are set for a 6.5in block. A two-column page pays for their
+% height, so the venue sets them one size down.
+\usepackage{etoolbox}
+\AtBeginEnvironment{table*}{\small}
+
+% Figures are drawn for a 6.5in text block. A narrow column pays for a
+% full-width figure in vertical space, so the two-column venue scales down.
+\newcommand{\venuefigwidth}{0.78\linewidth}
+
+\title{\efface: Removing SynthID-Text Watermarks at a Fixed Preservation Floor}
+\author{}
+\date{}

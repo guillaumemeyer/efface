@@ -1,6 +1,10 @@
 \section{Introduction}
 \label{sec:intro}
 
+% Venue-only opening. Empty for the preprint, two attack-first paragraphs for
+% a security venue.
+\venueopening
+
 Provenance marks for generated text are now deployed at scale. Google ships SynthID-Text with Gemini \citep{synthidtext,synthidhf}. Anthropic applies a variant of the same scheme to Claude worldwide \citep{anthropicwatermark}. OpenAI released textGrain, an entropy-calibrated alternative \citep{textgrainreport}. SpaceXAI documents SynthID-Text watermarks on Grok API text \citep{spacexsidocs}. SynthID-Text biases the sampling distribution at generation time and detects the bias later from the token sequence alone \citep{synthidtext}. The same design space contains green-list schemes that boost a keyed subset of the vocabulary \citep{kgw}, exponential and Gumbel variants that key the sampler noise \citep{kuditipudi}, and distortion-free constructions with formal guarantees \citep{christ}. The schemes share one property. The signal is spread thinly across every token, so a mark is a statistical property of the whole passage and each sentence carries only a small part of the evidence.
 
 That property makes removal a question of degree. Editing a heading, reordering paragraphs, or fixing a comma leaves the token-level signal almost untouched, as the reliability study of \citet{kgwreliability} shows. Removing a mark requires replacing a substantial share of the original word choices. Every replacement is also a change in meaning, tone, and specificity, and the change compounds when several transformations are applied in sequence. Practitioners face a trade-off, and the literature has not mapped it. Users also give privacy as a reason to remove marks. \citet{privacyprovenance} argue that provenance and privacy reconcile when the aim shifts from tracking individuals to estimating aggregate use.

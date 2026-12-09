@@ -8,6 +8,7 @@
 \usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{adjustbox}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{xcolor}
@@ -15,7 +16,7 @@
 \usepackage[hyphens]{url}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \hypersetup{
-  pdftitle={EFFACE: The Removal-Preservation Frontier of SynthID-Text},
+  pdftitle={EFFACE: The Removal--Preservation Frontier of SynthID-Text},
   pdfauthor={Guillaume Meyer},
 }
 \Urlmuskip=0mu plus 1mu
@@ -28,6 +29,23 @@
 \newcommand{\ph}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\efface}{\textsc{Efface}}
 
+% Competing interest. Named for a public preprint, anonymous for review.
+\newcommand{\competinginterest}{The author maintains \texttt{watermarks-remover} \citep{watermarksremover}, a separate open-source tool that removes provenance marks from content its users own. This study reuses its strategy parser and statistics code. That tool is a competing interest and is not part of this artifact.}
+
+% The preprint opens with the deployed systems. A security venue gets the
+% attack first.
+\newcommand{\venueopening}{}
+
+
+% Page-budget switch. A venue with a page limit moves detail into the
+% appendix; a venue without one keeps it inline.
+\newif\ifvenuetrim
+\venuetrimfalse
+
+% Figures are drawn for a 6.5in text block. A narrow column pays for a
+% full-width figure in vertical space, so the two-column venue scales down.
+\newcommand{\venuefigwidth}{\linewidth}
+
 \title{\efface: The Removal--Preservation Frontier of SynthID-Text}
 
 \author{
@@ -37,30 +55,3 @@
 }
 
 \date{}
-
-\begin{document}
-
-\maketitle
-
-\input{sections/00-abstract}
-\input{sections/01-introduction}
-\input{sections/02-related-work}
-\input{sections/03-problem}
-\input{sections/04-attack-catalogue}
-\input{sections/05-combination-search}
-\input{sections/06-experimental-setup}
-\input{sections/07-results}
-\input{sections/08-discussion}
-\input{sections/09-limitations-ethics}
-\input{sections/10-conclusion}
-
-\bibliographystyle{plainnat}
-\bibliography{refs}
-
-\appendix
-\input{appendix/a-prompts}
-\input{appendix/b-hyperparameters}
-\input{appendix/c-per-domain}
-\input{appendix/d-checklist}
-
-\end{document}

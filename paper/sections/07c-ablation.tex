@@ -1,0 +1,8 @@
+The top five chains, the best single tactic, and the control are re-run end to end with Mistral-Nemo-12B on the held-out split. Tables~\ref{tab:ablation-g1} and~\ref{tab:ablation-g2} report removal under both attackers and the change. The ranking transfers in direction: the control stays at the null and the leading chains are the same few tactics on both rows, though not in the same cell. Under Qwen the best chain is instruction paraphrase with synonym substitution at 0.878. Under Mistral it is masked-LM infilling followed by instruction paraphrase at 0.945, with the Qwen leader close behind at 0.943. On G2, where every Mistral chain stays above the floor, $\rho = 0.505$ and no removal changes by more than 0.035. On G1, $\rho = 0.764$, but every Mistral chain falls below the admissible floor $\tau - \epsilon = 0.78$ ($S$ 0.695 to 0.723). Every Qwen chain stays above that floor, though only five of the six clear $\tau$ itself. The multi-hop and cross-lingual pair scores $0.788$. That arm's removal gain of up to 0.105 is therefore bought by breaking preservation. Figure~\ref{fig:ablation} shows both rows.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\venuefigwidth]{figures/ablation.pdf}
+\caption{Removal under the search attacker (Qwen) and the second attacker (Mistral), one dumbbell per chain, on the held-out split. The line length is the change in removal, printed at the right of each row. (a) On G1, five rows move up, the control stays at zero, and only the multi-hop chain falls. (b) On G2, the rank correlation is lower and every change is at most 0.035 in size.}
+\label{fig:ablation}
+\end{figure}

@@ -17,6 +17,7 @@ paper/*.toc
 paper/*.vrb
 paper/*.xdv
 paper/*.pdf
+paper/build/
 paper/*.tectonic/
 paper/main.arxiv/
 paper/efface-arxiv.tar.gz

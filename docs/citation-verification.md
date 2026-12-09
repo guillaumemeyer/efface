@@ -239,3 +239,25 @@ No scholarly index covers a vendor documentation page, so the entry is
 UNVERIFIED in the same sense as the other seven `@misc` entries: reachable, not
 content-verified. The page states that the Grok implementation "uses SynthID
 Text", which is the claim the introduction cites it for.
+
+## Reachability run before the WOOT submission, 2026-12-09
+
+WOOT '27 desk-rejects a paper whose references look fabricated, so the target
+of every entry was fetched once more rather than re-read against an index.
+
+- **Command:** `python scripts/check_citations.py --bib paper/refs.bib`
+- **Date:** 2026-12-09, after the `pineau` fix below.
+- **Entry count:** 35.
+- **Result:** 35 of 35 resolve. 0 failures.
+
+The checker resolves the DOI when an entry has one, then `\url{}`, then
+`\href{}`, then an arXiv `eprint`. HTTP 403 and 429 count as reachable,
+because the site answered.
+
+One entry changed: `pineau` had a journal, volume, and page range but no
+target, so it could not be checked. It now carries
+`url = {https://jmlr.org/papers/v22/20-303.html}`, which returns HTTP 200 and
+whose title matches the entry.
+
+This run checks reachability only. The content verdicts recorded above still
+stand, and they are the ones a reviewer relies on.

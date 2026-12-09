@@ -1,7 +1,11 @@
 \section{Experimental Setup}
 \label{sec:setup}
 
+\ifvenuetrim
+% Moved to Appendix B for a venue with a page limit.
+\else
 \paragraph{Generators and schemes.}
+
 Table~\ref{tab:generators} lists the generators. Both rows are local Transformers models run in this repository under the MarkLLM SynthID scheme. The sampling distribution is available, and the same configuration applies to each. The G1 row uses \texttt{facebook/opt-1.3b}, the default model of the MarkLLM SynthID configuration. The G2 row uses \texttt{HuggingFaceTB/SmolLM2-1.7B-Instruct}, from a different family. The detector is MarkLLM's SynthID reimplementation, a research implementation with its own keying, and every removal number is relative to it. Generation and detection both use that reimplementation. No result comes from Google's reference code or from its production SynthID-Text detector.
 
 \begin{table}[t]
@@ -18,6 +22,7 @@ G2 & \texttt{HuggingFaceTB/SmolLM2-1.7B-Instruct} & MarkLLM SynthID reimplementa
 \bottomrule
 \end{tabular}
 \end{table}
+\fi
 
 \paragraph{Attackers.}
 Every tactic that calls a model uses a model from a family different from the generator, so that the attacker cannot reintroduce the generator's own mark. Table~\ref{tab:attackers} lists the models and their roles.
@@ -46,6 +51,7 @@ Second attacker          & Mistral-Nemo-12B & Top five chains, best single, cont
 \end{table}
 
 \paragraph{Data.}
+
 Table~\ref{tab:data} lists the prompt sets. Three domains cover distinct register and length profiles, and the MarkMyWords tasks are included so that at least part of the evaluation can be compared with published tamper-resistance numbers. Each domain contributes 100 prompts. With four domains and three keys, each generator row contributes 1{,}200 documents, and the two rows contribute 2{,}400 before exclusions.
 
 \begin{table}[t]
@@ -65,21 +71,18 @@ MarkMyWords tasks   & \citet{markmywords} release & 100 & 400 \\
 \end{tabular}
 \end{table}
 
-\paragraph{Generation settings.}
-Decoding uses temperature $0.7$, top-$p$ $0.9$, and $400$ new tokens for every generator, with the same prompt set across rows. Generation runs with a minimum of 200 new tokens, so that early end-of-sequence does not leave a large share of documents below the 150-token floor. The stored document is the generated continuation rather than the prompt and continuation. We batch generation at eight sequences per key for throughput. Each sequence starts from a fresh watermark context, and the batch size is recorded with the corpus. Each prompt is generated once per key. Documents below 150 tokens are discarded, because the detector's power depends on length and short documents would be removed trivially. We report the number discarded.
-
-\paragraph{Keys and repetitions.}
-Each prompt is watermarked under $L = 3$ keys fixed for the study. In this implementation a key is a 30-entry key array, one entry per tournament layer. The $j$-th entry is $\mathrm{SHA256}(\langle s, k, j\rangle) \bmod 65{,}536$ for master seed $s$ and key id $k$. The seed is fixed in the configuration, and the derivation and the seed are recorded in every run manifest. Keys are reused across prompts, and each document is scored under the key array that generated it (Equation~\ref{eq:removed}). The three documents that share a prompt are clustered in every interval and in every paired comparison. Where a tactic is stochastic, each document passes through the tactic three times with different seeds, and the reported score is the mean. Seeds are fixed and recorded in the configuration files.
-
-We fix the depth at 30 to match the public SynthID-Text configuration. The Nature evaluation uses $m = 30$ tournament layers \citep{synthidtext}. Google's released code uses a single 63-bit key with \texttt{depth} $= 30$ \citep{synthidcode}. The Hugging Face integration, which represents the per-layer keys as a list, recommends 20--30 unique integers \citep{synthidhf}. MarkLLM uses the list form: its 30 entries are 30 tournament layers. Depth sets $n_{\mathrm{eff}}$, the number of g-values behind each score. It therefore sets the detector's power at a fixed document length. Changing it changes the null variance and can change every removal rate. We fix 30 before the search and record it in every manifest. Anthropic describes Claude's text watermark as a version of SynthID-Text and keeps its key length and depth unpublished \citep{anthropicwatermark}. OpenAI's textGrain uses a different construction, documented in a technical report that leaves the key length unspecified \citep{textgrainreport}. Depth 30 is the public SynthID default, and the results in this paper are conditional on it.
+\ifvenuetrim
+% Moved to Appendix B for a venue with a page limit.
+\else
+\input{sections/06b-setup-detail}
+\fi
 
 \paragraph{Precision and power.}
+
 The $60/40$ split leaves 716 scorable documents from 240 prompts per generator row for the search, and 476 to 480 documents from 160 prompts for the held-out report. The search decisions use 240 of those documents, from 80 prompts, and Appendix~\ref{app:rescore} reports the shortlist on the full split. The effective unit for an interval is the prompt, so the reported interval is a prompt-clustered bootstrap. On the held-out prompts the observed standard error of a removal rate near $0.85$ is $0.019$, so the $95\%$ interval spans about $4$ points. A paired contrast on the same prompts has a standard error near $0.020$. The document-level Wilson width on 480 documents is about $\pm 4.5$ points and is reported beside it, because it understates the uncertainty whenever the keys agree. A per-domain held-out cell holds 40 prompts. The 80-prompt subset doubles the standard error to about $0.027$, so a paired difference of $0.05$ reaches about $45\%$ power there. The full split lowers the standard error to about $0.016$ and meets the preregistered minimum detectable difference of $0.05$ at $80\%$ power. A fallback design with two domains at 60 prompts leaves 48 held-out prompts per row. There the same difference is below $50\%$ power even at a within-prompt correlation of $0.8$.
 
-\paragraph{Oracle.}
-Detection uses the SynthID scheme implementation in MarkLLM \citep{markllm}, configured with the same parameters used at generation. The per-document $p$-value comes from a normal approximation to the unwatermarked null. Each g-value is Bernoulli$(1/2)$, so the mean score has variance $1/(4\,n_{\mathrm{eff}})$, where $n_{\mathrm{eff}}$ is the number of unmasked positions times the depth. A pilot showed the analytic centre sits below $1/2$ and the between-document variance is smaller than that model predicts. The harness therefore fits the null mean and variance scale to unwatermarked documents and records the fit with every score. The analytic null remains the fallback. The calibration set is grown to at least 200 documents per generator row before any attack table. Both operating points use that null. The per-document test takes its critical value from it, and the $1\%$ false-positive threshold for the corpus rate is read from the same distribution. The empirical $1\%$ quantile of the calibration set is a diagnostic.
-
-Before any attack table, each generator row passes a predeclared detection check on at least 200 watermarked documents of at least 150 tokens. The observed detection rate at $\alpha = 0.05$ must be at least $0.80$, with a Wilson lower bound of at least $0.70$. A row that misses the check is reported as a detection result and its attack sweep stops. No removal claim is made from a row whose unattacked mark is weak. This is a same-config oracle: it detects the scheme it was given, under the key family it was given. It does not certify what a vendor detector would report, and we make no such claim. Section~\ref{sec:limitations} states the consequences.
-
-\paragraph{Compute.}
-All runs complete on one NVIDIA GB10 with 128\,GB of unified memory, using CUDA 13, in 55.3 hours on G1 and 48.3 hours on G2. The attacker calls are local, so the API spend is zero.
+\ifvenuetrim
+% Moved to Appendix B for a venue with a page limit.
+\else
+\input{sections/06c-setup-detail}
+\fi

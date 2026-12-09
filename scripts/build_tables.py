@@ -409,17 +409,18 @@ def singles_float(rows: list[dict[str, Any]], row_name: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def intensity_float(rows: list[dict[str, Any]], control: dict[str, Any]) -> str:
+def intensity_float(rows: list[dict[str, Any]], control: dict[str, Any], row_name: str) -> str:
     lines = [
         r"\begin{table}[t]",
         r"\centering",
         r"\small",
-        r"\caption{Depth-1 intensity sweep. Rows are grouped by tactic and sorted "
-        r"by intensity within each group; the Unicode scrub is the control and is "
-        r"separated at the foot. Removal is the fraction of documents whose mark "
-        r"is removed at $\alpha = 0.05$. $S$ is the unweighted mean of "
-        r"BERTScore-F1 and COMET. A dash marks a quantity the run did not record.}",
-        r"\label{tab:intensity}",
+        rf"\caption{{Depth-1 intensity sweep ({row_name.upper()}). Rows are grouped "
+        r"by tactic and sorted by intensity within each group; the Unicode scrub is "
+        r"the control and is separated at the foot. Removal is the fraction of "
+        r"documents whose mark is removed at $\alpha = 0.05$. $S$ is the unweighted "
+        r"mean of BERTScore-F1 and COMET. A dash marks a quantity the run did not "
+        r"record.}",
+        r"\label{tab:intensity-" + row_name + "}",
         r"\setlength{\tabcolsep}{4pt}",
         r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.8cm}cccc@{}}",
         r"\toprule",
@@ -512,7 +513,7 @@ def main() -> int:
     singles_out = out_dir / f"singles-{args.row}.tex"
     intensity_out = out_dir / f"intensity-{args.row}.tex"
     singles_out.write_text(singles_float(selected, args.row), encoding="utf-8")
-    intensity_out.write_text(intensity_float(sweep, control), encoding="utf-8")
+    intensity_out.write_text(intensity_float(sweep, control, args.row), encoding="utf-8")
 
     written = [
         f"{singles_out}: {len(selected)} tactic rows",

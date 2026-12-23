@@ -27,4 +27,8 @@
 \input{appendix/c-per-domain}
 \input{appendix/d-checklist}
 
+% Venue-only appendix. The bundle step leaves this file out for a venue
+% that has none, so the include stays harmless in every build.
+\IfFileExists{appendix/e-limitations-detail}{\input{appendix/e-limitations-detail}}{}
+
 \end{document}

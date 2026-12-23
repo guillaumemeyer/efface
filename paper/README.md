@@ -15,6 +15,7 @@ changes once and every venue follows.
 | `venues/<venue>/sections/` | Files that replace a shared section for that venue only |
 | `sections/` | One file per section, numbered in reading order |
 | `appendix/` | Prompts, hyperparameters, extra results, reproducibility checklist |
+| `venues/woot/appendix/` | Appendix that only the page-limited venue carries: limitations detail |
 | `tables/` | Generated table fragments, written by the scripts in `../scripts/` |
 | `figures/` | Generated figures: `frontier-g{1,2}.pdf`, `transfer.pdf`, `ablation.pdf`, written by `make figures`, `make figure-transfer`, and `make figure-ablation` |
 | `refs.bib` | BibTeX entries for every work cited |
@@ -70,6 +71,6 @@ invent the number.
 - Citations use `natbib` numeric style. Add new entries to `refs.bib` and cite with `\citep{key}`.
 - Tables use `booktabs` rules and no vertical lines.
 - New sections go in `sections/` with a two-digit prefix and an `\input` line in `body.tex`.
-- A venue-only section goes in `venues/<venue>/sections/11-venue-extra.tex`. `body.tex` includes it when the file exists.
+- A venue-only section goes in `venues/<venue>/sections/11-venue-extra.tex`. A venue-only appendix goes in `venues/<venue>/appendix/`, and `body.tex` includes `appendix/e-limitations-detail.tex` when the file exists.
 - A sentence that differs by venue is a macro in each preamble, not a copied section. See `\competinginterest` and `\venueopening`.
 - Report a number only when a file in `results/` backs it.

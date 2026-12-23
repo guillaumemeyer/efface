@@ -1,4 +1,10 @@
+\ifvenuetrim
+% The Ethical Considerations section follows in this venue, so the title
+% names only what this section carries.
+\section{Limitations}
+\else
 \section{Limitations and Ethics}
+\fi
 \label{sec:limitations}
 
 \paragraph{The oracle is same-config.}
@@ -13,32 +19,21 @@ The generators are 1.3B and 1.7B parameters, and every attacker is a prompted re
 \paragraph{Scheme coverage.}
 The main study measures one scheme family: the SynthID-Text sampling bias, through the MarkLLM reimplementation at depth 30. Section~\ref{sec:transfer} adds a vLLM Gumbel-max arm and a Mistral keyring arm, with their own decoders and detectors. Anthropic describes Claude's text mark as a version of the same scheme \citep{anthropicwatermark}, so the family result speaks to that deployment. Its key length and depth remain unpublished. OpenAI's textGrain uses a different construction \citep{textgrainreport}.\footnote{\url{https://cdn.openai.com/pdf/e9508624-d767-41b6-a26d-e34ca798ada6/textgrain-entropy-calibrated-watermarking-for-language-model-text.pdf}} It couples the next-token distribution to keyed randomness with an optimal-transport problem and an entropy budget. This study does not measure textGrain, and no removal rate here transfers to it.
 
-The method still applies. Every tactic in the catalogue removes or replaces the tokens that the detector scores against a keyed context window. textGrain scores the same kind of evidence, so the tactic classes that remove a SynthID mark should also remove a textGrain mark. The ordering should hold, and the rates should not. textGrain scores a continuous Gumbel tail at each position. Its strength follows the entropy budget, and it scores each repeated context window once. A textGrain row would therefore move the numbers and the position of the frontier, not the kind of attack that works. We report the frontier as conditional on the scheme family, and we treat the three-arm transfer as a directional replication, not a family result.
+\ifvenuetrim
+\else
+\input{sections/09c-scheme-cont}
+\fi
 
-\paragraph{Semantic metrics are proxies.}
-BERTScore and COMET each capture part of meaning and miss part of it. They are insensitive to some factual corruptions. They reward paraphrase that preserves entities and numbers, and they can be gamed by a tactic that keeps the opening sentence intact and rewrites the rest. The selecting composite $S$ is the mean of BERTScore and COMET. BLEURT and MAUVE were planned and are not measured, so a second learned judgement is missing from the preservation evidence. MAUVE in particular is a distance between two sets, so it has no per-document value and cannot appear in a per-document constraint. We did not run a human rating study. It was out of scope for this artifact, so the automatic metrics are the only preservation evidence in this study. A reader who cares about a specific failure mode, such as a changed number or a dropped attribution, should read the per-document scores in the artifact rather than $S$.
+\ifvenuetrim
+% Detail moved to Appendix E for a venue with a page limit.
+Appendix~\ref{app:limitations-detail} reports the remaining limits: other schemes, the semantic metrics, the search exclusions, the composition tail, the length and drift conditions, the detection precondition, and the language coverage.
+\else
+\input{sections/09b-limitations-detail}
+\fi
 
-\paragraph{Search exclusions.}
-The headroom rule and the order screen leave some chains unmeasured. Adding depth-one preservation losses overstates the cost of a second step. The margin of $0.10$ is what keeps a near-miss in the evaluated set. An order closed by the screen is a measured pair. The pair itself is scored, and only its extensions are skipped. The search log lists every skipped extension and the rule that skipped it.
-
-\paragraph{Composition compounds loss.}
-A chain that satisfies the floor on average can still fail badly on individual documents. The last column of each chain table reports the share of documents below the floor, so the lower tail is visible even when the mean is not. The same applies to length. A tactic that shortens text reduces the evidence available to the detector. Shortening is itself a change in content that the composite score may not penalise enough. The G1 recommendation illustrates the gap: its mean score clears the floor by 0.012 and 31.5\% of its documents fall below it.
-
-\paragraph{Length effects.}
-Detector power grows with the number of tokens. The stored documents have a median of 397 tokens on G1 and 400 on G2. A removal rate measured at about 400 tokens does not transfer to a paragraph. We report results by length bucket in Appendix~\ref{app:perdomain}, and we do not extrapolate beyond the buckets we measured.
-
-\paragraph{Detection is the precondition.}
-Every removal rate is read against the unattacked detector first. On the same-config oracle at $\alpha = 0.05$, the unattacked detection rate is 0.855 on G1 (Wilson 0.810--0.890) and 0.993 on G2 (0.976--0.998). A row whose unattacked rate fell below 0.80 would be reported as a detection result and its attack sweep would stop. No removal number here comes from a weak mark. The rate is also the ceiling a removal claim is measured against. On G1 the detector starts at 0.855, not at 1.0.
-
-\paragraph{Model drift.}
-The attacker weights are pinned by revision, and a pinned checkpoint is
-reproducible exactly. The generator checkpoints and the metric models are
-pinned the same way. A change to a revision is a new experimental condition,
-and the study treats it as one. The archive keeps the revision of every model
-in each run manifest.
-
-\paragraph{Language coverage.}
-The evaluation is English-centric, with pivot languages chosen for translation quality. \citet{cwra} show that watermark strength varies across languages, so a chain that works in English may behave differently when the source is not English. We treat cross-lingual generalisation as future work.
-
+% A venue with a page limit carries this material in the Ethical
+% Considerations section, which repeats the competing-interest statement.
+\ifvenuetrim\else
 \paragraph{Ethics.}
 The work measures how well a deployed provenance mark resists rewriting. Scheme designers and standards bodies need that measurement. The removal targets are model-generated documents. Prompts come from self-authored sets and public benchmark tasks. No third-party document is attacked. EFFACE ships no service and no hosted endpoint. We report results at a level that supports defence: which tactic class is cheapest to defend against, and where the frontier turns. \competinginterest
+\fi

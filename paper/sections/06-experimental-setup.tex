@@ -77,9 +77,13 @@ MarkMyWords tasks   & \citet{markmywords} release & 100 & 400 \\
 \input{sections/06b-setup-detail}
 \fi
 
+\ifvenuetrim
+% Moved to Appendix B for a venue with a page limit.
+\else
 \paragraph{Precision and power.}
 
 The $60/40$ split leaves 716 scorable documents from 240 prompts per generator row for the search, and 476 to 480 documents from 160 prompts for the held-out report. The search decisions use 240 of those documents, from 80 prompts, and Appendix~\ref{app:rescore} reports the shortlist on the full split. The effective unit for an interval is the prompt, so the reported interval is a prompt-clustered bootstrap. On the held-out prompts the observed standard error of a removal rate near $0.85$ is $0.019$, so the $95\%$ interval spans about $4$ points. A paired contrast on the same prompts has a standard error near $0.020$. The document-level Wilson width on 480 documents is about $\pm 4.5$ points and is reported beside it, because it understates the uncertainty whenever the keys agree. A per-domain held-out cell holds 40 prompts. The 80-prompt subset doubles the standard error to about $0.027$, so a paired difference of $0.05$ reaches about $45\%$ power there. The full split lowers the standard error to about $0.016$ and meets the preregistered minimum detectable difference of $0.05$ at $80\%$ power. A fallback design with two domains at 60 prompts leaves 48 held-out prompts per row. There the same difference is below $50\%$ power even at a within-prompt correlation of $0.8$.
+\fi
 
 \ifvenuetrim
 % Moved to Appendix B for a venue with a page limit.
